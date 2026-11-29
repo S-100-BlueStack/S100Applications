@@ -11,6 +11,7 @@ using S100FC.S101.ComplexAttributes;
 using S100FC.S101.FeatureAssociation;
 using S100FC.S101.FeatureTypes;
 using S100FC.S101.InformationAssociation;
+using S100FC.S101.SimpleAttributes;
 using S100Framework.Applications.S57.esri;
 using S100Framework.Applications.Singletons;
 using System.Data;
@@ -950,7 +951,7 @@ namespace S100Framework.Applications
                 using (Geodatabase source = createGeodatabase()) {
                     using var plts_frel = source.OpenDataset<Table>(source.GetName("PLTS_FREL"));
                     using (var search = plts_frel.Search(new QueryFilter {
-                        WhereClause = "1=1",
+                        WhereClause = $"PLTS_COMP_SCALE >= {scalesCompilation.Min()} And PLTS_COMP_SCALE < {scalesCompilation.Max()}",
                     })) {
                         while (search.MoveNext()) {
                             var rind = Convert.ToInt32(search.Current["RIND"]);
@@ -974,126 +975,157 @@ namespace S100Framework.Applications
                 }
 
                 //System.Diagnostics.Debugger.Break();                
+                Store((d) => {
+                    foreach (var e in dictionary) {
+                        var src_uid = e.Key.SRC_UID;
+                        var src_fc = e.Key.SRC_FC;
 
-                foreach (var e in dictionary) {
-                    var src_uid = e.Key.SRC_UID;
-                    var src_fc = e.Key.SRC_FC;
+                        var src_type = src_fc[^1] switch {
+                            'P' => "point",
+                            'L' => "curve",
+                            'A' => "surface",
+                            _ => throw new InvalidCastException(),
+                        };
 
-                    var src_type = src_fc[^1] switch {
-                        'P' => "point",
-                        'L' => "curve",
-                        'A' => "surface",
-                        _ => throw new InvalidCastException(),
-                    };
+                        if (!ConversionAnalytics.Instance.ExistOIDs(src_fc, src_uid)) {
+                            Logger.Current.Error("GlobalId ({uuid}) not found in {tablename}", src_uid, src_fc);
+                            continue;
+                        }
+                        string[] src_oids = ConversionAnalytics.Instance.GetOIDs(src_fc, src_uid);
 
-                    if(!ConversionAnalytics.Instance.ExistOIDs(src_fc, src_uid)) {
-                        Logger.Current.Error("GlobalId ({uuid}) not found in {tablename}", src_uid, src_fc);
-                        continue;
-                    }
-                    string[] src_oids = ConversionAnalytics.Instance.GetOIDs(src_fc, src_uid);
+                        //GlobalID = '{31798F82-F193-4BC9-971B-89277D870BA5}'
 
-                    //GlobalID = '{31798F82-F193-4BC9-971B-89277D870BA5}'
+                        using var fc = d.OpenDataset<FeatureClass>(d.GetName(src_type));
 
-                    using var fc = destination.OpenDataset<FeatureClass>(destination.GetName(src_type));
+                        using (var src_update = fc.CreateUpdateCursor(new QueryFilter {
+                            WhereClause = $"GlobalID = '{src_oids[0].ToUpperInvariant()}'",
+                        }, true)) {
+                            src_update.MoveNext();
 
-                    using (var src_update = fc.CreateUpdateCursor(new QueryFilter {
-                        WhereClause = $"GlobalID = '{src_oids[0].ToUpperInvariant()}'",
-                    }, true)) {
-                        src_update.MoveNext();
+                            var src_code = Convert.ToString(src_update.Current["code"]);
+                            var src_featureType = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(src_update.Current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(src_code)).type);
 
-                        var src_code = Convert.ToString(src_update.Current["code"]);
-                        var src_featureType = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(src_update.Current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(src_code)).type);
+                            var src_featureBindings = AttributeFlattenExtensions.UnflattenFeatureBindings(Convert.ToString(src_update.Current["featurebindings"]));
+                            if (src_featureBindings.Any()) System.Diagnostics.Debugger.Break();
 
-                        var src_featureBindings = AttributeFlattenExtensions.UnflattenFeatureBindings(Convert.ToString(src_update.Current["featurebindings"]));
-                        if (src_featureBindings.Any()) System.Diagnostics.Debugger.Break();
+                            var src_definitions = src_featureType.GetFeatureBindingsDefinitions();
 
-                        var src_definitions = src_featureType.GetFeatureBindingsDefinitions();
+                            foreach (var i in e.Value) {
+                                var dest_type = i.DEST_FC[^1] switch {
+                                    'P' => "point",
+                                    'L' => "curve",
+                                    'A' => "surface",
+                                    _ => throw new InvalidCastException(),
+                                };
+                                var dest_fc = fc;
+                                if (src_type != dest_type) {
+                                    dest_fc = d.OpenDataset<FeatureClass>(d.GetName(dest_type));
+                                }
 
-                        foreach (var i in e.Value) {
-                            var dest_type = i.DEST_FC[^1] switch {
-                                'P' => "point",
-                                'L' => "curve",
-                                'A' => "surface",
-                                _ => throw new InvalidCastException(),
-                            };
-                            var dest_fc = fc;
-                            if (src_type != dest_type) {
-                                dest_fc = destination.OpenDataset<FeatureClass>(destination.GetName(dest_type));
-                            }
+                                if (!ConversionAnalytics.Instance.ExistOIDs(i.DEST_FC, i.DEST_UID)) {
+                                    Logger.Current.Error("GlobalId ({uuid}) not found in {tablename}", i.DEST_UID, i.DEST_FC);
+                                    continue;
+                                }
 
-                            if (!ConversionAnalytics.Instance.ExistOIDs(i.DEST_FC, i.DEST_UID)) {
-                                Logger.Current.Error("GlobalId ({uuid}) not found in {tablename}", i.DEST_UID, i.DEST_FC);
-                                continue;
-                            }
+                                var dest_oids = ConversionAnalytics.Instance.GetOIDs(i.DEST_FC, i.DEST_UID).Distinct().ToArray();
+                                if (dest_oids.Length > 1) System.Diagnostics.Debugger.Break();
 
-                            var dest_oids = ConversionAnalytics.Instance.GetOIDs(i.DEST_FC, i.DEST_UID).Distinct().ToArray();
-                            if (dest_oids.Length > 1) System.Diagnostics.Debugger.Break();
+                                using (var dest_update = dest_fc.CreateUpdateCursor(new QueryFilter {
+                                    WhereClause = $"GlobalID = '{dest_oids[0].ToUpperInvariant()}'",
+                                }, true)) {
+                                    dest_update.MoveNext();
 
-                            using (var dest_update = dest_fc.CreateUpdateCursor(new QueryFilter {
-                                WhereClause = $"GlobalID = '{dest_oids[0].ToUpperInvariant()}'",
-                            }, true)) {
-                                dest_update.MoveNext();                                
+                                    var dest_code = Convert.ToString(dest_update.Current["code"]);
+                                    var dest_featureType = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(dest_update.Current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(dest_code)).type);
 
-                                var dest_code = Convert.ToString(dest_update.Current["code"]);
-                                var dest_featureType = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(dest_update.Current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(dest_code)).type);
+                                    var dest_featureBindings = AttributeFlattenExtensions.UnflattenFeatureBindings(Convert.ToString(dest_update.Current["featurebindings"]));
+                                    //if (dest_featureBindings.Any()) System.Diagnostics.Debugger.Break();
 
-                                var dest_featureBindings = AttributeFlattenExtensions.UnflattenFeatureBindings(Convert.ToString(dest_update.Current["featurebindings"]));
-                                //if (dest_featureBindings.Any()) System.Diagnostics.Debugger.Break();
+                                    var dest_definitions = dest_featureType.GetFeatureBindingsDefinitions();
 
-                                var dest_definitions = dest_featureType.GetFeatureBindingsDefinitions();
+                                    featureBindingDefinition? dest_def = null;
+                                    featureBindingDefinition? src_def = null;
 
-                                //  DEST
-                                var dest_def = dest_definitions.SingleOrDefault(e => e.featureTypes.Contains(src_code));
-                                if (dest_def is not null) {                                    
-                                    var dest_binding = dest_def.CreateInstance()!;
+                                    //  DEST
+                                    if (dest_definitions.Where(e => e.featureTypes.Contains(src_code)).Count() > 1) {
+                                        Logger.Current.Error("Multiple definitions found: {code} {type} ({dest_oid})", src_code, S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(dest_code)).type, dest_oids[0].ToUpperInvariant());
 
-                                    if (!dest_featureBindings.Any(e => e.featureId == src_oids[0] && e.association?.S100FC_code == dest_binding.association?.S100FC_code)) {
-                                        dest_binding.featureType = src_code;
-                                        dest_binding.featureId = src_oids[0];
-                                        dest_binding.Primitive = src_type switch {
+                                        dest_def = dest_definitions.SingleOrDefault(e => e.featureTypes.Contains(src_code) && !e.roleType.Equals("association"));
+                                    }
+                                    else
+                                        dest_def = dest_definitions.SingleOrDefault(e => e.featureTypes.Contains(src_code));
+
+                                    if (dest_def is not null) {
+                                        var dest_binding = dest_def.CreateInstance()!;
+
+                                        if (!dest_featureBindings.Any(e => e.featureId == src_oids[0] && e.association?.S100FC_code == dest_binding.association?.S100FC_code)) {
+                                            dest_binding.featureType = src_code;
+                                            dest_binding.featureId = src_oids[0];
+                                            dest_binding.Primitive = src_type switch {
+                                                "point" => Primitives.point,
+                                                "curve" => Primitives.curve,
+                                                "surface" => Primitives.surface,
+                                                _ => throw new InvalidCastException(),
+                                            };
+                                            dest_featureBindings = [.. dest_featureBindings, dest_binding];
+                                        }
+                                    }
+                                    else {
+                                        Logger.Current.Warning("Association not found: {src_code}|{src_uid} => {dest_code}|{dest_uid}", src_code, src_uid, dest_code, dest_oids[0]);
+                                    }
+
+                                    //  SRC
+                                    if (src_definitions.Where(e => e.featureTypes.Contains(dest_code)).Count() > 1) {
+                                        Logger.Current.Error("Multiple definitions found: {code} {type} ({src_oid})", dest_code, S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(src_code)).type, src_oids[0].ToUpperInvariant());
+
+                                        src_def = src_definitions.SingleOrDefault(e => e.featureTypes.Contains(src_code) && !e.roleType.Equals(dest_def?.roleType));
+                                    }
+                                    else
+                                        src_def = src_definitions.SingleOrDefault(e => e.featureTypes.Contains(dest_code));
+
+                                    if (src_def is not null) {
+                                        var src_binding = src_def.CreateInstance()!;
+                                        src_binding.featureType = dest_code;
+                                        src_binding.featureId = dest_oids[0];
+                                        src_binding.Primitive = dest_type switch {
                                             "point" => Primitives.point,
                                             "curve" => Primitives.curve,
                                             "surface" => Primitives.surface,
                                             _ => throw new InvalidCastException(),
                                         };
-                                        dest_featureBindings = [.. dest_featureBindings, dest_binding];
+                                        src_featureBindings = [.. src_featureBindings, src_binding];
+
+                                        if (dest_featureType.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
+                                            if (src_featureType.attributeBindingsCatalogue.Any(e => nameof(scaleMinimum).Equals(e.attribute))) {
+                                                dest_featureType.RemoveAttribute(dest_featureType.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code)));
+
+                                                if (src_featureType.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
+                                                    var attributeBinding = src_featureType.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code));
+                                                    dest_featureType.SetAttribute(attributeBinding);
+                                                }
+                                                dest_update.Current["attributebindings"] = dest_featureType.Flatten();
+                                            }
+                                        }
+
                                     }
-                                }
-                                else {
-                                    Logger.Current.Warning("Association not found: {src_code}|{src_uid} => {dest_code}|{dest_uid}", src_code, src_uid, dest_code, dest_oids[0]);
+                                    else {
+                                        Logger.Current.Warning("Association not found: {src_code}|{src_uid} => {dest_code}|{dest_uid}", src_code, src_uid, dest_code, dest_oids[0]);
+                                    }
+
+                                    dest_update.Current["featurebindings"] = dest_featureBindings.Flatten();
+                                    dest_update.Update(dest_update.Current);
                                 }
 
-                                //  SRC
-                                var src_def = src_definitions.SingleOrDefault(e => e.featureTypes.Contains(dest_code));
-                                if (src_def is not null) {
-                                    var src_binding = src_def.CreateInstance()!;
-                                    src_binding.featureType = dest_code;
-                                    src_binding.featureId = dest_oids[0];
-                                    src_binding.Primitive = dest_type switch {
-                                        "point" => Primitives.point,
-                                        "curve" => Primitives.curve,
-                                        "surface" => Primitives.surface,
-                                        _ => throw new InvalidCastException(),
-                                    };
-                                    src_featureBindings = [.. src_featureBindings, src_binding];
+                                if (src_type != dest_type) {
+                                    dest_fc.Dispose();
                                 }
-                                else {
-                                    Logger.Current.Warning("Association not found: {src_code}|{src_uid} => {dest_code}|{dest_uid}", src_code, src_uid, dest_code, dest_oids[0]);
-                                }
-
-                                dest_update.Current["featurebindings"] = dest_featureBindings.Flatten();
-                                dest_update.Current.Store();
                             }
 
-                            if (src_type != dest_type) {
-                                dest_fc.Dispose();
-                            }
+                            src_update.Current["featurebindings"] = src_featureBindings.Flatten();
+                            src_update.Update(src_update.Current);
                         }
-
-                        src_update.Current["featurebindings"] = src_featureBindings.Flatten();
-                        src_update.Current.Store();
                     }
-                }
+                }, destination);
             }
 
             //  Aggregations
@@ -1164,6 +1196,11 @@ namespace S100Framework.Applications
 
                                     var dest_fc = Convert.ToString(current["DEST_FC"])!;
                                     var dest_uid = Guid.Parse(Convert.ToString(current["DEST_UID"])!);
+
+                                    if (!ConversionAnalytics.Instance.ExistOIDs(dest_fc, dest_uid)) {
+                                        Logger.Current.Error("GlobalId ({uuid}) not found in {tablename}", dest_uid, dest_fc);
+                                        continue;
+                                    }
 
                                     var oids = ConversionAnalytics.Instance.GetOIDs(dest_fc, dest_uid);
 
