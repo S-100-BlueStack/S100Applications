@@ -192,6 +192,7 @@ namespace S100Framework.Applications
 
                 var featureCatalogue = S100FC.Catalogues.FeatureCatalogue.Catalogues.Single(e => e.ProductID.Equals("S-101"));
 
+                logger.LogInformation("Reading datasets...");
                 var datasets = new List<(Dataset Dataset, SpatialQueryFilter[] Filters)>();
                 {
                     using Geodatabase database = createGeodatabase();
@@ -310,6 +311,7 @@ namespace S100Framework.Applications
                     }
                 }
 
+                logger.LogInformation("Found #{datasets} datasets", datasets.Count());
 
                 //  TEST, TEST, TEST, TEST, TEST, 
                 S100FC.Topology.Matrix.ParallelOptions = new ParallelOptions { MaxDegreeOfParallelism = 1 };
