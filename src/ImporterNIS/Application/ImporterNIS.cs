@@ -951,7 +951,7 @@ namespace S100Framework.Applications
                 using (Geodatabase source = createGeodatabase()) {
                     using var plts_frel = source.OpenDataset<Table>(source.GetName("PLTS_FREL"));
                     using (var search = plts_frel.Search(new QueryFilter {
-                        WhereClause = $"PLTS_COMP_SCALE >= {scalesCompilation.Min()} And PLTS_COMP_SCALE < {scalesCompilation.Max()}",
+                        WhereClause = $"PLTS_COMP_SCALE >= {scalesCompilation.Min()} And PLTS_COMP_SCALE <= {scalesCompilation.Max()}",
                     })) {
                         while (search.MoveNext()) {
                             var rind = Convert.ToInt32(search.Current["RIND"]);
@@ -962,6 +962,9 @@ namespace S100Framework.Applications
                             var dest_uid = Guid.Parse(Convert.ToString(search.Current["DEST_UID"])!);
                             var dest_fc = Convert.ToString(search.Current["DEST_FC"])!;
                             var dest_sub = Convert.ToString(search.Current["DEST_SUB"])!;
+
+                            //if (Guid.Parse("{E00C2ACD-4063-4565-8511-22628246B2D1}").Equals(dest_uid))
+                            //    System.Diagnostics.Debugger.Break();
 
                             if (exclusing.Contains(dest_sub.ToUpperInvariant())) continue;
 
@@ -997,9 +1000,12 @@ namespace S100Framework.Applications
 
                         using var fc = d.OpenDataset<FeatureClass>(d.GetName(src_type));
 
-                        using (var src_update = fc.CreateUpdateCursor(new QueryFilter {
+                        //if (Guid.Parse("{E00C2ACD-4063-4565-8511-22628246B2D1}").Equals(Guid.Parse(src_oids[0])))
+                        //    System.Diagnostics.Debugger.Break();
+
+                        using (var src_update = fc.Search(new QueryFilter {
                             WhereClause = $"GlobalID = '{src_oids[0].ToUpperInvariant()}'",
-                        }, true)) {
+                        }, false)) {
                             src_update.MoveNext();
 
                             var src_code = Convert.ToString(src_update.Current["code"]);
@@ -1022,6 +1028,9 @@ namespace S100Framework.Applications
                                     dest_fc = d.OpenDataset<FeatureClass>(d.GetName(dest_type));
                                 }
 
+                                //if (Guid.Parse("{E00C2ACD-4063-4565-8511-22628246B2D1}").Equals(i.DEST_UID))
+                                //    System.Diagnostics.Debugger.Break();
+
                                 if (!ConversionAnalytics.Instance.ExistOIDs(i.DEST_FC, i.DEST_UID)) {
                                     Logger.Current.Error("GlobalId ({uuid}) not found in {tablename}", i.DEST_UID, i.DEST_FC);
                                     continue;
@@ -1030,9 +1039,9 @@ namespace S100Framework.Applications
                                 var dest_oids = ConversionAnalytics.Instance.GetOIDs(i.DEST_FC, i.DEST_UID).Distinct().ToArray();
                                 if (dest_oids.Length > 1) System.Diagnostics.Debugger.Break();
 
-                                using (var dest_update = dest_fc.CreateUpdateCursor(new QueryFilter {
+                                using (var dest_update = dest_fc.Search(new QueryFilter {
                                     WhereClause = $"GlobalID = '{dest_oids[0].ToUpperInvariant()}'",
-                                }, true)) {
+                                }, false)) {
                                     dest_update.MoveNext();
 
                                     var dest_code = Convert.ToString(dest_update.Current["code"]);
@@ -1113,7 +1122,7 @@ namespace S100Framework.Applications
                                     }
 
                                     dest_update.Current["featurebindings"] = dest_featureBindings.Flatten();
-                                    dest_update.Update(dest_update.Current);
+                                    dest_update.Current.Store();
                                 }
 
                                 if (src_type != dest_type) {
@@ -1122,7 +1131,7 @@ namespace S100Framework.Applications
                             }
 
                             src_update.Current["featurebindings"] = src_featureBindings.Flatten();
-                            src_update.Update(src_update.Current);
+                            src_update.Current.Store();
                         }
                     }
                 }, destination);
