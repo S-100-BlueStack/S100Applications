@@ -226,20 +226,21 @@ namespace S100Framework.Applications
                 decimal? leastDepth = null;
 
                 var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, (Geodatabase)current.GetTable().GetDatastore(), filter.WhereClause).ToList();
+                surroundingDepths = surroundingDepths.Where(e => e.DRVAL1.HasValue).ToList();
                 if (surroundingDepths.Any()) {
                     var surroundingDepth = surroundingDepths.OrderByDescending(e => e.DRVAL1!.Value).Last();
 
                     leastDepth = surroundingDepth.DRVAL1.HasValue ? surroundingDepth.DRVAL1.Value : null;
                     if (surroundingDepth.FcSubtype == 15) {  // UNSARE
                     }
-                    if (surroundingDepth.FcSubtype == 5) {  // DRGARE
+                    else if (surroundingDepth.FcSubtype == 5) {  // DRGARE
                         instance.surroundingDepth = leastDepth != -32767m ? leastDepth : null;
                     }
-                    if (surroundingDepth.FcSubtype == 1) {  // DEPARE
+                    else if (surroundingDepth.FcSubtype == 1) {  // DEPARE
                         instance.surroundingDepth = leastDepth != -32767m ? leastDepth : null;
                     }
-
-                    instance.surroundingDepth = leastDepth != -32767m ? leastDepth : null;
+                    else
+                        System.Diagnostics.Debugger.Break();
                 }
 
                 //  Table 30.1 - Values for default clearance depth – Obstruction features
@@ -390,14 +391,14 @@ namespace S100Framework.Applications
                         instance.defaultClearanceDepth = 0.1m;
                     }
                     else if (
-                            (catobs.HasValue && catobs.Value != 6) &&
+                            ((catobs.HasValue && catobs.Value != 6) || !catobs.HasValue) &&
                             (valsou.HasValue && valsou.Value == -32767m) &&
                             (watlev.HasValue && watlev.Value == 5)
                         ) {
                         instance.defaultClearanceDepth = 0m;
                     }
                     else if (
-                            (catobs.HasValue && catobs.Value != 6) &&
+                            ((catobs.HasValue && catobs.Value != 6) || !catobs.HasValue) &&
                             (valsou.HasValue && valsou.Value == -32767m) &&
                             (watlev.HasValue && (watlev.Value == 4 || watlev.Value == -32767))
                         ) {

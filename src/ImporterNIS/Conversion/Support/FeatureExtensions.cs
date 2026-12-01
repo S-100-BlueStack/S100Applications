@@ -16,8 +16,9 @@
         /// <param name="feature">The feature to read the <c>AALL</c> field from.</param>
         /// <returns>The value of <c>AALL</c>, or <c>null</c> when it is not set.</returns>
         public static int? AALL(this Feature feature) {
-            if (DBNull.Value == feature["AALL"]) return null;
-            var v = Convert.ToInt32(feature["AALL"]);
+            var value = feature["AALL"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -54,8 +55,9 @@
         /// <param name="feature">The feature to read the <c>BCNSHP</c> field from.</param>
         /// <returns>The value of <c>BCNSHP</c>, or <c>null</c> when it is not set.</returns>
         public static int? BCNSHP(this Feature feature) {
-            if (DBNull.Value == feature["BCNSHP"]) return null;
-            var v = Convert.ToInt32(feature["BCNSHP"]);
+            var value = feature["BCNSHP"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -73,8 +75,9 @@
         /// <param name="feature">The feature to read the <c>BOYSHP</c> field from.</param>
         /// <returns>The value of <c>BOYSHP</c>, or <c>null</c> when it is not set.</returns>
         public static int? BOYSHP(this Feature feature) {
-            if (DBNull.Value == feature["BOYSHP"]) return null;
-            var v = Convert.ToInt32(feature["BOYSHP"]);
+            var value = feature["BOYSHP"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -92,8 +95,9 @@
         /// <param name="feature">The feature to read the <c>BUISHP</c> field from.</param>
         /// <returns>The value of <c>BUISHP</c>, or <c>null</c> when it is not set.</returns>
         public static int? BUISHP(this Feature feature) {
-            if (DBNull.Value == feature["BUISHP"]) return null;
-            var v = Convert.ToInt32(feature["BUISHP"]);
+            var value = feature["BUISHP"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -111,8 +115,9 @@
         /// <param name="feature">The feature to read the <c>BURDEP</c> field from.</param>
         /// <returns>The value of <c>BURDEP</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? BURDEP(this Feature feature) {
-            if (DBNull.Value == feature["BURDEP"]) return null;
-            var v = Convert.ToDecimal(feature["BURDEP"]);
+            var value = feature["BURDEP"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -206,8 +211,9 @@
         /// <param name="feature">The feature to read the <c>CATBUA</c> field from.</param>
         /// <returns>The value of <c>CATBUA</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATBUA(this Feature feature) {
-            if (DBNull.Value == feature["CATBUA"]) return null;
-            var v = Convert.ToInt32(feature["CATBUA"]);
+            var value = feature["CATBUA"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -225,8 +231,9 @@
         /// <param name="feature">The feature to read the <c>CATCAM</c> field from.</param>
         /// <returns>The value of <c>CATCAM</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATCAM(this Feature feature) {
-            if (DBNull.Value == feature["CATCAM"]) return null;
-            var v = Convert.ToInt32(feature["CATCAM"]);
+            var value = feature["CATCAM"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -244,8 +251,9 @@
         /// <param name="feature">The feature to read the <c>CATCAN</c> field from.</param>
         /// <returns>The value of <c>CATCAN</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATCAN(this Feature feature) {
-            if (DBNull.Value == feature["CATCAN"]) return null;
-            var v = Convert.ToInt32(feature["CATCAN"]);
+            var value = feature["CATCAN"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -263,8 +271,9 @@
         /// <param name="feature">The feature to read the <c>CATCBL</c> field from.</param>
         /// <returns>The value of <c>CATCBL</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATCBL(this Feature feature) {
-            if (DBNull.Value == feature["CATCBL"]) return null;
-            var v = Convert.ToInt32(feature["CATCBL"]);
+            var value = feature["CATCBL"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -282,8 +291,9 @@
         /// <param name="feature">The feature to read the <c>CATCHP</c> field from.</param>
         /// <returns>The value of <c>CATCHP</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATCHP(this Feature feature) {
-            if (DBNull.Value == feature["CATCHP"]) return null;
-            var v = Convert.ToInt32(feature["CATCHP"]);
+            var value = feature["CATCHP"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -301,8 +311,9 @@
         /// <param name="feature">The feature to read the <c>CATCOA</c> field from.</param>
         /// <returns>The value of <c>CATCOA</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATCOA(this Feature feature) {
-            if (DBNull.Value == feature["CATCOA"]) return null;
-            var v = Convert.ToInt32(feature["CATCOA"]);
+            var value = feature["CATCOA"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -320,8 +331,9 @@
         /// <param name="feature">The feature to read the <c>CATCON</c> field from.</param>
         /// <returns>The value of <c>CATCON</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATCON(this Feature feature) {
-            if (DBNull.Value == feature["CATCON"]) return null;
-            var v = Convert.ToInt32(feature["CATCON"]);
+            var value = feature["CATCON"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -339,8 +351,9 @@
         /// <param name="feature">The feature to read the <c>CATCOV</c> field from.</param>
         /// <returns>The value of <c>CATCOV</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATCOV(this Feature feature) {
-            if (DBNull.Value == feature["CATCOV"]) return null;
-            var v = Convert.ToInt32(feature["CATCOV"]);
+            var value = feature["CATCOV"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -358,8 +371,9 @@
         /// <param name="feature">The feature to read the <c>CATCRN</c> field from.</param>
         /// <returns>The value of <c>CATCRN</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATCRN(this Feature feature) {
-            if (DBNull.Value == feature["CATCRN"]) return null;
-            var v = Convert.ToInt32(feature["CATCRN"]);
+            var value = feature["CATCRN"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -377,8 +391,9 @@
         /// <param name="feature">The feature to read the <c>CATCTR</c> field from.</param>
         /// <returns>The value of <c>CATCTR</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATCTR(this Feature feature) {
-            if (DBNull.Value == feature["CATCTR"]) return null;
-            var v = Convert.ToInt32(feature["CATCTR"]);
+            var value = feature["CATCTR"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -396,8 +411,9 @@
         /// <param name="feature">The feature to read the <c>CATDAM</c> field from.</param>
         /// <returns>The value of <c>CATDAM</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATDAM(this Feature feature) {
-            if (DBNull.Value == feature["CATDAM"]) return null;
-            var v = Convert.ToInt32(feature["CATDAM"]);
+            var value = feature["CATDAM"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -415,8 +431,9 @@
         /// <param name="feature">The feature to read the <c>CATDIS</c> field from.</param>
         /// <returns>The value of <c>CATDIS</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATDIS(this Feature feature) {
-            if (DBNull.Value == feature["CATDIS"]) return null;
-            var v = Convert.ToInt32(feature["CATDIS"]);
+            var value = feature["CATDIS"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -434,8 +451,9 @@
         /// <param name="feature">The feature to read the <c>CATDOC</c> field from.</param>
         /// <returns>The value of <c>CATDOC</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATDOC(this Feature feature) {
-            if (DBNull.Value == feature["CATDOC"]) return null;
-            var v = Convert.ToInt32(feature["CATDOC"]);
+            var value = feature["CATDOC"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -472,8 +490,9 @@
         /// <param name="feature">The feature to read the <c>CATFIF</c> field from.</param>
         /// <returns>The value of <c>CATFIF</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATFIF(this Feature feature) {
-            if (DBNull.Value == feature["CATFIF"]) return null;
-            var v = Convert.ToInt32(feature["CATFIF"]);
+            var value = feature["CATFIF"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -491,8 +510,9 @@
         /// <param name="feature">The feature to read the <c>CATFNC</c> field from.</param>
         /// <returns>The value of <c>CATFNC</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATFNC(this Feature feature) {
-            if (DBNull.Value == feature["CATFNC"]) return null;
-            var v = Convert.ToInt32(feature["CATFNC"]);
+            var value = feature["CATFNC"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -510,8 +530,9 @@
         /// <param name="feature">The feature to read the <c>CATFOG</c> field from.</param>
         /// <returns>The value of <c>CATFOG</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATFOG(this Feature feature) {
-            if (DBNull.Value == feature["CATFOG"]) return null;
-            var v = Convert.ToInt32(feature["CATFOG"]);
+            var value = feature["CATFOG"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -529,8 +550,9 @@
         /// <param name="feature">The feature to read the <c>CATFOR</c> field from.</param>
         /// <returns>The value of <c>CATFOR</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATFOR(this Feature feature) {
-            if (DBNull.Value == feature["CATFOR"]) return null;
-            var v = Convert.ToInt32(feature["CATFOR"]);
+            var value = feature["CATFOR"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -548,8 +570,9 @@
         /// <param name="feature">The feature to read the <c>CATFRY</c> field from.</param>
         /// <returns>The value of <c>CATFRY</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATFRY(this Feature feature) {
-            if (DBNull.Value == feature["CATFRY"]) return null;
-            var v = Convert.ToInt32(feature["CATFRY"]);
+            var value = feature["CATFRY"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -567,8 +590,9 @@
         /// <param name="feature">The feature to read the <c>CATGAT</c> field from.</param>
         /// <returns>The value of <c>CATGAT</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATGAT(this Feature feature) {
-            if (DBNull.Value == feature["CATGAT"]) return null;
-            var v = Convert.ToInt32(feature["CATGAT"]);
+            var value = feature["CATGAT"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -624,8 +648,9 @@
         /// <param name="feature">The feature to read the <c>CATICE</c> field from.</param>
         /// <returns>The value of <c>CATICE</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATICE(this Feature feature) {
-            if (DBNull.Value == feature["CATICE"]) return null;
-            var v = Convert.ToInt32(feature["CATICE"]);
+            var value = feature["CATICE"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -643,8 +668,9 @@
         /// <param name="feature">The feature to read the <c>CATINB</c> field from.</param>
         /// <returns>The value of <c>CATINB</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATINB(this Feature feature) {
-            if (DBNull.Value == feature["CATINB"]) return null;
-            var v = Convert.ToInt32(feature["CATINB"]);
+            var value = feature["CATINB"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -662,8 +688,9 @@
         /// <param name="feature">The feature to read the <c>CATLAM</c> field from.</param>
         /// <returns>The value of <c>CATLAM</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATLAM(this Feature feature) {
-            if (DBNull.Value == feature["CATLAM"]) return null;
-            var v = Convert.ToInt32(feature["CATLAM"]);
+            var value = feature["CATLAM"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -738,8 +765,9 @@
         /// <param name="feature">The feature to read the <c>CATMFA</c> field from.</param>
         /// <returns>The value of <c>CATMFA</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATMFA(this Feature feature) {
-            if (DBNull.Value == feature["CATMFA"]) return null;
-            var v = Convert.ToInt32(feature["CATMFA"]);
+            var value = feature["CATMFA"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -757,8 +785,9 @@
         /// <param name="feature">The feature to read the <c>CATMOR</c> field from.</param>
         /// <returns>The value of <c>CATMOR</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATMOR(this Feature feature) {
-            if (DBNull.Value == feature["CATMOR"]) return null;
-            var v = Convert.ToInt32(feature["CATMOR"]);
+            var value = feature["CATMOR"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -795,8 +824,9 @@
         /// <param name="feature">The feature to read the <c>CATNAV</c> field from.</param>
         /// <returns>The value of <c>CATNAV</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATNAV(this Feature feature) {
-            if (DBNull.Value == feature["CATNAV"]) return null;
-            var v = Convert.ToInt32(feature["CATNAV"]);
+            var value = feature["CATNAV"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -814,8 +844,9 @@
         /// <param name="feature">The feature to read the <c>CATOBS</c> field from.</param>
         /// <returns>The value of <c>CATOBS</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATOBS(this Feature feature) {
-            if (DBNull.Value == feature["CATOBS"]) return null;
-            var v = Convert.ToInt32(feature["CATOBS"]);
+            var value = feature["CATOBS"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -852,8 +883,9 @@
         /// <param name="feature">The feature to read the <c>CATOLB</c> field from.</param>
         /// <returns>The value of <c>CATOLB</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATOLB(this Feature feature) {
-            if (DBNull.Value == feature["CATOLB"]) return null;
-            var v = Convert.ToInt32(feature["CATOLB"]);
+            var value = feature["CATOLB"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -871,8 +903,9 @@
         /// <param name="feature">The feature to read the <c>CATPIL</c> field from.</param>
         /// <returns>The value of <c>CATPIL</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATPIL(this Feature feature) {
-            if (DBNull.Value == feature["CATPIL"]) return null;
-            var v = Convert.ToInt32(feature["CATPIL"]);
+            var value = feature["CATPIL"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -909,8 +942,9 @@
         /// <param name="feature">The feature to read the <c>CATPLE</c> field from.</param>
         /// <returns>The value of <c>CATPLE</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATPLE(this Feature feature) {
-            if (DBNull.Value == feature["CATPLE"]) return null;
-            var v = Convert.ToInt32(feature["CATPLE"]);
+            var value = feature["CATPLE"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -928,8 +962,9 @@
         /// <param name="feature">The feature to read the <c>CATPRA</c> field from.</param>
         /// <returns>The value of <c>CATPRA</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATPRA(this Feature feature) {
-            if (DBNull.Value == feature["CATPRA"]) return null;
-            var v = Convert.ToInt32(feature["CATPRA"]);
+            var value = feature["CATPRA"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -947,8 +982,9 @@
         /// <param name="feature">The feature to read the <c>CATPYL</c> field from.</param>
         /// <returns>The value of <c>CATPYL</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATPYL(this Feature feature) {
-            if (DBNull.Value == feature["CATPYL"]) return null;
-            var v = Convert.ToInt32(feature["CATPYL"]);
+            var value = feature["CATPYL"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -966,8 +1002,9 @@
         /// <param name="feature">The feature to read the <c>CATQUA</c> field from.</param>
         /// <returns>The value of <c>CATQUA</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATQUA(this Feature feature) {
-            if (DBNull.Value == feature["CATQUA"]) return null;
-            var v = Convert.ToInt32(feature["CATQUA"]);
+            var value = feature["CATQUA"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -985,8 +1022,9 @@
         /// <param name="feature">The feature to read the <c>CATRAS</c> field from.</param>
         /// <returns>The value of <c>CATRAS</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATRAS(this Feature feature) {
-            if (DBNull.Value == feature["CATRAS"]) return null;
-            var v = Convert.ToInt32(feature["CATRAS"]);
+            var value = feature["CATRAS"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1023,8 +1061,9 @@
         /// <param name="feature">The feature to read the <c>CATROD</c> field from.</param>
         /// <returns>The value of <c>CATROD</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATROD(this Feature feature) {
-            if (DBNull.Value == feature["CATROD"]) return null;
-            var v = Convert.ToInt32(feature["CATROD"]);
+            var value = feature["CATROD"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1080,8 +1119,9 @@
         /// <param name="feature">The feature to read the <c>CATRTB</c> field from.</param>
         /// <returns>The value of <c>CATRTB</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATRTB(this Feature feature) {
-            if (DBNull.Value == feature["CATRTB"]) return null;
-            var v = Convert.ToInt32(feature["CATRTB"]);
+            var value = feature["CATRTB"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1099,8 +1139,9 @@
         /// <param name="feature">The feature to read the <c>CATRUN</c> field from.</param>
         /// <returns>The value of <c>CATRUN</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATRUN(this Feature feature) {
-            if (DBNull.Value == feature["CATRUN"]) return null;
-            var v = Convert.ToInt32(feature["CATRUN"]);
+            var value = feature["CATRUN"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1137,8 +1178,9 @@
         /// <param name="feature">The feature to read the <c>CATSEA</c> field from.</param>
         /// <returns>The value of <c>CATSEA</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATSEA(this Feature feature) {
-            if (DBNull.Value == feature["CATSEA"]) return null;
-            var v = Convert.ToInt32(feature["CATSEA"]);
+            var value = feature["CATSEA"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1156,8 +1198,9 @@
         /// <param name="feature">The feature to read the <c>CATSIL</c> field from.</param>
         /// <returns>The value of <c>CATSIL</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATSIL(this Feature feature) {
-            if (DBNull.Value == feature["CATSIL"]) return null;
-            var v = Convert.ToInt32(feature["CATSIL"]);
+            var value = feature["CATSIL"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1213,8 +1256,9 @@
         /// <param name="feature">The feature to read the <c>CATSLC</c> field from.</param>
         /// <returns>The value of <c>CATSLC</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATSLC(this Feature feature) {
-            if (DBNull.Value == feature["CATSLC"]) return null;
-            var v = Convert.ToInt32(feature["CATSLC"]);
+            var value = feature["CATSLC"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1232,8 +1276,9 @@
         /// <param name="feature">The feature to read the <c>CATSLO</c> field from.</param>
         /// <returns>The value of <c>CATSLO</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATSLO(this Feature feature) {
-            if (DBNull.Value == feature["CATSLO"]) return null;
-            var v = Convert.ToInt32(feature["CATSLO"]);
+            var value = feature["CATSLO"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1270,8 +1315,9 @@
         /// <param name="feature">The feature to read the <c>CATTRK</c> field from.</param>
         /// <returns>The value of <c>CATTRK</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATTRK(this Feature feature) {
-            if (DBNull.Value == feature["CATTRK"]) return null;
-            var v = Convert.ToInt32(feature["CATTRK"]);
+            var value = feature["CATTRK"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1289,8 +1335,9 @@
         /// <param name="feature">The feature to read the <c>CATTSS</c> field from.</param>
         /// <returns>The value of <c>CATTSS</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATTSS(this Feature feature) {
-            if (DBNull.Value == feature["CATTSS"]) return null;
-            var v = Convert.ToInt32(feature["CATTSS"]);
+            var value = feature["CATTSS"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1327,8 +1374,9 @@
         /// <param name="feature">The feature to read the <c>CATWAT</c> field from.</param>
         /// <returns>The value of <c>CATWAT</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATWAT(this Feature feature) {
-            if (DBNull.Value == feature["CATWAT"]) return null;
-            var v = Convert.ToInt32(feature["CATWAT"]);
+            var value = feature["CATWAT"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1346,8 +1394,9 @@
         /// <param name="feature">The feature to read the <c>CATWED</c> field from.</param>
         /// <returns>The value of <c>CATWED</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATWED(this Feature feature) {
-            if (DBNull.Value == feature["CATWED"]) return null;
-            var v = Convert.ToInt32(feature["CATWED"]);
+            var value = feature["CATWED"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1365,8 +1414,9 @@
         /// <param name="feature">The feature to read the <c>CATWRK</c> field from.</param>
         /// <returns>The value of <c>CATWRK</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATWRK(this Feature feature) {
-            if (DBNull.Value == feature["CATWRK"]) return null;
-            var v = Convert.ToInt32(feature["CATWRK"]);
+            var value = feature["CATWRK"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1384,8 +1434,9 @@
         /// <param name="feature">The feature to read the <c>CATZOC</c> field from.</param>
         /// <returns>The value of <c>CATZOC</c>, or <c>null</c> when it is not set.</returns>
         public static int? CATZOC(this Feature feature) {
-            if (DBNull.Value == feature["CATZOC"]) return null;
-            var v = Convert.ToInt32(feature["CATZOC"]);
+            var value = feature["CATZOC"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1403,8 +1454,9 @@
         /// <param name="feature">The feature to read the <c>CAT_TS</c> field from.</param>
         /// <returns>The value of <c>CAT_TS</c>, or <c>null</c> when it is not set.</returns>
         public static int? CAT_TS(this Feature feature) {
-            if (DBNull.Value == feature["CAT_TS"]) return null;
-            var v = Convert.ToInt32(feature["CAT_TS"]);
+            var value = feature["CAT_TS"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1460,8 +1512,9 @@
         /// <param name="feature">The feature to read the <c>COLLECTION_TYPE</c> field from.</param>
         /// <returns>The value of <c>COLLECTION_TYPE</c>, or <c>null</c> when it is not set.</returns>
         public static int? COLLECTION_TYPE(this Feature feature) {
-            if (DBNull.Value == feature["COLLECTION_TYPE"]) return null;
-            var v = Convert.ToInt32(feature["COLLECTION_TYPE"]);
+            var value = feature["COLLECTION_TYPE"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1536,8 +1589,9 @@
         /// <param name="feature">The feature to read the <c>COMF</c> field from.</param>
         /// <returns>The value of <c>COMF</c>, or <c>null</c> when it is not set.</returns>
         public static int? COMF(this Feature feature) {
-            if (DBNull.Value == feature["COMF"]) return null;
-            var v = Convert.ToInt32(feature["COMF"]);
+            var value = feature["COMF"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1574,8 +1628,9 @@
         /// <param name="feature">The feature to read the <c>CONDTN</c> field from.</param>
         /// <returns>The value of <c>CONDTN</c>, or <c>null</c> when it is not set.</returns>
         public static int? CONDTN(this Feature feature) {
-            if (DBNull.Value == feature["CONDTN"]) return null;
-            var v = Convert.ToInt32(feature["CONDTN"]);
+            var value = feature["CONDTN"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1593,8 +1648,9 @@
         /// <param name="feature">The feature to read the <c>CONRAD</c> field from.</param>
         /// <returns>The value of <c>CONRAD</c>, or <c>null</c> when it is not set.</returns>
         public static int? CONRAD(this Feature feature) {
-            if (DBNull.Value == feature["CONRAD"]) return null;
-            var v = Convert.ToInt32(feature["CONRAD"]);
+            var value = feature["CONRAD"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1612,8 +1668,9 @@
         /// <param name="feature">The feature to read the <c>CONVIS</c> field from.</param>
         /// <returns>The value of <c>CONVIS</c>, or <c>null</c> when it is not set.</returns>
         public static int? CONVIS(this Feature feature) {
-            if (DBNull.Value == feature["CONVIS"]) return null;
-            var v = Convert.ToInt32(feature["CONVIS"]);
+            var value = feature["CONVIS"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1631,8 +1688,9 @@
         /// <param name="feature">The feature to read the <c>COUN</c> field from.</param>
         /// <returns>The value of <c>COUN</c>, or <c>null</c> when it is not set.</returns>
         public static int? COUN(this Feature feature) {
-            if (DBNull.Value == feature["COUN"]) return null;
-            var v = Convert.ToInt32(feature["COUN"]);
+            var value = feature["COUN"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1650,8 +1708,9 @@
         /// <param name="feature">The feature to read the <c>CSCALE</c> field from.</param>
         /// <returns>The value of <c>CSCALE</c>, or <c>null</c> when it is not set.</returns>
         public static int? CSCALE(this Feature feature) {
-            if (DBNull.Value == feature["CSCALE"]) return null;
-            var v = Convert.ToInt32(feature["CSCALE"]);
+            var value = feature["CSCALE"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1669,8 +1728,9 @@
         /// <param name="feature">The feature to read the <c>CSCL</c> field from.</param>
         /// <returns>The value of <c>CSCL</c>, or <c>null</c> when it is not set.</returns>
         public static int? CSCL(this Feature feature) {
-            if (DBNull.Value == feature["CSCL"]) return null;
-            var v = Convert.ToInt32(feature["CSCL"]);
+            var value = feature["CSCL"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1688,8 +1748,9 @@
         /// <param name="feature">The feature to read the <c>CURVEL</c> field from.</param>
         /// <returns>The value of <c>CURVEL</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? CURVEL(this Feature feature) {
-            if (DBNull.Value == feature["CURVEL"]) return null;
-            var v = Convert.ToDecimal(feature["CURVEL"]);
+            var value = feature["CURVEL"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -1764,8 +1825,9 @@
         /// <param name="feature">The feature to read the <c>DEPTH</c> field from.</param>
         /// <returns>The value of <c>DEPTH</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? DEPTH(this Feature feature) {
-            if (DBNull.Value == feature["DEPTH"]) return null;
-            var v = Convert.ToDecimal(feature["DEPTH"]);
+            var value = feature["DEPTH"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -1859,8 +1921,9 @@
         /// <param name="feature">The feature to read the <c>DRVAL1</c> field from.</param>
         /// <returns>The value of <c>DRVAL1</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? DRVAL1(this Feature feature) {
-            if (DBNull.Value == feature["DRVAL1"]) return null;
-            var v = Convert.ToDecimal(feature["DRVAL1"]);
+            var value = feature["DRVAL1"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -1878,8 +1941,9 @@
         /// <param name="feature">The feature to read the <c>DRVAL2</c> field from.</param>
         /// <returns>The value of <c>DRVAL2</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? DRVAL2(this Feature feature) {
-            if (DBNull.Value == feature["DRVAL2"]) return null;
-            var v = Convert.ToDecimal(feature["DRVAL2"]);
+            var value = feature["DRVAL2"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -1935,8 +1999,9 @@
         /// <param name="feature">The feature to read the <c>DUNI</c> field from.</param>
         /// <returns>The value of <c>DUNI</c>, or <c>null</c> when it is not set.</returns>
         public static int? DUNI(this Feature feature) {
-            if (DBNull.Value == feature["DUNI"]) return null;
-            var v = Convert.ToInt32(feature["DUNI"]);
+            var value = feature["DUNI"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1954,8 +2019,9 @@
         /// <param name="feature">The feature to read the <c>EDTN</c> field from.</param>
         /// <returns>The value of <c>EDTN</c>, or <c>null</c> when it is not set.</returns>
         public static int? EDTN(this Feature feature) {
-            if (DBNull.Value == feature["EDTN"]) return null;
-            var v = Convert.ToInt32(feature["EDTN"]);
+            var value = feature["EDTN"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -1973,8 +2039,9 @@
         /// <param name="feature">The feature to read the <c>ELEVAT</c> field from.</param>
         /// <returns>The value of <c>ELEVAT</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? ELEVAT(this Feature feature) {
-            if (DBNull.Value == feature["ELEVAT"]) return null;
-            var v = Convert.ToDecimal(feature["ELEVAT"]);
+            var value = feature["ELEVAT"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -1992,8 +2059,9 @@
         /// <param name="feature">The feature to read the <c>ENTRY_DATE</c> field from.</param>
         /// <returns>The value of <c>ENTRY_DATE</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? ENTRY_DATE(this Feature feature) {
-            if (DBNull.Value == feature["ENTRY_DATE"]) return null;
-            var v = Convert.ToDecimal(feature["ENTRY_DATE"]);
+            var value = feature["ENTRY_DATE"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -2011,8 +2079,9 @@
         /// <param name="feature">The feature to read the <c>ESTRNG</c> field from.</param>
         /// <returns>The value of <c>ESTRNG</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? ESTRNG(this Feature feature) {
-            if (DBNull.Value == feature["ESTRNG"]) return null;
-            var v = Convert.ToDecimal(feature["ESTRNG"]);
+            var value = feature["ESTRNG"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -2030,8 +2099,9 @@
         /// <param name="feature">The feature to read the <c>EXCLIT</c> field from.</param>
         /// <returns>The value of <c>EXCLIT</c>, or <c>null</c> when it is not set.</returns>
         public static int? EXCLIT(this Feature feature) {
-            if (DBNull.Value == feature["EXCLIT"]) return null;
-            var v = Convert.ToInt32(feature["EXCLIT"]);
+            var value = feature["EXCLIT"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2068,8 +2138,9 @@
         /// <param name="feature">The feature to read the <c>EXPSOU</c> field from.</param>
         /// <returns>The value of <c>EXPSOU</c>, or <c>null</c> when it is not set.</returns>
         public static int? EXPSOU(this Feature feature) {
-            if (DBNull.Value == feature["EXPSOU"]) return null;
-            var v = Convert.ToInt32(feature["EXPSOU"]);
+            var value = feature["EXPSOU"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2141,8 +2212,9 @@
         /// <param name="feature">The feature to read the <c>HDAT</c> field from.</param>
         /// <returns>The value of <c>HDAT</c>, or <c>null</c> when it is not set.</returns>
         public static int? HDAT(this Feature feature) {
-            if (DBNull.Value == feature["HDAT"]) return null;
-            var v = Convert.ToInt32(feature["HDAT"]);
+            var value = feature["HDAT"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2160,8 +2232,9 @@
         /// <param name="feature">The feature to read the <c>HEIGHT</c> field from.</param>
         /// <returns>The value of <c>HEIGHT</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? HEIGHT(this Feature feature) {
-            if (DBNull.Value == feature["HEIGHT"]) return null;
-            var v = Convert.ToDecimal(feature["HEIGHT"]);
+            var value = feature["HEIGHT"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -2179,8 +2252,9 @@
         /// <param name="feature">The feature to read the <c>HORACC</c> field from.</param>
         /// <returns>The value of <c>HORACC</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? HORACC(this Feature feature) {
-            if (DBNull.Value == feature["HORACC"]) return null;
-            var v = Convert.ToDecimal(feature["HORACC"]);
+            var value = feature["HORACC"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -2198,8 +2272,9 @@
         /// <param name="feature">The feature to read the <c>HORCLR</c> field from.</param>
         /// <returns>The value of <c>HORCLR</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? HORCLR(this Feature feature) {
-            if (DBNull.Value == feature["HORCLR"]) return null;
-            var v = Convert.ToDecimal(feature["HORCLR"]);
+            var value = feature["HORCLR"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -2217,8 +2292,9 @@
         /// <param name="feature">The feature to read the <c>HORDAT</c> field from.</param>
         /// <returns>The value of <c>HORDAT</c>, or <c>null</c> when it is not set.</returns>
         public static int? HORDAT(this Feature feature) {
-            if (DBNull.Value == feature["HORDAT"]) return null;
-            var v = Convert.ToInt32(feature["HORDAT"]);
+            var value = feature["HORDAT"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2236,8 +2312,9 @@
         /// <param name="feature">The feature to read the <c>HORLEN</c> field from.</param>
         /// <returns>The value of <c>HORLEN</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? HORLEN(this Feature feature) {
-            if (DBNull.Value == feature["HORLEN"]) return null;
-            var v = Convert.ToDecimal(feature["HORLEN"]);
+            var value = feature["HORLEN"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -2255,8 +2332,9 @@
         /// <param name="feature">The feature to read the <c>HORWID</c> field from.</param>
         /// <returns>The value of <c>HORWID</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? HORWID(this Feature feature) {
-            if (DBNull.Value == feature["HORWID"]) return null;
-            var v = Convert.ToDecimal(feature["HORWID"]);
+            var value = feature["HORWID"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -2274,8 +2352,9 @@
         /// <param name="feature">The feature to read the <c>HUNI</c> field from.</param>
         /// <returns>The value of <c>HUNI</c>, or <c>null</c> when it is not set.</returns>
         public static int? HUNI(this Feature feature) {
-            if (DBNull.Value == feature["HUNI"]) return null;
-            var v = Convert.ToInt32(feature["HUNI"]);
+            var value = feature["HUNI"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2293,8 +2372,9 @@
         /// <param name="feature">The feature to read the <c>ICEFAC</c> field from.</param>
         /// <returns>The value of <c>ICEFAC</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? ICEFAC(this Feature feature) {
-            if (DBNull.Value == feature["ICEFAC"]) return null;
-            var v = Convert.ToDecimal(feature["ICEFAC"]);
+            var value = feature["ICEFAC"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -2331,8 +2411,9 @@
         /// <param name="feature">The feature to read the <c>INTU</c> field from.</param>
         /// <returns>The value of <c>INTU</c>, or <c>null</c> when it is not set.</returns>
         public static int? INTU(this Feature feature) {
-            if (DBNull.Value == feature["INTU"]) return null;
-            var v = Convert.ToInt32(feature["INTU"]);
+            var value = feature["INTU"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2350,8 +2431,9 @@
         /// <param name="feature">The feature to read the <c>ISDT</c> field from.</param>
         /// <returns>The value of <c>ISDT</c>, or <c>null</c> when it is not set.</returns>
         public static DateTime? ISDT(this Feature feature) {
-            if (DBNull.Value == feature["ISDT"]) return null;
-            return Convert.ToDateTime(feature["ISDT"]);
+            var value = feature["ISDT"];
+            if (value is null or DBNull) return null;
+            return Convert.ToDateTime(value);
         }
 
         /// <summary>
@@ -2367,8 +2449,9 @@
         /// <param name="feature">The feature to read the <c>IS_CONFLATE</c> field from.</param>
         /// <returns>The value of <c>IS_CONFLATE</c>, or <c>null</c> when it is not set.</returns>
         public static int? IS_CONFLATE(this Feature feature) {
-            if (DBNull.Value == feature["IS_CONFLATE"]) return null;
-            var v = Convert.ToInt32(feature["IS_CONFLATE"]);
+            var value = feature["IS_CONFLATE"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2386,8 +2469,9 @@
         /// <param name="feature">The feature to read the <c>JRSDTN</c> field from.</param>
         /// <returns>The value of <c>JRSDTN</c>, or <c>null</c> when it is not set.</returns>
         public static int? JRSDTN(this Feature feature) {
-            if (DBNull.Value == feature["JRSDTN"]) return null;
-            var v = Convert.ToInt32(feature["JRSDTN"]);
+            var value = feature["JRSDTN"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2405,8 +2489,9 @@
         /// <param name="feature">The feature to read the <c>LAST_MOD</c> field from.</param>
         /// <returns>The value of <c>LAST_MOD</c>, or <c>null</c> when it is not set.</returns>
         public static DateTime? LAST_MOD(this Feature feature) {
-            if (DBNull.Value == feature["LAST_MOD"]) return null;
-            return Convert.ToDateTime(feature["LAST_MOD"]);
+            var value = feature["LAST_MOD"];
+            if (value is null or DBNull) return null;
+            return Convert.ToDateTime(value);
         }
 
         /// <summary>
@@ -2422,8 +2507,9 @@
         /// <param name="feature">The feature to read the <c>LIFCAP</c> field from.</param>
         /// <returns>The value of <c>LIFCAP</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? LIFCAP(this Feature feature) {
-            if (DBNull.Value == feature["LIFCAP"]) return null;
-            var v = Convert.ToDecimal(feature["LIFCAP"]);
+            var value = feature["LIFCAP"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -2441,8 +2527,9 @@
         /// <param name="feature">The feature to read the <c>LITCHR</c> field from.</param>
         /// <returns>The value of <c>LITCHR</c>, or <c>null</c> when it is not set.</returns>
         public static int? LITCHR(this Feature feature) {
-            if (DBNull.Value == feature["LITCHR"]) return null;
-            var v = Convert.ToInt32(feature["LITCHR"]);
+            var value = feature["LITCHR"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2498,8 +2585,9 @@
         /// <param name="feature">The feature to read the <c>MARSYS</c> field from.</param>
         /// <returns>The value of <c>MARSYS</c>, or <c>null</c> when it is not set.</returns>
         public static int? MARSYS(this Feature feature) {
-            if (DBNull.Value == feature["MARSYS"]) return null;
-            var v = Convert.ToInt32(feature["MARSYS"]);
+            var value = feature["MARSYS"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2517,8 +2605,9 @@
         /// <param name="feature">The feature to read the <c>MLTYLT</c> field from.</param>
         /// <returns>The value of <c>MLTYLT</c>, or <c>null</c> when it is not set.</returns>
         public static int? MLTYLT(this Feature feature) {
-            if (DBNull.Value == feature["MLTYLT"]) return null;
-            var v = Convert.ToInt32(feature["MLTYLT"]);
+            var value = feature["MLTYLT"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2536,8 +2625,9 @@
         /// <param name="feature">The feature to read the <c>NALL</c> field from.</param>
         /// <returns>The value of <c>NALL</c>, or <c>null</c> when it is not set.</returns>
         public static int? NALL(this Feature feature) {
-            if (DBNull.Value == feature["NALL"]) return null;
-            var v = Convert.ToInt32(feature["NALL"]);
+            var value = feature["NALL"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2764,8 +2854,9 @@
         /// <param name="feature">The feature to read the <c>OBJECTID</c> field from.</param>
         /// <returns>The value of <c>OBJECTID</c>, or <c>null</c> when it is not set.</returns>
         public static int? OBJECTID(this Feature feature) {
-            if (DBNull.Value == feature["OBJECTID"]) return null;
-            var v = Convert.ToInt32(feature["OBJECTID"]);
+            var value = feature["OBJECTID"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2802,8 +2893,9 @@
         /// <param name="feature">The feature to read the <c>ORIENT</c> field from.</param>
         /// <returns>The value of <c>ORIENT</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? ORIENT(this Feature feature) {
-            if (DBNull.Value == feature["ORIENT"]) return null;
-            var v = Convert.ToDecimal(feature["ORIENT"]);
+            var value = feature["ORIENT"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -2897,8 +2989,9 @@
         /// <param name="feature">The feature to read the <c>POSACC</c> field from.</param>
         /// <returns>The value of <c>POSACC</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? POSACC(this Feature feature) {
-            if (DBNull.Value == feature["POSACC"]) return null;
-            var v = Convert.ToDecimal(feature["POSACC"]);
+            var value = feature["POSACC"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -2935,8 +3028,9 @@
         /// <param name="feature">The feature to read the <c>PRIM</c> field from.</param>
         /// <returns>The value of <c>PRIM</c>, or <c>null</c> when it is not set.</returns>
         public static int? PRIM(this Feature feature) {
-            if (DBNull.Value == feature["PRIM"]) return null;
-            var v = Convert.ToInt32(feature["PRIM"]);
+            var value = feature["PRIM"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2954,8 +3048,9 @@
         /// <param name="feature">The feature to read the <c>PRIORITY</c> field from.</param>
         /// <returns>The value of <c>PRIORITY</c>, or <c>null</c> when it is not set.</returns>
         public static int? PRIORITY(this Feature feature) {
-            if (DBNull.Value == feature["PRIORITY"]) return null;
-            var v = Convert.ToInt32(feature["PRIORITY"]);
+            var value = feature["PRIORITY"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -2992,8 +3087,9 @@
         /// <param name="feature">The feature to read the <c>PRODUCT_GUID</c> field from.</param>
         /// <returns>The value of <c>PRODUCT_GUID</c>, or <c>null</c> when it is not set.</returns>
         public static Guid? PRODUCT_GUID(this Feature feature) {
-            if (DBNull.Value == feature["PRODUCT_GUID"]) return null;
-            return Guid.TryParse(Convert.ToString(feature["PRODUCT_GUID"]), out var v) ? v : null;
+            var value = feature["PRODUCT_GUID"];
+            if (value is null or DBNull) return null;
+            return Guid.TryParse(Convert.ToString(value), out var v) ? v : null;
         }
 
         /// <summary>
@@ -3009,8 +3105,9 @@
         /// <param name="feature">The feature to read the <c>PROF</c> field from.</param>
         /// <returns>The value of <c>PROF</c>, or <c>null</c> when it is not set.</returns>
         public static int? PROF(this Feature feature) {
-            if (DBNull.Value == feature["PROF"]) return null;
-            var v = Convert.ToInt32(feature["PROF"]);
+            var value = feature["PROF"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3028,8 +3125,9 @@
         /// <param name="feature">The feature to read the <c>PRSP</c> field from.</param>
         /// <returns>The value of <c>PRSP</c>, or <c>null</c> when it is not set.</returns>
         public static int? PRSP(this Feature feature) {
-            if (DBNull.Value == feature["PRSP"]) return null;
-            var v = Convert.ToInt32(feature["PRSP"]);
+            var value = feature["PRSP"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3085,8 +3183,9 @@
         /// <param name="feature">The feature to read the <c>PUNI</c> field from.</param>
         /// <returns>The value of <c>PUNI</c>, or <c>null</c> when it is not set.</returns>
         public static int? PUNI(this Feature feature) {
-            if (DBNull.Value == feature["PUNI"]) return null;
-            var v = Convert.ToInt32(feature["PUNI"]);
+            var value = feature["PUNI"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3104,8 +3203,9 @@
         /// <param name="feature">The feature to read the <c>P_HORDAT</c> field from.</param>
         /// <returns>The value of <c>P_HORDAT</c>, or <c>null</c> when it is not set.</returns>
         public static int? P_HORDAT(this Feature feature) {
-            if (DBNull.Value == feature["P_HORDAT"]) return null;
-            var v = Convert.ToInt32(feature["P_HORDAT"]);
+            var value = feature["P_HORDAT"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3123,8 +3223,9 @@
         /// <param name="feature">The feature to read the <c>P_POSACC</c> field from.</param>
         /// <returns>The value of <c>P_POSACC</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? P_POSACC(this Feature feature) {
-            if (DBNull.Value == feature["P_POSACC"]) return null;
-            var v = Convert.ToDecimal(feature["P_POSACC"]);
+            var value = feature["P_POSACC"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -3142,8 +3243,9 @@
         /// <param name="feature">The feature to read the <c>P_QUAPOS</c> field from.</param>
         /// <returns>The value of <c>P_QUAPOS</c>, or <c>null</c> when it is not set.</returns>
         public static int? P_QUAPOS(this Feature feature) {
-            if (DBNull.Value == feature["P_QUAPOS"]) return null;
-            var v = Convert.ToInt32(feature["P_QUAPOS"]);
+            var value = feature["P_QUAPOS"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3161,8 +3263,9 @@
         /// <param name="feature">The feature to read the <c>QUAPOS</c> field from.</param>
         /// <returns>The value of <c>QUAPOS</c>, or <c>null</c> when it is not set.</returns>
         public static int? QUAPOS(this Feature feature) {
-            if (DBNull.Value == feature["QUAPOS"]) return null;
-            var v = Convert.ToInt32(feature["QUAPOS"]);
+            var value = feature["QUAPOS"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3199,8 +3302,9 @@
         /// <param name="feature">The feature to read the <c>RADIUS</c> field from.</param>
         /// <returns>The value of <c>RADIUS</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? RADIUS(this Feature feature) {
-            if (DBNull.Value == feature["RADIUS"]) return null;
-            var v = Convert.ToDecimal(feature["RADIUS"]);
+            var value = feature["RADIUS"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -3256,8 +3360,9 @@
         /// <param name="feature">The feature to read the <c>RIND</c> field from.</param>
         /// <returns>The value of <c>RIND</c>, or <c>null</c> when it is not set.</returns>
         public static int? RIND(this Feature feature) {
-            if (DBNull.Value == feature["RIND"]) return null;
-            var v = Convert.ToInt32(feature["RIND"]);
+            var value = feature["RIND"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3294,8 +3399,9 @@
         /// <param name="feature">The feature to read the <c>SCVAL1</c> field from.</param>
         /// <returns>The value of <c>SCVAL1</c>, or <c>null</c> when it is not set.</returns>
         public static int? SCVAL1(this Feature feature) {
-            if (DBNull.Value == feature["SCVAL1"]) return null;
-            var v = Convert.ToInt32(feature["SCVAL1"]);
+            var value = feature["SCVAL1"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3313,8 +3419,9 @@
         /// <param name="feature">The feature to read the <c>SCVAL2</c> field from.</param>
         /// <returns>The value of <c>SCVAL2</c>, or <c>null</c> when it is not set.</returns>
         public static int? SCVAL2(this Feature feature) {
-            if (DBNull.Value == feature["SCVAL2"]) return null;
-            var v = Convert.ToInt32(feature["SCVAL2"]);
+            var value = feature["SCVAL2"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3332,8 +3439,9 @@
         /// <param name="feature">The feature to read the <c>SDAT</c> field from.</param>
         /// <returns>The value of <c>SDAT</c>, or <c>null</c> when it is not set.</returns>
         public static int? SDAT(this Feature feature) {
-            if (DBNull.Value == feature["SDAT"]) return null;
-            var v = Convert.ToInt32(feature["SDAT"]);
+            var value = feature["SDAT"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3351,8 +3459,9 @@
         /// <param name="feature">The feature to read the <c>SDISMN</c> field from.</param>
         /// <returns>The value of <c>SDISMN</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? SDISMN(this Feature feature) {
-            if (DBNull.Value == feature["SDISMN"]) return null;
-            var v = Convert.ToDecimal(feature["SDISMN"]);
+            var value = feature["SDISMN"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -3370,8 +3479,9 @@
         /// <param name="feature">The feature to read the <c>SDISMX</c> field from.</param>
         /// <returns>The value of <c>SDISMX</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? SDISMX(this Feature feature) {
-            if (DBNull.Value == feature["SDISMX"]) return null;
-            var v = Convert.ToDecimal(feature["SDISMX"]);
+            var value = feature["SDISMX"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -3389,8 +3499,9 @@
         /// <param name="feature">The feature to read the <c>SECTR1</c> field from.</param>
         /// <returns>The value of <c>SECTR1</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? SECTR1(this Feature feature) {
-            if (DBNull.Value == feature["SECTR1"]) return null;
-            var v = Convert.ToDecimal(feature["SECTR1"]);
+            var value = feature["SECTR1"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -3408,8 +3519,9 @@
         /// <param name="feature">The feature to read the <c>SECTR2</c> field from.</param>
         /// <returns>The value of <c>SECTR2</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? SECTR2(this Feature feature) {
-            if (DBNull.Value == feature["SECTR2"]) return null;
-            var v = Convert.ToDecimal(feature["SECTR2"]);
+            var value = feature["SECTR2"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -3446,8 +3558,9 @@
         /// <param name="feature">The feature to read the <c>SHAPE</c> field from.</param>
         /// <returns>The value of <c>SHAPE</c>, or <c>null</c> when it is not set.</returns>
         public static Geometry? SHAPE(this Feature feature) {
-            if (DBNull.Value == feature["SHAPE"]) return null;
-            return feature["SHAPE"] as Geometry;
+            var value = feature["SHAPE"];
+            if (value is null or DBNull) return null;
+            return value as Geometry;
         }
 
         /// <summary>
@@ -3482,8 +3595,9 @@
         /// <param name="feature">The feature to read the <c>SIGFRQ</c> field from.</param>
         /// <returns>The value of <c>SIGFRQ</c>, or <c>null</c> when it is not set.</returns>
         public static int? SIGFRQ(this Feature feature) {
-            if (DBNull.Value == feature["SIGFRQ"]) return null;
-            var v = Convert.ToInt32(feature["SIGFRQ"]);
+            var value = feature["SIGFRQ"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3501,8 +3615,9 @@
         /// <param name="feature">The feature to read the <c>SIGGEN</c> field from.</param>
         /// <returns>The value of <c>SIGGEN</c>, or <c>null</c> when it is not set.</returns>
         public static int? SIGGEN(this Feature feature) {
-            if (DBNull.Value == feature["SIGGEN"]) return null;
-            var v = Convert.ToInt32(feature["SIGGEN"]);
+            var value = feature["SIGGEN"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3539,8 +3654,9 @@
         /// <param name="feature">The feature to read the <c>SIGPER</c> field from.</param>
         /// <returns>The value of <c>SIGPER</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? SIGPER(this Feature feature) {
-            if (DBNull.Value == feature["SIGPER"]) return null;
-            var v = Convert.ToDecimal(feature["SIGPER"]);
+            var value = feature["SIGPER"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -3577,8 +3693,9 @@
         /// <param name="feature">The feature to read the <c>SOMF</c> field from.</param>
         /// <returns>The value of <c>SOMF</c>, or <c>null</c> when it is not set.</returns>
         public static int? SOMF(this Feature feature) {
-            if (DBNull.Value == feature["SOMF"]) return null;
-            var v = Convert.ToInt32(feature["SOMF"]);
+            var value = feature["SOMF"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3634,8 +3751,9 @@
         /// <param name="feature">The feature to read the <c>SOUACC</c> field from.</param>
         /// <returns>The value of <c>SOUACC</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? SOUACC(this Feature feature) {
-            if (DBNull.Value == feature["SOUACC"]) return null;
-            var v = Convert.ToDecimal(feature["SOUACC"]);
+            var value = feature["SOUACC"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -3805,8 +3923,9 @@
         /// <param name="feature">The feature to read the <c>SURSTA</c> field from.</param>
         /// <returns>The value of <c>SURSTA</c>, or <c>null</c> when it is not set.</returns>
         public static string? SURSTA(this Feature feature) {
-            if (DBNull.Value == feature["SURSTA"]) return null;
-            var v = Convert.ToString(feature["SURSTA"]);
+            var value = feature["SURSTA"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToString(value);
             //if ("-32767".Equals(v)) return null;
             return v;
         }
@@ -3824,8 +3943,9 @@
         /// <param name="feature">The feature to read the <c>SURTYP</c> field from.</param>
         /// <returns>The value of <c>SURTYP</c>, or <c>null</c> when it is not set.</returns>
         public static string? SURTYP(this Feature feature) {
-            if (DBNull.Value == feature["SURTYP"]) return null;
-            var v = Convert.ToString(feature["SURTYP"]);
+            var value = feature["SURTYP"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToString(value);
             //if ("-32767".Equals(v)) return null;
             return v;
         }
@@ -3843,8 +3963,9 @@
         /// <param name="feature">The feature to read the <c>SYMINS</c> field from.</param>
         /// <returns>The value of <c>SYMINS</c>, or <c>null</c> when it is not set.</returns>
         public static string? SYMINS(this Feature feature) {
-            if (DBNull.Value == feature["SYMINS"]) return null;
-            var v = Convert.ToString(feature["SYMINS"]);
+            var value = feature["SYMINS"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToString(value);
             //if ("-32767".Equals(v)) return null;
             return v;
         }
@@ -3862,8 +3983,9 @@
         /// <param name="feature">The feature to read the <c>TECSOU</c> field from.</param>
         /// <returns>The value of <c>TECSOU</c>, or <c>null</c> when it is not set.</returns>
         public static string? TECSOU(this Feature feature) {
-            if (DBNull.Value == feature["TECSOU"]) return null;
-            var v = Convert.ToString(feature["TECSOU"]);
+            var value = feature["TECSOU"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToString(value);
             //if ("-32767".Equals(v)) return null;
             return v;
         }
@@ -3881,8 +4003,9 @@
         /// <param name="feature">The feature to read the <c>TIMEND</c> field from.</param>
         /// <returns>The value of <c>TIMEND</c>, or <c>null</c> when it is not set.</returns>
         public static string? TIMEND(this Feature feature) {
-            if (DBNull.Value == feature["TIMEND"]) return null;
-            var v = Convert.ToString(feature["TIMEND"]);
+            var value = feature["TIMEND"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToString(value);
             //if ("-32767".Equals(v)) return null;
             return v;
         }
@@ -3900,8 +4023,9 @@
         /// <param name="feature">The feature to read the <c>TIMSTA</c> field from.</param>
         /// <returns>The value of <c>TIMSTA</c>, or <c>null</c> when it is not set.</returns>
         public static string? TIMSTA(this Feature feature) {
-            if (DBNull.Value == feature["TIMSTA"]) return null;
-            var v = Convert.ToString(feature["TIMSTA"]);
+            var value = feature["TIMSTA"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToString(value);
             //if ("-32767".Equals(v)) return null;
             return v;
         }
@@ -3919,8 +4043,9 @@
         /// <param name="feature">The feature to read the <c>TOPSHP</c> field from.</param>
         /// <returns>The value of <c>TOPSHP</c>, or <c>null</c> when it is not set.</returns>
         public static int? TOPSHP(this Feature feature) {
-            if (DBNull.Value == feature["TOPSHP"]) return null;
-            var v = Convert.ToInt32(feature["TOPSHP"]);
+            var value = feature["TOPSHP"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3938,8 +4063,9 @@
         /// <param name="feature">The feature to read the <c>TRAFIC</c> field from.</param>
         /// <returns>The value of <c>TRAFIC</c>, or <c>null</c> when it is not set.</returns>
         public static int? TRAFIC(this Feature feature) {
-            if (DBNull.Value == feature["TRAFIC"]) return null;
-            var v = Convert.ToInt32(feature["TRAFIC"]);
+            var value = feature["TRAFIC"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -3957,8 +4083,9 @@
         /// <param name="feature">The feature to read the <c>TS_TSP</c> field from.</param>
         /// <returns>The value of <c>TS_TSP</c>, or <c>null</c> when it is not set.</returns>
         public static string? TS_TSP(this Feature feature) {
-            if (DBNull.Value == feature["TS_TSP"]) return null;
-            var v = Convert.ToString(feature["TS_TSP"]);
+            var value = feature["TS_TSP"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToString(value);
             //if ("-32767".Equals(v)) return null;
             return v;
         }
@@ -3976,8 +4103,9 @@
         /// <param name="feature">The feature to read the <c>TS_TSV</c> field from.</param>
         /// <returns>The value of <c>TS_TSV</c>, or <c>null</c> when it is not set.</returns>
         public static string? TS_TSV(this Feature feature) {
-            if (DBNull.Value == feature["TS_TSV"]) return null;
-            var v = Convert.ToString(feature["TS_TSV"]);
+            var value = feature["TS_TSV"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToString(value);
             //if ("-32767".Equals(v)) return null;
             return v;
         }
@@ -3995,8 +4123,9 @@
         /// <param name="feature">The feature to read the <c>TXTDSC</c> field from.</param>
         /// <returns>The value of <c>TXTDSC</c>, or <c>null</c> when it is not set.</returns>
         public static string? TXTDSC(this Feature feature) {
-            if (DBNull.Value == feature["TXTDSC"]) return null;
-            var v = Convert.ToString(feature["TXTDSC"]);
+            var value = feature["TXTDSC"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToString(value);
             //if ("-32767".Equals(v)) return null;
             return v;
         }
@@ -4014,8 +4143,9 @@
         /// <param name="feature">The feature to read the <c>T_ACWL</c> field from.</param>
         /// <returns>The value of <c>T_ACWL</c>, or <c>null</c> when it is not set.</returns>
         public static int? T_ACWL(this Feature feature) {
-            if (DBNull.Value == feature["T_ACWL"]) return null;
-            var v = Convert.ToInt32(feature["T_ACWL"]);
+            var value = feature["T_ACWL"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -4033,8 +4163,9 @@
         /// <param name="feature">The feature to read the <c>T_HWLW</c> field from.</param>
         /// <returns>The value of <c>T_HWLW</c>, or <c>null</c> when it is not set.</returns>
         public static string? T_HWLW(this Feature feature) {
-            if (DBNull.Value == feature["T_HWLW"]) return null;
-            var v = Convert.ToString(feature["T_HWLW"]);
+            var value = feature["T_HWLW"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToString(value);
             //if ("-32767".Equals(v)) return null;
             return v;
         }
@@ -4052,8 +4183,9 @@
         /// <param name="feature">The feature to read the <c>T_MTOD</c> field from.</param>
         /// <returns>The value of <c>T_MTOD</c>, or <c>null</c> when it is not set.</returns>
         public static int? T_MTOD(this Feature feature) {
-            if (DBNull.Value == feature["T_MTOD"]) return null;
-            var v = Convert.ToInt32(feature["T_MTOD"]);
+            var value = feature["T_MTOD"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -4071,8 +4203,9 @@
         /// <param name="feature">The feature to read the <c>T_THDF</c> field from.</param>
         /// <returns>The value of <c>T_THDF</c>, or <c>null</c> when it is not set.</returns>
         public static string? T_THDF(this Feature feature) {
-            if (DBNull.Value == feature["T_THDF"]) return null;
-            var v = Convert.ToString(feature["T_THDF"]);
+            var value = feature["T_THDF"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToString(value);
             //if ("-32767".Equals(v)) return null;
             return v;
         }
@@ -4090,8 +4223,9 @@
         /// <param name="feature">The feature to read the <c>T_TINT</c> field from.</param>
         /// <returns>The value of <c>T_TINT</c>, or <c>null</c> when it is not set.</returns>
         public static int? T_TINT(this Feature feature) {
-            if (DBNull.Value == feature["T_TINT"]) return null;
-            var v = Convert.ToInt32(feature["T_TINT"]);
+            var value = feature["T_TINT"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -4109,8 +4243,9 @@
         /// <param name="feature">The feature to read the <c>T_TSVL</c> field from.</param>
         /// <returns>The value of <c>T_TSVL</c>, or <c>null</c> when it is not set.</returns>
         public static string? T_TSVL(this Feature feature) {
-            if (DBNull.Value == feature["T_TSVL"]) return null;
-            var v = Convert.ToString(feature["T_TSVL"]);
+            var value = feature["T_TSVL"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToString(value);
             //if ("-32767".Equals(v)) return null;
             return v;
         }
@@ -4128,8 +4263,9 @@
         /// <param name="feature">The feature to read the <c>T_VAHC</c> field from.</param>
         /// <returns>The value of <c>T_VAHC</c>, or <c>null</c> when it is not set.</returns>
         public static string? T_VAHC(this Feature feature) {
-            if (DBNull.Value == feature["T_VAHC"]) return null;
-            var v = Convert.ToString(feature["T_VAHC"]);
+            var value = feature["T_VAHC"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToString(value);
             //if ("-32767".Equals(v)) return null;
             return v;
         }
@@ -4147,8 +4283,9 @@
         /// <param name="feature">The feature to read the <c>UADT</c> field from.</param>
         /// <returns>The value of <c>UADT</c>, or <c>null</c> when it is not set.</returns>
         public static DateTime? UADT(this Feature feature) {
-            if (DBNull.Value == feature["UADT"]) return null;
-            return Convert.ToDateTime(feature["UADT"]);
+            var value = feature["UADT"];
+            if (value is null or DBNull) return null;
+            return Convert.ToDateTime(value);
         }
 
         /// <summary>
@@ -4164,8 +4301,9 @@
         /// <param name="feature">The feature to read the <c>UPDN</c> field from.</param>
         /// <returns>The value of <c>UPDN</c>, or <c>null</c> when it is not set.</returns>
         public static int? UPDN(this Feature feature) {
-            if (DBNull.Value == feature["UPDN"]) return null;
-            var v = Convert.ToInt32(feature["UPDN"]);
+            var value = feature["UPDN"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -4183,8 +4321,9 @@
         /// <param name="feature">The feature to read the <c>VALACM</c> field from.</param>
         /// <returns>The value of <c>VALACM</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? VALACM(this Feature feature) {
-            if (DBNull.Value == feature["VALACM"]) return null;
-            var v = Convert.ToDecimal(feature["VALACM"]);
+            var value = feature["VALACM"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -4202,8 +4341,9 @@
         /// <param name="feature">The feature to read the <c>VALDCO</c> field from.</param>
         /// <returns>The value of <c>VALDCO</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? VALDCO(this Feature feature) {
-            if (DBNull.Value == feature["VALDCO"]) return null;
-            var v = Convert.ToDecimal(feature["VALDCO"]);
+            var value = feature["VALDCO"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -4221,8 +4361,9 @@
         /// <param name="feature">The feature to read the <c>VALLMA</c> field from.</param>
         /// <returns>The value of <c>VALLMA</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? VALLMA(this Feature feature) {
-            if (DBNull.Value == feature["VALLMA"]) return null;
-            var v = Convert.ToDecimal(feature["VALLMA"]);
+            var value = feature["VALLMA"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -4240,8 +4381,9 @@
         /// <param name="feature">The feature to read the <c>VALMAG</c> field from.</param>
         /// <returns>The value of <c>VALMAG</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? VALMAG(this Feature feature) {
-            if (DBNull.Value == feature["VALMAG"]) return null;
-            var v = Convert.ToDecimal(feature["VALMAG"]);
+            var value = feature["VALMAG"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -4259,8 +4401,9 @@
         /// <param name="feature">The feature to read the <c>VALMXR</c> field from.</param>
         /// <returns>The value of <c>VALMXR</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? VALMXR(this Feature feature) {
-            if (DBNull.Value == feature["VALMXR"]) return null;
-            var v = Convert.ToDecimal(feature["VALMXR"]);
+            var value = feature["VALMXR"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -4278,8 +4421,9 @@
         /// <param name="feature">The feature to read the <c>VALNMR</c> field from.</param>
         /// <returns>The value of <c>VALNMR</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? VALNMR(this Feature feature) {
-            if (DBNull.Value == feature["VALNMR"]) return null;
-            var v = Convert.ToDecimal(feature["VALNMR"]);
+            var value = feature["VALNMR"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -4297,8 +4441,9 @@
         /// <param name="feature">The feature to read the <c>VALSOU</c> field from.</param>
         /// <returns>The value of <c>VALSOU</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? VALSOU(this Feature feature) {
-            if (DBNull.Value == feature["VALSOU"]) return null;
-            var v = Convert.ToDecimal(feature["VALSOU"]);
+            var value = feature["VALSOU"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -4316,8 +4461,9 @@
         /// <param name="feature">The feature to read the <c>VDAT</c> field from.</param>
         /// <returns>The value of <c>VDAT</c>, or <c>null</c> when it is not set.</returns>
         public static int? VDAT(this Feature feature) {
-            if (DBNull.Value == feature["VDAT"]) return null;
-            var v = Convert.ToInt32(feature["VDAT"]);
+            var value = feature["VDAT"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -4335,8 +4481,9 @@
         /// <param name="feature">The feature to read the <c>VERACC</c> field from.</param>
         /// <returns>The value of <c>VERACC</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? VERACC(this Feature feature) {
-            if (DBNull.Value == feature["VERACC"]) return null;
-            var v = Convert.ToDecimal(feature["VERACC"]);
+            var value = feature["VERACC"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -4354,8 +4501,9 @@
         /// <param name="feature">The feature to read the <c>VERCCL</c> field from.</param>
         /// <returns>The value of <c>VERCCL</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? VERCCL(this Feature feature) {
-            if (DBNull.Value == feature["VERCCL"]) return null;
-            var v = Convert.ToDecimal(feature["VERCCL"]);
+            var value = feature["VERCCL"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -4373,8 +4521,9 @@
         /// <param name="feature">The feature to read the <c>VERCLR</c> field from.</param>
         /// <returns>The value of <c>VERCLR</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? VERCLR(this Feature feature) {
-            if (DBNull.Value == feature["VERCLR"]) return null;
-            var v = Convert.ToDecimal(feature["VERCLR"]);
+            var value = feature["VERCLR"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -4392,8 +4541,9 @@
         /// <param name="feature">The feature to read the <c>VERCOP</c> field from.</param>
         /// <returns>The value of <c>VERCOP</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? VERCOP(this Feature feature) {
-            if (DBNull.Value == feature["VERCOP"]) return null;
-            var v = Convert.ToDecimal(feature["VERCOP"]);
+            var value = feature["VERCOP"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -4411,8 +4561,9 @@
         /// <param name="feature">The feature to read the <c>VERCSA</c> field from.</param>
         /// <returns>The value of <c>VERCSA</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? VERCSA(this Feature feature) {
-            if (DBNull.Value == feature["VERCSA"]) return null;
-            var v = Convert.ToDecimal(feature["VERCSA"]);
+            var value = feature["VERCSA"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -4430,8 +4581,9 @@
         /// <param name="feature">The feature to read the <c>VERDAT</c> field from.</param>
         /// <returns>The value of <c>VERDAT</c>, or <c>null</c> when it is not set.</returns>
         public static int? VERDAT(this Feature feature) {
-            if (DBNull.Value == feature["VERDAT"]) return null;
-            var v = Convert.ToInt32(feature["VERDAT"]);
+            var value = feature["VERDAT"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -4449,8 +4601,9 @@
         /// <param name="feature">The feature to read the <c>VERLEN</c> field from.</param>
         /// <returns>The value of <c>VERLEN</c>, or <c>null</c> when it is not set.</returns>
         public static decimal? VERLEN(this Feature feature) {
-            if (DBNull.Value == feature["VERLEN"]) return null;
-            var v = Convert.ToDecimal(feature["VERLEN"]);
+            var value = feature["VERLEN"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToDecimal(value);
             //if (-32767m == v) return null;
             return v;
         }
@@ -4468,8 +4621,9 @@
         /// <param name="feature">The feature to read the <c>WATLEV</c> field from.</param>
         /// <returns>The value of <c>WATLEV</c>, or <c>null</c> when it is not set.</returns>
         public static int? WATLEV(this Feature feature) {
-            if (DBNull.Value == feature["WATLEV"]) return null;
-            var v = Convert.ToInt32(feature["WATLEV"]);
+            var value = feature["WATLEV"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             //if (-32767 == v) return null;
             return v;
         }
@@ -4487,8 +4641,9 @@
         /// <param name="feature">The feature to read the <c>WHERECLAUSE</c> field from.</param>
         /// <returns>The value of <c>WHERECLAUSE</c>, or <c>null</c> when it is not set.</returns>
         public static string? WHERECLAUSE(this Feature feature) {
-            if (DBNull.Value == feature["WHERECLAUSE"]) return null;
-            var v = Convert.ToString(feature["WHERECLAUSE"]);
+            var value = feature["WHERECLAUSE"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToString(value);
             //if ("-32767".Equals(v)) return null;
             return v;
         }
@@ -4501,16 +4656,18 @@
         public static bool WHERECLAUSE_HasValue(this Feature feature) => !(DBNull.Value == feature["WHERECLAUSE"]) && feature["WHERECLAUSE"] is not null && !string.IsNullOrEmpty(Convert.ToString(feature["WHERECLAUSE"]));
 
         public static int? SCAMIN_STEP(this Feature feature) {
-            if (DBNull.Value == feature["SCAMIN_STEP"]) return null;
-            var v = Convert.ToInt32(feature["SCAMIN_STEP"]);
+            var value = feature["SCAMIN_STEP"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             return v;
         }
 
         public static bool SCAMIN_STEP_HasValue(this Feature feature) => !(DBNull.Value == feature["SCAMIN_STEP"]) && feature["SCAMIN_STEP"] is not null;
 
         public static int? PLTS_COMP_SCALE(this Feature feature) {
-            if (DBNull.Value == feature["PLTS_COMP_SCALE"]) return null;
-            var v = Convert.ToInt32(feature["PLTS_COMP_SCALE"]);
+            var value = feature["PLTS_COMP_SCALE"];
+            if (value is null or DBNull) return null;
+            var v = Convert.ToInt32(value);
             return v;
         }
 
