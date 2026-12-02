@@ -889,7 +889,7 @@ namespace TestNisImporter
                         if (enc.Name.Contains("cancel", StringComparison.InvariantCultureIgnoreCase)) continue;
                         if (!string.IsNullOrEmpty(filter) && !enc.Name.Contains(filter)) continue;
 
-                        var command = ImportS57ToGeodatabase(enc, "geodatabase.gdb", (e) => true, true);
+                        var command = ImportS57ToGeodatabase(enc, "geodatabase.gdb", (e) => true, false);
 
                         if (string.IsNullOrEmpty(command)) continue;
                         python.AppendLine(command);

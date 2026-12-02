@@ -465,7 +465,10 @@ namespace S100Framework.Applications
             if (verticalDatumConverter.ContainsKey(value.Value)) {
                 return EnumHelper.GetEnumValue(verticalDatumConverter[value.Value]);
             }
-            return EnumHelper.GetEnumValue(value);
+            var v = EnumHelper.GetEnumValue(value);
+            if (v == 0)
+                ;
+            return v;
         }
 
         internal static verticalDatum? GetSoundingDatum(int value, Geometry geometry) {

@@ -184,7 +184,8 @@ namespace S100Framework.Applications
                             Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
                         }
                         break;
-                    case "dangersa::15": { // OBSTRN_Obstruction                            
+                    case "dangersa::15": { // OBSTRN_Obstruction
+                            //if (objectid == 148) System.Diagnostics.Debugger.Break();
                             var instance = ImporterNIS.OBSTRN(feature, filter);
 
                             buffer["ps"] = ps101;
@@ -261,6 +262,7 @@ namespace S100Framework.Applications
                         }
                         break;
                     case "dangersp::35": { // UWTROC_UnderwaterAwashRock
+                            //if (objectid == 1716) System.Diagnostics.Debugger.Break();
                             var instance = ImporterNIS.UWTROC(feature, filter);
 
                             buffer["ps"] = ps101;

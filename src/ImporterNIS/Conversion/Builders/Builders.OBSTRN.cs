@@ -304,17 +304,9 @@ namespace S100Framework.Applications
                     }
                     else if (
                             (catobs.HasValue && catobs.Value == 6) &&
-                            (expsou.HasValue && (expsou.Value == 2 || expsou.Value == -32767m)) &&
+                            ((expsou.HasValue && (expsou.Value == 2 || expsou.Value == -32767m)) || !expsou.HasValue) &&
                             (valsou.HasValue && valsou.Value == -32767m)
                         ) {
-                        instance.defaultClearanceDepth = 0.1m;
-                    }
-                    else if (   //  GST
-                            (catobs.HasValue && catobs.Value == 6) &&
-                            (!expsou.HasValue) &&
-                            (valsou.HasValue && valsou.Value == -32767m)
-                        ) {
-                        instance.expositionOfSounding = null;
                         instance.defaultClearanceDepth = 0.1m;
                     }
                     else if (
@@ -324,41 +316,49 @@ namespace S100Framework.Applications
                         ) {
                         instance.defaultClearanceDepth = 0.1m;
                     }
-                    else if (   //  GST
-                            (!expsou.HasValue) &&
-                            (valsou.HasValue && valsou.Value == -32767m) &&
-                            (watlev.HasValue && watlev.Value == 3)
-                        ) {
-                        instance.expositionOfSounding = null;
-                        instance.defaultClearanceDepth = 0.1m;
-                    }
                     else if (
-                            (catobs.HasValue && catobs.Value != 6) &&
-                            (expsou.HasValue && (expsou.Value == 2 || expsou.Value == -32767m)) &&
+                            ((catobs.HasValue && catobs.Value != 6) || !catobs.HasValue) &&
+                            ((expsou.HasValue && (expsou.Value == 2 || expsou.Value == -32767m)) || !expsou.HasValue) &&
                             (valsou.HasValue && valsou.Value == -32767m) &&
                             (watlev.HasValue && watlev.Value == 5)
                         ) {
                         instance.defaultClearanceDepth = 0m;
                     }
-                    else if (   //  GST
-                            (catobs.HasValue && catobs.Value != 6) &&
-                            (!expsou.HasValue) &&
-                            (valsou.HasValue && valsou.Value == -32767m) &&
-                            (watlev.HasValue && watlev.Value == 5)
-                        ) {
-                        instance.expositionOfSounding = null;
-                        instance.defaultClearanceDepth = 0m;
-                    }
                     else if (
-                            (catobs.HasValue && catobs.Value != 6) &&
-                            (expsou.HasValue && (expsou.Value == 2 || expsou.Value == -32767m)) &&
+                            ((catobs.HasValue && catobs.Value != 6) || !catobs.HasValue) &&
+                            ((expsou.HasValue && (expsou.Value == 2 || expsou.Value == -32767m)) || !expsou.HasValue) &&
                             (valsou.HasValue && valsou.Value == -32767m) &&
                             (watlev.HasValue && (watlev.Value == 4 || watlev.Value == -32767))
                         ) {
                         instance.defaultClearanceDepth = -15m;
                     }
                     else if (   //  GST
-                            !(catobs.HasValue && catobs.Value == 6) &&
+                            ((catobs.HasValue && catobs.Value != 6) || !catobs.HasValue) &&
+                            (!expsou.HasValue) &&
+                            (valsou.HasValue && valsou.Value == -32767m)
+                        ) {
+                        instance.expositionOfSounding = null;
+                        instance.defaultClearanceDepth = 0.1m;
+                    }
+                    else if (   //  GST
+                            (!expsou.HasValue) &&
+                            (valsou.HasValue && valsou.Value == -32767m) &&
+                            (watlev.HasValue && watlev.Value == 3)
+                        ) {
+                        instance.expositionOfSounding = null;
+                        instance.defaultClearanceDepth = 0.1m;
+                    }
+                    else if (   //  GST
+                            ((catobs.HasValue && catobs.Value != 6) || !catobs.HasValue) &&
+                            (!expsou.HasValue) &&
+                            (valsou.HasValue && valsou.Value == -32767m) &&
+                            (watlev.HasValue && watlev.Value == 5)
+                        ) {
+                        instance.expositionOfSounding = null;
+                        instance.defaultClearanceDepth = 0m;
+                    }
+                    else if (   //  GST
+                            ((catobs.HasValue && catobs.Value != 6) || !catobs.HasValue) &&
                             //(!expsou.HasValue) &&
                             (valsou.HasValue && valsou.Value == -32767m) &&
                             (watlev.HasValue && (watlev.Value == 4 || watlev.Value == -32767))

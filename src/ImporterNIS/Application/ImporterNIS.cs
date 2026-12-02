@@ -2198,7 +2198,7 @@ namespace S100Framework.Applications
             using (Geodatabase source = createGeodatabase()) {
                 using (var destination = createTargetGeodatabase()) {
                     Store((d) => {
-                        Logger.Current.Debug($"Converting Sounding Datums");
+                        Logger.Current.Information($"Converting Sounding Datums");
                         ImporterNIS.QueryFilter.WhereClause = $"PLTS_COMP_SCALE >= {maximumDisplayScale} AND PLTS_COMP_SCALE < {minimumDisplayScale}";
                         S101_SoundingDatum(source, destination, QueryFilter, s101ProductCoverages);
                     }, destination);
@@ -2216,7 +2216,7 @@ namespace S100Framework.Applications
             //}
 
 #if CREATE_SUBTYPES
-            Logger.Current.Verbose("Creating subtypes...");
+            Logger.Current.Information("Creating subtypes...");
             using (var destination = createTargetGeodatabase()) {
                 SchemaBuilder schemaBuilder = new SchemaBuilder(destination);
 

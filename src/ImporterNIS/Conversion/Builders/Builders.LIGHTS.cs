@@ -172,7 +172,7 @@ namespace S100Framework.Applications
                 }
 
                 var verticalDatum = ImporterNIS.GetVerticalDatum(current.VERDAT(), current.SHAPE()!);
-                if (verticalDatum != null) {
+                if (verticalDatum != null) {                    
                     var update = true;
                     foreach (var elm in VerticalDatums.Instance.Touch(current.SHAPE()!)) {
                         if (elm.Item2.value == verticalDatum.value) {

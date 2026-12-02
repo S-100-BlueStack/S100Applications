@@ -64,6 +64,7 @@ namespace S100Framework.Applications
             decimal? leastDepth = null;
 
             var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, (Geodatabase)current.GetTable().GetDatastore(), filter.WhereClause).ToList();
+            surroundingDepths = surroundingDepths.Where(e => e.DRVAL1.HasValue).ToList();
             if (surroundingDepths.Any()) {
                 var surroundingDepth = surroundingDepths.OrderByDescending(e => e.DRVAL1!.Value).Last();
 
@@ -149,20 +150,25 @@ namespace S100Framework.Applications
                 }
             }
             else {
+                if (expsou.HasValue && (expsou.Value == 1 || expsou.Value == 3))
+                    System.Diagnostics.Debugger.Break();    //  Least Depth ???
                 if (
-                        (valsou.HasValue && valsou.Value != -32767m) &&
+                        ((expsou.HasValue && (expsou.Value == -32767 || expsou.Value == 2)) || expsou is null) &&
+                        (valsou.HasValue && valsou.Value == -32767m) &&
                         (watlev.HasValue && watlev.Value == 3)
                     ) {
                     instance.defaultClearanceDepth = 0.1m;
                 }
                 else if (
-                        (valsou.HasValue && valsou.Value != -32767m) &&
+                        ((expsou.HasValue && (expsou.Value == -32767 || expsou.Value == 2)) || expsou is null) &&
+                        (valsou.HasValue && valsou.Value == -32767m) &&
                         (watlev.HasValue && watlev.Value == 5)
                     ) {
                     instance.defaultClearanceDepth = 0m;
                 }
                 else if (
-                        (valsou.HasValue && valsou.Value != -32767m) &&
+                        ((expsou.HasValue && (expsou.Value == -32767 || expsou.Value == 2)) || expsou is null) &&
+                        (valsou.HasValue && valsou.Value == -32767m) &&
                         (watlev.HasValue && (watlev.Value == 4 || watlev.Value == -32767))
                     ) {
                     instance.defaultClearanceDepth = -15m;
