@@ -849,12 +849,12 @@ namespace TestNisImporter
                 new IO.DirectoryInfo(@"\\nas.gst.dk\ncps\production\indigo\ENC\Approved\GL\GL4"),
                 new IO.DirectoryInfo(@"\\nas.gst.dk\ncps\production\indigo\ENC\Approved\GL\GL5")];
 
-            roots = [
-                new IO.DirectoryInfo(@"\\nas.gst.dk\ncps\production\indigo\ENC\Approved\DK\DK1"),
-                new IO.DirectoryInfo(@"\\nas.gst.dk\ncps\production\indigo\ENC\Approved\DK\DK2"),
-                new IO.DirectoryInfo(@"\\nas.gst.dk\ncps\production\indigo\ENC\Approved\DK\DK3"),
-                new IO.DirectoryInfo(@"\\nas.gst.dk\ncps\production\indigo\ENC\Approved\DK\DK4"),
-                new IO.DirectoryInfo(@"\\nas.gst.dk\ncps\production\indigo\ENC\Approved\DK\DK5")];
+            //roots = [
+            //    new IO.DirectoryInfo(@"\\nas.gst.dk\ncps\production\indigo\ENC\Approved\DK\DK1"),
+            //    new IO.DirectoryInfo(@"\\nas.gst.dk\ncps\production\indigo\ENC\Approved\DK\DK2"),
+            //    new IO.DirectoryInfo(@"\\nas.gst.dk\ncps\production\indigo\ENC\Approved\DK\DK3"),
+            //    new IO.DirectoryInfo(@"\\nas.gst.dk\ncps\production\indigo\ENC\Approved\DK\DK4"),
+            //    new IO.DirectoryInfo(@"\\nas.gst.dk\ncps\production\indigo\ENC\Approved\DK\DK5")];
 
             //roots = [
             //    new IO.DirectoryInfo(@"l:\B061450\ArcGIS\s100ed17-110\s57\DK\DK1"),
@@ -869,8 +869,8 @@ namespace TestNisImporter
             //    new IO.DirectoryInfo(@"l:\B061450\ArcGIS\s100ed17-110\s57\GL\GL5")];
 
 
-            roots = [new IO.DirectoryInfo(@"l:\B061450\ArcGIS\s100ed18_unittest\s57")];
-            //roots = [new IO.DirectoryInfo(@"l:\B061450\ArcGIS\S-101_NOAA\s57")];
+            //roots = [new IO.DirectoryInfo(@"l:\B061450\ArcGIS\s100ed18_unittest\s57")];
+            roots = [new IO.DirectoryInfo(@"l:\B061450\ArcGIS\s100ed18\s57")];
 
             var python = new StringBuilder();
 
