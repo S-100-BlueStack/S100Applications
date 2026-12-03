@@ -52,8 +52,13 @@ public static class S57DateParser
         if (string.IsNullOrEmpty(value))
             return false;
 
-        if (value?.Length == 4)
-            value = $"{value!}----";
+        //TODO: --06
+        if (value?.Length == 4) {
+            if (value.StartsWith("--"))
+                value = $"--{value!}--";
+            else
+                value = $"{value!}----";
+        }
         else if (value?.Length < 8)
             value = $"--{value!}";
 

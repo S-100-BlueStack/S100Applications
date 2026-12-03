@@ -295,7 +295,7 @@ namespace S100Framework.Applications
                             instance.information = result.information.ToArray();
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
 
-                            instance.pictorialRepresentation = FixFilename(current.PICREP!);
+                            instance.pictorialRepresentation = FixFilename(current.PICREP!); BUG ADD NULL CHECK
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
