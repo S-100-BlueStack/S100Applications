@@ -180,6 +180,8 @@ namespace S100Framework.Applications
                                 }
                             }
 
+                            TODO missing VERCCL
+
                             instance.verticalClearanceFixed = new() {
                                 verticalUncertainty = new() {
                                     uncertaintyFixed = current.VERACC.HasValue && current.VERACC.Value != -32767m ? current.VERACC.Value : default(decimal?),
