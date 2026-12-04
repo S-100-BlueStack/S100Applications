@@ -163,7 +163,7 @@ namespace S100Framework.Applications
                             var straightline = PolylineBuilderEx.CreatePolyline([navline.Points[0], navline.Points[^1]]);
 
 
-                            if (objectid == 148) System.Diagnostics.Debugger.Break();
+                            //if (objectid == 148) System.Diagnostics.Debugger.Break();
 
                             GeometryEngine.Instance.GeodeticDistanceAndAzimuth(
                                 straightline.Points[0],
@@ -176,7 +176,7 @@ namespace S100Framework.Applications
                                 bool isWithinTolerance = Math.Abs(instance.orientation.orientationValue!.Value - Convert.ToDecimal(azimuth12)) <= 0.10m * Math.Abs(instance.orientation.orientationValue!.Value);
 
                                 if (!isWithinTolerance) {
-                                    Logger.Current.Debug("Swapping NAVLINE ({objectid}) orientation: {expected},{value})!", objectid, instance.orientation.orientationValue!.Value, azimuth12);                                    
+                                    Logger.Current.Debug("Swapping NAVLINE ({objectid}) orientation: {expected},{value:F1})!", objectid, instance.orientation.orientationValue!.Value, azimuth12);                                    
                                     straightline = (Polyline)GeometryEngine.Instance.ReverseOrientation(straightline);
 
                                 }

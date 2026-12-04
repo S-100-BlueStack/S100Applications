@@ -218,7 +218,7 @@ namespace S100Framework.Applications
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
 
                             if (current.PICREP != default) {
-                                instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                             }
 
                             instance.inTheWater = pontoons is not null ? GeometryEngine.Instance.Within(current!.SHAPE!, pontoons) : false;
@@ -466,7 +466,7 @@ namespace S100Framework.Applications
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
 
                             if (current.PICREP != default) {
-                                instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                             }
 
                             buffer["ps"] = ps101;
@@ -593,7 +593,7 @@ namespace S100Framework.Applications
                                 instance.SetInformationBindings(result.InformationBindings.ToArray());
 
                                 if (current.PICREP != default) {
-                                    instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                    instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                                 }
 
                                 buffer["ps"] = ps101;
@@ -666,7 +666,7 @@ namespace S100Framework.Applications
                                 instance.SetInformationBindings(result.InformationBindings.ToArray());
 
                                 if (current.PICREP != default) {
-                                    instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                    instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                                 }
 
 
@@ -816,9 +816,8 @@ namespace S100Framework.Applications
                             // PILE
                             if (catmor == 5) {
                                 var instance = new Pile {
-                                    categoryOfPile = 8   // categoryOfPile.MooringPost;
+                                    categoryOfPile = 8, //  mooring post
                                 };
-
 
                                 if (current.COLOUR != default) {
                                     var colour = GetColours(current.COLOUR);
@@ -896,7 +895,7 @@ namespace S100Framework.Applications
                                 instance.SetInformationBindings(result.InformationBindings.ToArray());
 
                                 if (current.PICREP != default) {
-                                    instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                    instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                                 }
                                 buffer["ps"] = ps101;
                                 buffer["code"] = instance.GetType().Name;
@@ -993,7 +992,7 @@ namespace S100Framework.Applications
                                 instance.SetInformationBindings(result.InformationBindings.ToArray());
 
                                 if (current.PICREP != default) {
-                                    instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                    instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                                 }
 
                                 buffer["ps"] = ps101;
@@ -1079,11 +1078,11 @@ namespace S100Framework.Applications
                         }
                         break;
                     case 55: { // PILPNT_Pile
-                            var instance = new Pile {
-                                categoryOfPile = 8   // categoryOfPile.MooringPost;
+                            var instance = new Pile();
 
-                                ???  WORKING:
-                            };
+                            if (current.CATPLE.HasValue) {
+                                instance.categoryOfPile = EnumHelper.GetEnumValue(current.CATPLE.Value);
+                            }
 
                             if (current.COLOUR != default) {
                                 var colour = GetColours(current.COLOUR);
@@ -1161,7 +1160,7 @@ namespace S100Framework.Applications
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
 
                             if (current.PICREP != default) {
-                                instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                             }
 
                             buffer["ps"] = ps101;
@@ -1270,7 +1269,7 @@ namespace S100Framework.Applications
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
 
                             if (current.PICREP != default) {
-                                instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                             }
 
                             buffer["ps"] = ps101;

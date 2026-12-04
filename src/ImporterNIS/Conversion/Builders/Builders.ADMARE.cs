@@ -96,7 +96,7 @@ namespace S100Framework.Applications
                 instance.SetInformationBindings(result.InformationBindings.ToArray());
 
                 if (current.PICREP_HasValue()) {
-                    instance.pictorialRepresentation = FixFilename(current.PICREP());
+                    instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP()!);
                 }
 
                 return instance;

@@ -158,7 +158,7 @@ namespace S100Framework.Applications
 
 
                             if (current.PICREP != default) {
-                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP) ?? default;
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                             }
 
                             if (current.PLTS_COMP_SCALE.HasValue && current.SHAPE != null) {
@@ -295,7 +295,9 @@ namespace S100Framework.Applications
                             instance.information = result.information.ToArray();
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
 
-                            instance.pictorialRepresentation = FixFilename(current.PICREP!); BUG ADD NULL CHECK
+                            if (current.PICREP != default) {
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
+                            }
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
@@ -560,7 +562,7 @@ namespace S100Framework.Applications
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
 
                             if (current.PICREP != default) {
-                                instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                             }
 
                             buffer["ps"] = ps101;
@@ -694,7 +696,7 @@ namespace S100Framework.Applications
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
 
                             if (current.PICREP != default) {
-                                instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                             }
 
                             buffer["ps"] = ps101;
@@ -804,7 +806,7 @@ namespace S100Framework.Applications
 
 
                             if (current.PICREP != default) {
-                                instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                             }
 
                             buffer["ps"] = ps101;
@@ -911,7 +913,7 @@ namespace S100Framework.Applications
 
 
                             if (current.PICREP != default) {
-                                instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                             }
 
                             buffer["ps"] = ps101;
@@ -1015,7 +1017,7 @@ namespace S100Framework.Applications
 
 
                             if (current.PICREP != default) {
-                                instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                             }
 
                             buffer["ps"] = ps101;
@@ -1126,7 +1128,7 @@ namespace S100Framework.Applications
 
 
                             if (current.PICREP != default) {
-                                instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                             }
 
                             buffer["ps"] = ps101;
@@ -1232,7 +1234,7 @@ namespace S100Framework.Applications
 
 
                             if (current.PICREP != default) {
-                                instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                             }
 
                             buffer["ps"] = ps101;
@@ -1334,7 +1336,9 @@ namespace S100Framework.Applications
                                         instance.SetInformationBindings(result.InformationBindings.ToArray());
 
 
-                                        instance.pictorialRepresentation = FixFilename(current.PICREP!);
+                                        if (current.PICREP != default) {
+                                            instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
+                                        }
 
                                         buffer["ps"] = ps101;
                                         buffer["code"] = instance.GetType().Name;
@@ -1454,7 +1458,9 @@ namespace S100Framework.Applications
                                 instance.SetInformationBindings(result.InformationBindings.ToArray());
 
 
-                                instance.pictorialRepresentation = FixFilename(current.PICREP!);
+                                if (current.PICREP != default) {
+                                    instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
+                                }
 
                                 buffer["ps"] = ps101;
                                 buffer["code"] = instance.GetType().Name;
@@ -1676,7 +1682,7 @@ namespace S100Framework.Applications
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
 
                             if (current.PICREP != default) {
-                                instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                             }
 
                             buffer["ps"] = ps101;
@@ -1779,7 +1785,7 @@ namespace S100Framework.Applications
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
 
                             if (current.PICREP != default) {
-                                instance.pictorialRepresentation = FixFilename(current.PICREP);
+                                instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
                             }
 
                             buffer["ps"] = ps101;
