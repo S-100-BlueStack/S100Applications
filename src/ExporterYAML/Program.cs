@@ -902,6 +902,8 @@ namespace S100Framework.Applications
 
                                                 if (informationBindings != default && informationBindings.Any()) {
                                                     foreach (var binding in informationBindings) {
+                                                        var roleType = binding.roleType;
+                                                        
                                                         var asso = new S100FC.YAML.Association {
                                                             Name = binding.association!.S100FC_code,
                                                             Role = binding.role,
@@ -946,8 +948,8 @@ namespace S100Framework.Applications
                                                     foreach (var binding in featureBindings) {
                                                         var roleType = binding.roleType;
 
-                                                        // Skip association roleType for now
-                                                        if (roleType == "association")
+                                                        // Skip !association roleType for now
+                                                        if (!roleType.Equals("association"))
                                                             continue;
 
                                                         var asso = new S100FC.YAML.Association {

@@ -189,7 +189,13 @@ namespace S100Framework.Applications
                 }
             }
 
-            foreach (var e in informationAreas.GroupBy(e => (e.SORDAT, e.PICREP, e.OBJNAM, e.NOBJNM, e.PLTS_COMP_SCALE, e.Shape.ToJson()))) {
+            foreach (var e in informationAreas.GroupBy(e => (e.PLTS_COMP_SCALE, e.Shape.ToJson()))) {
+                var _ = e.First();
+            }
+            ;
+            //var group = informationAreas.GroupBy(e => (e.SORDAT, e.PICREP, e.OBJNAM, e.NOBJNM, e.PLTS_COMP_SCALE, e.Shape.ToJson()));
+            var group = informationAreas.GroupBy(e => (e.SORDAT, e.PICREP, e.OBJNAM, e.NOBJNM, e.PLTS_COMP_SCALE));
+            foreach (var e in group) {
                 var _ = e.First();
 
                 var instance = ImporterNIS.M_NPUB(_.SORDAT, _.PICREP, _.OBJNAM, _.NOBJNM);
@@ -206,7 +212,7 @@ namespace S100Framework.Applications
                 informationBinding[] informationBindings = [];
 
                 //foreach (var i in e) {
-                foreach (var i in e.Take(1)) {  //TEST, TEST, TEST
+                foreach (var i in e/*.Take(1)*/) {  //TEST, TEST, TEST
                     var result = ImporterNIS.AddInformation(i.ObjectID, tableName, i.NTXTDS, i.TXTDSC, i.INFORM, i.NINFOM, i.PUBREF);
                     informations = [.. informations, .. result.information];
                     informationBindings = [.. informationBindings, .. result.InformationBindings];
@@ -217,19 +223,30 @@ namespace S100Framework.Applications
                 instance.SetInformationBindings(informationBindings);
 
 
+
                 buffer["ps"] = ps101;
                 buffer["code"] = instance.GetType().Name;
                 buffer["attributebindings"] = instance.Flatten();
                 buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
                 buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                SetShape(buffer, _.Shape);
-                SetCompilationScale(buffer, _.PLTS_COMP_SCALE!.Value);
 
+                SetCompilationScale(buffer, _.PLTS_COMP_SCALE!.Value);
+                SetShape(buffer, _.Shape);
                 using var featureN = featureClass.CreateRow(buffer);
                 var name = featureN.UID();
 
-                foreach (var i in e) {
-                    i.callback(instance, name);
+                _.callback(instance, name);
+
+                foreach (var i in e.Skip(1)) {
+                    if (GeometryEngine.Instance.Equals(_.Shape, i.Shape)) {
+                        i.callback(instance, name);
+                        continue;
+                    }
+                    SetCompilationScale(buffer, _.PLTS_COMP_SCALE!.Value);
+                    SetShape(buffer, _.Shape);
+                    using var _featureN = featureClass.CreateRow(buffer);
+                    name = _featureN.UID();
+                    _.callback(instance, name);
                 }
             }
 
