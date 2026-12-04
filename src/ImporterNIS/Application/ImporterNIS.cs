@@ -1,4 +1,4 @@
-#define CREATE_SUBTYPES
+//#define CREATE_SUBTYPES
 
 using ArcGIS.Core.Data;
 using ArcGIS.Core.Data.DDL;
@@ -983,6 +983,8 @@ namespace S100Framework.Applications
                         var src_uid = e.Key.SRC_UID;
                         var src_fc = e.Key.SRC_FC;
 
+                        //if (src_uid.Equals(Guid.Parse("{22636a20-9b0a-4fae-848e-7853fb8e0ab1}"))) System.Diagnostics.Debugger.Break();
+
                         var src_type = src_fc[^1] switch {
                             'P' => "point",
                             'L' => "curve",
@@ -1094,28 +1096,30 @@ namespace S100Framework.Applications
 
                                     if (src_def is not null) {
                                         var src_binding = src_def.CreateInstance()!;
-                                        src_binding.featureType = dest_code;
-                                        src_binding.featureId = dest_oids[0];
-                                        src_binding.Primitive = dest_type switch {
-                                            "point" => Primitives.point,
-                                            "curve" => Primitives.curve,
-                                            "surface" => Primitives.surface,
-                                            _ => throw new InvalidCastException(),
-                                        };
-                                        src_featureBindings = [.. src_featureBindings, src_binding];
 
-                                        if (dest_featureType.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
-                                            if (src_featureType.attributeBindingsCatalogue.Any(e => nameof(scaleMinimum).Equals(e.attribute))) {
-                                                dest_featureType.RemoveAttribute(dest_featureType.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code)));
+                                        if (!src_featureBindings.Any(e => e.featureId == dest_oids[0] && e.association?.S100FC_code == src_binding.association?.S100FC_code)) {
+                                            src_binding.featureType = dest_code;
+                                            src_binding.featureId = dest_oids[0];
+                                            src_binding.Primitive = dest_type switch {
+                                                "point" => Primitives.point,
+                                                "curve" => Primitives.curve,
+                                                "surface" => Primitives.surface,
+                                                _ => throw new InvalidCastException(),
+                                            };
+                                            src_featureBindings = [.. src_featureBindings, src_binding];
 
-                                                if (src_featureType.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
-                                                    var attributeBinding = src_featureType.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code));
-                                                    dest_featureType.SetAttribute(attributeBinding);
+                                            if (dest_featureType.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
+                                                if (src_featureType.attributeBindingsCatalogue.Any(e => nameof(scaleMinimum).Equals(e.attribute))) {
+                                                    dest_featureType.RemoveAttribute(dest_featureType.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code)));
+
+                                                    if (src_featureType.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
+                                                        var attributeBinding = src_featureType.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code));
+                                                        dest_featureType.SetAttribute(attributeBinding);
+                                                    }
+                                                    dest_update.Current["attributebindings"] = dest_featureType.Flatten();
                                                 }
-                                                dest_update.Current["attributebindings"] = dest_featureType.Flatten();
                                             }
                                         }
-
                                     }
                                     else {
                                         Logger.Current.Warning("Association not found: {src_code}|{src_uid} => {dest_code}|{dest_uid}", src_code, src_uid, dest_code, dest_oids[0]);
@@ -1420,6 +1424,20 @@ namespace S100Framework.Applications
                                         }];
                                     }
 
+                                    var _ = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type);
+
+                                    if (_.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
+                                        if (instance.attributeBindingsCatalogue.Any(e => nameof(scaleMinimum).Equals(e.attribute))) {
+                                            _.RemoveAttribute(_.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code)));
+
+                                            if (instance.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
+                                                var attributeBinding = _.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code));
+                                                _.SetAttribute(attributeBinding);
+                                            }
+                                            current["attributebindings"] = _.Flatten();
+                                        }
+                                    }
+
                                     return featureBindings;
                                 };
 
@@ -1442,7 +1460,7 @@ namespace S100Framework.Applications
 
                                 callbackFeatureBindings = (current, featureBindings) => {
                                     var name = current.UID();
-                                    var code = Convert.ToString(current["code"]);
+                                    var code = Convert.ToString(current["code"]);                                    
 
                                     if ("SeaAreaNamedWaterArea".Equals(code)) {
                                         var seaAreaNamedWaterArea = AttributeFlattenExtensions.UnflattenFeatureType<SeaAreaNamedWaterArea>(Convert.ToString(current["attributebindings"])!);
@@ -1497,6 +1515,20 @@ namespace S100Framework.Applications
                                             featureId = featureId,
                                             Primitive = primitive,
                                         }];
+                                    }
+
+                                    var _ = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type);
+
+                                    if (_.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
+                                        if (instance.attributeBindingsCatalogue.Any(e => nameof(scaleMinimum).Equals(e.attribute))) {
+                                            _.RemoveAttribute(_.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code)));
+
+                                            if (instance.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
+                                                var attributeBinding = _.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code));
+                                                _.SetAttribute(attributeBinding);
+                                            }
+                                            current["attributebindings"] = _.Flatten();
+                                        }
                                     }
 
                                     return featureBindings;
@@ -1595,6 +1627,20 @@ namespace S100Framework.Applications
                                             featureId = featureId,
                                             Primitive = primitive,
                                         }];
+                                    }
+
+                                    var _ = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type);
+
+                                    if (_.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
+                                        if (instance.attributeBindingsCatalogue.Any(e => nameof(scaleMinimum).Equals(e.attribute))) {
+                                            _.RemoveAttribute(_.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code)));
+
+                                            if (instance.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
+                                                var attributeBinding = _.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code));
+                                                _.SetAttribute(attributeBinding);
+                                            }
+                                            current["attributebindings"] = _.Flatten();
+                                        }
                                     }
 
                                     return featureBindings;
@@ -2082,6 +2128,8 @@ namespace S100Framework.Applications
 
                             string[] aggregation = [nameof(SpanFixed), nameof(SpanOpening), nameof(Pontoon), nameof(PylonBridgeSupport)];
 
+                            featureBinding[] bridgeFeatureBindings = [];
+
                             foreach (var uid in ids) {
                                 var guid = Guid.Parse($"{uid.Split("::")[^1]}");
                                 using var cursor = surface.CreateUpdateCursor(new QueryFilter {
@@ -2109,9 +2157,23 @@ namespace S100Framework.Applications
                                      Primitive = Primitives.surface,
                                 }];
 
+                                bridgeFeatureBindings = [.. bridgeFeatureBindings, new featureBinding {
+                                    roleType = "aggregation",
+                                     role = "theComponent",
+                                     association = new association{
+                                         S100FC_code = nameof(BridgeAggregation),
+                                     },
+                                     featureType = Convert.ToString(current["code"]),
+                                     featureId = current.UID(),
+                                     Primitive = Primitives.surface,
+                                }];
+
                                 current["featureBindings"] = featureBindings.Flatten();
                                 current.Store();
                             }
+
+                            featureN["featurebindings"] = bridgeFeatureBindings.Flatten();
+                            featureN.Store();
                         }
                     }, destination);
                 }
