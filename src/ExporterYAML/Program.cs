@@ -894,7 +894,7 @@ namespace S100Framework.Applications
                                                 Attributes = instance?.attributeBindings.Length > 0 ? instance : null
                                             };
 
-                                            if ("Bridge".Equals(code)) System.Diagnostics.Debugger.Break();
+                                            //if ("Bridge".Equals(code)) System.Diagnostics.Debugger.Break();
 
                                             // Information Associations
                                             if (!current.IsNull("informationbindings")) {
