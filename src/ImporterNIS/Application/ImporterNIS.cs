@@ -1918,32 +1918,18 @@ namespace S100Framework.Applications
                         hashGeometry.Add(f.UID(), (Polygon)f.GetShape().Clone());
                     }
 
-                    var geometries = hashGeometry.Select(e => (e.Key, e.Value)).ToArray();
-
-
-                    var hashSetUnion = GroupTouchingPolygons([.. geometries], (left, right) => {
-                        return GeometryEngine.Instance.Touches(left.polygon, right.polygon) || GeometryEngine.Instance.Intersects(left.polygon, right.polygon);
-                    });
-
+                    var hashSetUnion = PolygonUnion.UnionConnectedPolygons([.. hashGeometry.Select(e => (e.Key, e.Value))]);
 
                     Store((d) => {
-                        //using var surface = d.OpenDataset<FeatureClass>(d.GetName("surface"));
                         using var bufferBridge = surface.CreateRowBuffer();
                         bufferBridge["ps"] = ps101;
 
                         foreach (var _ in hashSetUnion) {
-
-                            var dissolvedGeometry = _.Select(e => e.polygon);
-                            //var polygon = (Polygon)GeometryEngine.Instance.Union([.. dissolvedGeometry]);
-                            var polygons = PolygonUnion.UnionConnectedPolygons([.. dissolvedGeometry]);
-
-                            if (polygons.Count() > 1)
-                                System.Diagnostics.Debugger.Break();
-                            var polygon = polygons[0];
+                            var polygon = _.Polygon;
 
                             var instance = new Bridge();
 
-                            var ids = _.Select(e => e.key).ToList();
+                            var ids = _.Keys;
 
                             if (hashFeatureType.Where(e => ids.Contains(e.Key)).All(e => e.Value is Pontoon)) continue;
 
