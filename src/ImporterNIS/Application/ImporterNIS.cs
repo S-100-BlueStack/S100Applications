@@ -1460,7 +1460,7 @@ namespace S100Framework.Applications
 
                                 callbackFeatureBindings = (current, featureBindings) => {
                                     var name = current.UID();
-                                    var code = Convert.ToString(current["code"]);                                    
+                                    var code = Convert.ToString(current["code"]);
 
                                     if ("SeaAreaNamedWaterArea".Equals(code)) {
                                         var seaAreaNamedWaterArea = AttributeFlattenExtensions.UnflattenFeatureType<SeaAreaNamedWaterArea>(Convert.ToString(current["attributebindings"])!);
@@ -1922,15 +1922,7 @@ namespace S100Framework.Applications
 
 
                     var hashSetUnion = GroupTouchingPolygons([.. geometries], (left, right) => {
-                        // Touches = share boundary but interiors don't overlap
-                        // Intersects = catches overlapping polygons too
-
-                        //// If either feature is a PylonBridgeSupport on check for intersection!
-                        //if (hashFeatureType[left.key] is PylonBridgeSupport || hashFeatureType[right.key] is PylonBridgeSupport) {
-                        //    return GeometryEngine.Instance.Intersects(left.polygon, right.polygon);
-                        //}
-                        return GeometryEngine.Instance.Touches(left.polygon, right.polygon)
-                                                        || GeometryEngine.Instance.Intersects(left.polygon, right.polygon);
+                        return GeometryEngine.Instance.Touches(left.polygon, right.polygon) || GeometryEngine.Instance.Intersects(left.polygon, right.polygon);
                     });
 
 
@@ -1942,7 +1934,12 @@ namespace S100Framework.Applications
                         foreach (var _ in hashSetUnion) {
 
                             var dissolvedGeometry = _.Select(e => e.polygon);
-                            var polygon = (Polygon)GeometryEngine.Instance.Union([.. dissolvedGeometry]);
+                            //var polygon = (Polygon)GeometryEngine.Instance.Union([.. dissolvedGeometry]);
+                            var polygons = PolygonUnion.UnionConnectedPolygons([.. dissolvedGeometry]);
+
+                            if (polygons.Count() > 1)
+                                System.Diagnostics.Debugger.Break();
+                            var polygon = polygons[0];
 
                             var instance = new Bridge();
 
