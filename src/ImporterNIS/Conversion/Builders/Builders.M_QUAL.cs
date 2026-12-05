@@ -238,7 +238,7 @@ namespace S100Framework.Applications
             informationBinding[] informationBindings = [];
 
             if (spatialQuality is not null) {
-                var informationBinding = target.CreateInformationType(spatialQuality);
+                var informationBinding = target.CreateInformationTypeSpatialQuality(spatialQuality);
 
                 if (informationBindings is null)
                     informationBindings = [];

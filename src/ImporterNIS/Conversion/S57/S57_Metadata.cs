@@ -1,16 +1,18 @@
 ﻿using ArcGIS.Core.Data;
 using ArcGIS.Core.Geometry;
+using NetTopologySuite.Index.HPRtree;
 using S100FC;
 using S100FC.S101.ComplexAttributes;
 using S100FC.S101.FeatureTypes;
+using S100FC.S128.SimpleAttributes;
 using S100Framework.Applications.S57.esri;
 using S100Framework.Applications.Singletons;
+using S100Framework.Catalogues.Extensions;
 
 namespace S100Framework.Applications
 {
     internal static partial class ImporterNIS
-    {
-
+    {        
         private static void S57_Metadata(string tableName, Func<string, FeatureClass> source, QueryFilter filter, Func<FeatureClass> target, Geodatabase geodatabase, Action<RowBuffer, Geometry> setShape) {
             using var dataset = source(tableName);
             Subtypes.Instance.RegisterSubtypes(dataset);
@@ -22,7 +24,7 @@ namespace S100Framework.Applications
             using var cursor = dataset.Search(filter, true);
             int recordCount = 0;
 
-            (long ObjectID, string? SORDAT, string? PICREP, string? OBJNAM, string? NOBJNM, string? NTXTDS, string? TXTDSC, string? INFORM, string? NINFOM, string? PUBREF, int? PLTS_COMP_SCALE, Geometry Shape, information?[] information, int? scaleMinimum, Action<InformationArea, string> callback)[] informationAreas = [];
+            (long ObjectID, string? SORDAT, string? PICREP, string? OBJNAM, string? NOBJNM, string? NTXTDS, string? TXTDSC, string? INFORM, string? NINFOM, string? PUBREF, int? PLTS_COMP_SCALE, Geometry Shape, /*information?[] information,*/ int? scaleMinimum, Action<InformationArea, string> callback)[] informationAreas = [];
 
             while (cursor.MoveNext()) {
                 recordCount += 1;
@@ -80,16 +82,28 @@ namespace S100Framework.Applications
                         }
                         break;
                     case "metadataa::30": { // M_NPUB_NauticalPublicationInformation                            
-                            var instance = (InformationArea)ImporterNIS.Build("M_NPUB", feature);
+                            //var instance = (InformationArea)ImporterNIS.Build("M_NPUB", feature);
 
-                            buffer["ps"] = ps101;
-                            buffer["code"] = instance.GetType().Name;
-                            buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                            int? scaleMinimum = null;
+                            if (current.PLTS_COMP_SCALE_HasValue()) {
+                                string subtype = "";
 
-                            buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            SetShape(buffer, current.SHAPE());
-                            SetCompilationScale(buffer, current.PLTS_COMP_SCALE()!.Value);
+                                if (!Subtypes.Instance.TryGetSubtype(current.TableName(), current.FCSubtype(), out subtype))
+                                    throw new NotSupportedException($"Unknown subtype for {current.TableName}, {current.FCSubtype()}");
+
+                                var _ = Scamin.Instance.GetMinimumScale(current, subtype, current.PLTS_COMP_SCALE()!.Value, isRelatedToStructure: false);
+                                if (_.HasValue)
+                                    scaleMinimum = _;
+                            }
+
+                            ////buffer["ps"] = ps101;
+                            ////buffer["code"] = instance.GetType().Name;
+                            ////buffer["attributebindings"] = instance.Flatten();
+                            ////buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+
+                            ////buffer["sourceIdentifier"] = instance.sourceIdentifier;
+                            ////SetShape(buffer, current.SHAPE());
+                            ////SetCompilationScale(buffer, current.PLTS_COMP_SCALE()!.Value);
 
                             informationAreas = [.. informationAreas, (
                                 feature.GetObjectID(),
@@ -104,8 +118,8 @@ namespace S100Framework.Applications
                                 feature.PUBREF_HasValue() ? feature.PUBREF() : null,
                                 feature.PLTS_COMP_SCALE_HasValue() ? feature.PLTS_COMP_SCALE() : null,
                                 feature.GetShape().Clone(),
-                                instance.information,
-                                instance.scaleMinimum,
+                                //instance.information,
+                                scaleMinimum,
                                 (instance,name) =>{
                                     ConversionAnalytics.Instance.AddConverted(tableName, globalid, name);
                                     Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -189,12 +203,59 @@ namespace S100Framework.Applications
                 }
             }
 
-            foreach (var e in informationAreas.GroupBy(e => (e.PLTS_COMP_SCALE, e.Shape.ToJson()))) {
-                var _ = e.First();
-            }
+
+
             ;
             //var group = informationAreas.GroupBy(e => (e.SORDAT, e.PICREP, e.OBJNAM, e.NOBJNM, e.PLTS_COMP_SCALE, e.Shape.ToJson()));
-            var group = informationAreas.GroupBy(e => (e.SORDAT, e.PICREP, e.OBJNAM, e.NOBJNM, e.PLTS_COMP_SCALE));
+            //var group = informationAreas.GroupBy(e => (e.SORDAT, e.PICREP, e.OBJNAM, e.NOBJNM, e.PLTS_COMP_SCALE));
+
+            var groups = GroupByAttributes.GroupByAttributesAndGeometry(
+                informationAreas,
+                item => (item.SORDAT, item.PICREP, item.OBJNAM, item.NOBJNM, item.PLTS_COMP_SCALE),
+                item => (Polygon)item.Shape);
+
+            foreach (var e in groups) {
+                var _ = e.Items[0];
+
+                var instance = ImporterNIS.M_NPUB(_.SORDAT, _.PICREP, _.OBJNAM, _.NOBJNM);
+
+                if (_.scaleMinimum.HasValue) {
+                    instance.scaleMinimum = _.scaleMinimum;
+                }
+
+                information[] informations = [];
+                informationBinding[] informationBindings = [];
+
+                var distinct = e.Items.DistinctBy(e => (e.NTXTDS, e.TXTDSC, e.INFORM, e.NINFOM, e.PUBREF));
+
+                //foreach (var i in e) {
+                foreach (var i in distinct/*.Take(1)*/) {  //TEST, TEST, TEST
+                    var result = ImporterNIS.AddInformation(i.ObjectID, tableName, i.NTXTDS, i.TXTDSC, i.INFORM, i.NINFOM, i.PUBREF);
+                    informations = [.. informations, .. result.information];
+                    informationBindings = [.. informationBindings, .. result.InformationBindings];
+                }
+
+                if (informations.Any())
+                    instance.information = informations;
+                instance.SetInformationBindings(informationBindings);
+
+
+                buffer["ps"] = ps101;
+                buffer["code"] = instance.GetType().Name;
+                buffer["attributebindings"] = instance.Flatten();
+                buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                buffer["sourceIdentifier"] = instance.sourceIdentifier;
+
+                SetCompilationScale(buffer, _.PLTS_COMP_SCALE!.Value);
+                SetShape(buffer, _.Shape);
+                using var featureN = featureClass.CreateRow(buffer);
+                var name = featureN.UID();
+
+                foreach (var i in e.Items)
+                    i.callback(instance, name);
+            }
+
+#if null
             foreach (var e in group) {
                 var _ = e.First();
 
@@ -211,8 +272,10 @@ namespace S100Framework.Applications
                 information[] informations = [];
                 informationBinding[] informationBindings = [];
 
+                var distinct = e.DistinctBy(e => (e.NTXTDS, e.TXTDSC, e.INFORM, e.NINFOM, e.PUBREF));
+
                 //foreach (var i in e) {
-                foreach (var i in e/*.Take(1)*/) {  //TEST, TEST, TEST
+                foreach (var i in distinct/*.Take(1)*/) {  //TEST, TEST, TEST
                     var result = ImporterNIS.AddInformation(i.ObjectID, tableName, i.NTXTDS, i.TXTDSC, i.INFORM, i.NINFOM, i.PUBREF);
                     informations = [.. informations, .. result.information];
                     informationBindings = [.. informationBindings, .. result.InformationBindings];
@@ -249,7 +312,7 @@ namespace S100Framework.Applications
                     _.callback(instance, name);
                 }
             }
-
+#endif
             Logger.Current.DataTotalCount(tableName, recordCount, ConversionAnalytics.Instance.GetConvertedCount(tableName));
         }
 

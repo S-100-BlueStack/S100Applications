@@ -548,7 +548,7 @@ namespace S100Framework.Applications
                                     //    System.IO.File.Delete(System.IO.Path.GetFullPath(f));
                                     //}
                                     IO.File.Copy(IO.Path.GetFullPath("topology.geodatabase"), IO.Path.GetFullPath(filenameTopology));
-                                }                                                                
+                                }
                                 return new Geodatabase(new MobileGeodatabaseConnectionPath(new Uri(IO.Path.GetFullPath(filenameTopology))));
                             };
 
@@ -714,7 +714,7 @@ namespace S100Framework.Applications
                                 var type = featureCatalogue.Assembly!.GetType($"{S100FC.Catalogues.FeatureCatalogue.Namespace("S101", "InformationTypes")}.{code}", true)!;
 
                                 var json = Convert.ToString(current["attributebindings"]);
-                                var instance = string.IsNullOrEmpty(json) ? null : S100FC.AttributeFlattenExtensions.UnflattenInformationType(json, type);                                
+                                var instance = string.IsNullOrEmpty(json) ? null : S100FC.AttributeFlattenExtensions.UnflattenInformationType(json, type);
 
                                 var information = new S100FC.YAML.Information {
                                     Name = code,
@@ -778,6 +778,25 @@ namespace S100Framework.Applications
 
 
                         // Features
+                        Guid[] knownFeatures = [];
+
+                        foreach (var def in source.GetDefinitions<FeatureClassDefinition>()) {
+                            var tableName = def.GetName().Split('.').Last();
+
+                            using var fc = source.OpenDataset<FeatureClass>(def.GetName());
+
+                            if (selection.ContainsKey(tableName.ToLowerInvariant()) && selection[tableName.ToLowerInvariant()].Any()) {
+                                using var cursor = fc.Search(new QueryFilter {
+                                    WhereClause = $"OBJECTID IN ({string.Join(',', selection[tableName.ToLowerInvariant()])})",
+                                    SubFields = "OBJECTID,GLOBALID",
+                                }, true);
+
+                                while (cursor.MoveNext()) {
+                                    knownFeatures = [.. knownFeatures, cursor.Current.GetGlobalID()];
+                                }
+                            }
+                        }
+
                         foreach (var def in source.GetDefinitions<FeatureClassDefinition>()) {
                             var tableName = def.GetName().Split('.').Last();
 
@@ -904,7 +923,7 @@ namespace S100Framework.Applications
                                                 if (informationBindings != default && informationBindings.Any()) {
                                                     foreach (var binding in informationBindings) {
                                                         var roleType = binding.roleType;
-                                                        
+
                                                         var asso = new S100FC.YAML.Association {
                                                             Name = binding.association!.S100FC_code,
                                                             Role = binding.role,
@@ -948,6 +967,11 @@ namespace S100Framework.Applications
                                                 if (featureBindings != default && featureBindings.Any()) {
                                                     foreach (var binding in featureBindings) {
                                                         var roleType = binding.roleType;
+
+                                                        if (!knownFeatures.Contains(Guid.Parse(binding.featureId))) {
+                                                            //  External the dataset
+                                                            continue;
+                                                        }
 
                                                         // Skip !association roleType for now
                                                         if (!roleType.Equals("association"))
@@ -1020,7 +1044,7 @@ namespace S100Framework.Applications
                             //if (geometry.GeometryType == GeometryType.Polyline) continue;    // Skip curves after topology
 
                             if (geometry.GeometryType != GeometryType.Multipoint) continue;    // Skip curves after topology
-                            //dataset?.AddGeometry(geometry, name!);
+                                                                                               //dataset?.AddGeometry(geometry, name!);
                             dataset?.AddGeometry(geometry, $"P{Guid.Parse(name).ToStableUInt64()}");
                             logger.LogTrace("Adding {geometryType} with ID: {name}", geometry.GeometryType, name);
                         }

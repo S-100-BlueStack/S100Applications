@@ -12,7 +12,7 @@ namespace S100Framework.Applications.Singletons
 
         private static (string name, horizontalPositionUncertainty? horizontalPositionUncertainty, verticalUncertainty? verticalUncertainty)[] _archive = [];
 
-        public static informationBinding<QualityOfBathymetricDataComposition> CreateInformationType(this Geodatabase target, SpatialQuality spatialQuality) {
+        public static informationBinding<QualityOfBathymetricDataComposition> CreateInformationTypeSpatialQuality(this Geodatabase target, SpatialQuality spatialQuality) {
             var s = spatialQuality.spatialAccuracy[0]!;
 
             var index = Array.FindIndex(_archive, e => {
@@ -126,25 +126,41 @@ namespace S100Framework.Applications.Singletons
 
         internal static informationBinding<AdditionalInformation> CreateInformationType(Geodatabase target, NauticalInformation nauticalInformation) {
             using var informationTypeTable = target.OpenDataset<Table>(target.GetName("informationtype"));
+
+            var flatten = nauticalInformation.Flatten();
+
+            //"information[0].fileReference": "101DK00N08001.TXT"
+            using (var search = informationTypeTable.Search(new QueryFilter {
+                WhereClause = $"attributebindings = '{flatten}'",
+            }, true)) {
+                if (search.MoveNext()) {
+                    var attributebindings = AttributeFlattenExtensions.UnflattenInformationType<NauticalInformation>(Convert.ToString(search.Current["attributebindings"]));
+
+                    return new informationBinding<AdditionalInformation> {
+                        informationId = search.Current.UID(),                        
+                        informationType = nameof(NauticalInformation),
+                        role = "theInformation",
+                        roleType = "association",
+                    };
+                }
+            }
+
             using var bufferInformationType = informationTypeTable.CreateRowBuffer();
 
             bufferInformationType["ps"] = ImporterNIS.ps101;
             bufferInformationType["code"] = nauticalInformation.S100FC_code;
-            bufferInformationType["attributebindings"] = nauticalInformation.Flatten();
+            bufferInformationType["attributebindings"] = flatten;
 
             var informationTypeRow = informationTypeTable.CreateRow(bufferInformationType);
             var informationName = informationTypeRow.UID();
 
             // create binding
-            var informationBinding = new informationBinding<AdditionalInformation> {
-                informationId = informationName,
-                //association = nameof(AdditionalInformation),
+            return new informationBinding<AdditionalInformation> {
+                informationId = informationName,                
                 informationType = nameof(NauticalInformation),
                 role = "theInformation",
                 roleType = "association",
             };
-
-            return /*informationAssociationName, spatialQuality101,*/ informationBinding;
         }
 
 
