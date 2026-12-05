@@ -1935,12 +1935,12 @@ namespace S100Framework.Applications
 
 
                     Store((d) => {
-                        using var surface = d.OpenDataset<FeatureClass>(d.GetName("surface"));
+                        //using var surface = d.OpenDataset<FeatureClass>(d.GetName("surface"));
                         using var bufferBridge = surface.CreateRowBuffer();
-
                         bufferBridge["ps"] = ps101;
 
                         foreach (var _ in hashSetUnion) {
+
                             var dissolvedGeometry = _.Select(e => e.polygon);
                             var polygon = (Polygon)GeometryEngine.Instance.Union([.. dissolvedGeometry]);
 
@@ -2169,6 +2169,8 @@ namespace S100Framework.Applications
                                 current["featureBindings"] = featureBindings.Flatten();
                                 current.Store();
                             }
+
+                            var length = bridgeFeatureBindings.Flatten().Length;
 
                             featureN["featurebindings"] = bridgeFeatureBindings.Flatten();
                             featureN.Store();
