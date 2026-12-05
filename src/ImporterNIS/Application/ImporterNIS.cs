@@ -1780,7 +1780,7 @@ namespace S100Framework.Applications
 
                                 buffer["code"] = instance.GetType().Name;
                                 buffer["attributebindings"] = instance.Flatten();
-                                buffer["featureBindings"] = featureBindings.Flatten();
+                                buffer["featurebindings"] = featureBindings.Flatten();
                                 buffer["informationbindings"] = "{}";
                                 buffer["compilationscale"] = optimumDisplayScaleConverter(compilationscale.Value) ?? 10000000;
                                 buffer["sourceIdentifier"] = instance.sourceIdentifier;
@@ -2117,10 +2117,8 @@ namespace S100Framework.Applications
                             bufferBridge["attributebindings"] = instance.Flatten();
                             bufferBridge["featurebindings"] = "{}";
                             bufferBridge["informationbindings"] = "{}";
-                            //bufferBridge["specificusage"] = usage;
                             bufferBridge["compilationscale"] = optimumDisplayScaleConverter(scale.First()) ?? 10000000;
                             bufferBridge["sourceIdentifier"] = instance.sourceIdentifier;
-
                             SetShape(bufferBridge, polygon);
 
                             var featureN = surface.CreateRow(bufferBridge);
@@ -2158,7 +2156,7 @@ namespace S100Framework.Applications
                                 }];
 
                                 bridgeFeatureBindings = [.. bridgeFeatureBindings, new featureBinding {
-                                    roleType = "aggregation",
+                                    roleType = "association",
                                      role = "theComponent",
                                      association = new association{
                                          S100FC_code = nameof(BridgeAggregation),

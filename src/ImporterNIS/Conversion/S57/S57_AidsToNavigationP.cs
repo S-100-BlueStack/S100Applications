@@ -2069,8 +2069,8 @@ namespace S100Framework.Applications
                             throw new NotSupportedException("empty structure name");
                         }
 
-                        if (lights.Count() > 1)
-                            Logger.Current.Debug("LightSectored: s101:{uuid}|s57:{globalid}, #{lights}", structureName, _, lights.Count());
+                        //if (lights.Count() > 1)
+                        //    Logger.Current.Debug("LightSectored: s101:{uuid}|s57:{globalid}, #{lights}", structureName, _, lights.Count());
 
                         foreach (var e in p.lights) {
                             ConversionAnalytics.Instance.AddConverted(tableName, e.GLOBALID, structureName);
