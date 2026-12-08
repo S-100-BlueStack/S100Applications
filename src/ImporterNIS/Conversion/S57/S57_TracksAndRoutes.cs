@@ -1,5 +1,6 @@
 ﻿using ArcGIS.Core.Data;
 using ArcGIS.Core.Geometry;
+using ImporterNIS.Singletons;
 using S100FC;
 using S100FC.S101.FeatureTypes;
 using S100Framework.Applications.S57.esri;
@@ -68,6 +69,8 @@ namespace S100Framework.Applications
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            //TrafficSeparationSchemeAggregationParts.Instance.Add(name, new TracksAndRoutesA(current));
 
                             ConversionAnalytics.Instance.AddConverted(tableName, globalid, name);
                             Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -160,10 +163,8 @@ namespace S100Framework.Applications
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
                             var navline = (Polyline)current.SHAPE()!;
 
-                            var straightline = PolylineBuilderEx.CreatePolyline([navline.Points[0], navline.Points[^1]]);
-
-
-                            //if (objectid == 148) System.Diagnostics.Debugger.Break();
+                            var straightline = navline;
+                            //straightline = PolylineBuilderEx.CreatePolyline([navline.Points[0], navline.Points[^1]]);                            
 
                             GeometryEngine.Instance.GeodeticDistanceAndAzimuth(
                                 straightline.Points[0],
@@ -173,12 +174,13 @@ namespace S100Framework.Applications
                                 out double azimuth21);
 
                             if (instance.orientation is not null && instance.orientation.orientationValue is not null) {
-                                bool isWithinTolerance = Math.Abs(instance.orientation.orientationValue!.Value - Convert.ToDecimal(azimuth12)) <= 0.10m * Math.Abs(instance.orientation.orientationValue!.Value);
+                                bool isWithinTolerance = Math.Abs(instance.orientation.orientationValue!.Value - Convert.ToDecimal(azimuth12)) <= 0.15m * Math.Abs(instance.orientation.orientationValue!.Value);
 
                                 if (!isWithinTolerance) {
-                                    Logger.Current.Debug("Swapping NAVLINE ({objectid}) orientation: {expected},{value:F1})!", objectid, instance.orientation.orientationValue!.Value, azimuth12);                                    
-                                    straightline = (Polyline)GeometryEngine.Instance.ReverseOrientation(straightline);
-
+                                    if (Math.Abs(instance.orientation.orientationValue!.Value - Convert.ToDecimal(azimuth21)) <= 0.15m * Math.Abs(instance.orientation.orientationValue!.Value)) {
+                                        Logger.Current.Debug("Swapping NAVLINE ({objectid}) orientation: {expected},{value:F1})!", objectid, instance.orientation.orientationValue!.Value, azimuth12);
+                                        straightline = (Polyline)GeometryEngine.Instance.ReverseOrientation(straightline);
+                                    }
                                 }
                             }
                             SetShape(buffer, straightline);
@@ -226,7 +228,7 @@ namespace S100Framework.Applications
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE()!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
-                            var name = featureN.UID();
+                            var name = featureN.UID();                            
 
                             ConversionAnalytics.Instance.AddConverted(tableName, globalid, name);
                             Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -265,6 +267,8 @@ namespace S100Framework.Applications
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            //TrafficSeparationSchemeAggregationParts.Instance.Add(name, new TracksAndRoutesA(current));
 
                             ConversionAnalytics.Instance.AddConverted(tableName, globalid, name);
                             Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -505,7 +509,7 @@ namespace S100Framework.Applications
                     default:
                         // code block
                         throw new Exception("Unhandled subtype");
-                }
+                }                
             }
             Logger.Current.DataTotalCount(tableName, recordCount, ConversionAnalytics.Instance.GetConvertedCount(tableName));
         }
