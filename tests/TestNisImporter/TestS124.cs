@@ -103,7 +103,7 @@ namespace TestNisImporter
                                 _ = referencedGeometry.TryAdd(featureType.GeometryIdentifier!, coordinates);
                             }
 
-                            var geometry = GeometryExtensions.BuildGeometry(geometryType, coordinates!);
+                            var geometry = TopologyExtensions.BuildGeometry(geometryType, coordinates!);
 
                             if (geometry is MapPoint point) {
                                 if (point.HasZ == false)
