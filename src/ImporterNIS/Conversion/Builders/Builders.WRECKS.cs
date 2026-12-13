@@ -89,10 +89,11 @@ namespace S100Framework.Applications
 
             var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, (Geodatabase)current.GetTable().GetDatastore(), filter.WhereClause).ToList();
             if (surroundingDepths.Any()) {
-                var surroundingDepth = surroundingDepths.OrderByDescending(e => e.DRVAL1!.Value).Last();
+                var surroundingDepth = surroundingDepths.OrderByDescending(e => e.DRVAL1.HasValue ? e.DRVAL1.Value : decimal.MinValue).Last();
 
                 leastDepth = surroundingDepth.DRVAL1.HasValue ? surroundingDepth.DRVAL1.Value : null;
                 if (surroundingDepth.FcSubtype == 15) {  // UNSARE
+                    instance.surroundingDepth = 0;
                 }
                 if (surroundingDepth.FcSubtype == 5) {  // DRGARE
                     instance.surroundingDepth = leastDepth != -32767m ? leastDepth : null;
@@ -101,7 +102,7 @@ namespace S100Framework.Applications
                     instance.surroundingDepth = leastDepth != -32767m ? leastDepth : null;
                 }
 
-                instance.surroundingDepth = leastDepth != -32767m ? leastDepth : null;
+                //instance.surroundingDepth = leastDepth != -32767m ? leastDepth : null;
             }
 
             //  Table 30.3 - Values for default clearance depth – Wreck features
