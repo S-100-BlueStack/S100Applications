@@ -10,7 +10,7 @@ internal static class ImportPreflight
         using var metadata = source.OpenDataset<FeatureClass>(source.GetName("MetaDataA")
             ?? throw new InvalidOperationException("The source has no MetaDataA feature class."));
         var targetPath = options.InitializeTarget
-            ? Path.Combine(AppContext.BaseDirectory, "s100ed18.geodatabase")
+            ? Path.Combine(AppContext.BaseDirectory, "s100ed20.geodatabase")
             : options.Target!;
         using var target = GeodatabaseFactory.Create(targetPath)();
         ValidateTarget(target);

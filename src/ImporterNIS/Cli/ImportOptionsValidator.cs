@@ -27,7 +27,7 @@ internal static class ImportOptionsValidator
             if (Directory.Exists(target.Value)) {
                 IO.Directory.Delete(IO.Path.GetFullPath(target.Value), true);
             }
-            if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "s100ed18.geodatabase")))
+            if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "s100ed20.geodatabase")))
                 throw new FileNotFoundException("The bundled target template is missing.");
             if (!Directory.Exists(Path.GetDirectoryName(target.Value)))
                 throw new DirectoryNotFoundException("The target parent directory must exist.");

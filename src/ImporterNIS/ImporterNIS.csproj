@@ -103,6 +103,9 @@
     <None Update="s100ed18.geodatabase">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="s100ed20.geodatabase">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="scamin.gdb.zip">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

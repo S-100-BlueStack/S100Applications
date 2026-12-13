@@ -892,128 +892,127 @@ namespace S100Framework.Applications
 
                                             if (geometry.Length > 1) System.Diagnostics.Debugger.Break();
 
-                                            for (int i = 0; i < geometry.Length; i++) {
-                                                var foid = uid.Contains(':') ? $"110:{Guid.Parse(split[0]).ToStableUInt64()}:{split[^1]}" : $"110:{Guid.Parse(uid).ToStableUInt64()}:{i + 1}";
+                                            var foid = uid.Contains(':') ? $"110:{Guid.Parse(split[0]).ToStableUInt64()}:{split[^1]}" : $"110:{Guid.Parse(uid).ToStableUInt64()}:1";
 
-                                                foreach (var filename in filenames) {
-                                                    supportFiles.TryAdd(uid, filename);
-                                                }
+                                            foreach (var filename in filenames) {
+                                                supportFiles.TryAdd(uid, filename);
+                                            }
 
-                                                // Surface Masks
-                                                var topologySurface = topology.Surfaces.FirstOrDefault(e => e.Ref!.Equals(uid, StringComparison.InvariantCultureIgnoreCase));
+                                            // Surface Masks
+                                            var topologySurface = topology.Surfaces.FirstOrDefault(e => e.Ref!.Equals(uid, StringComparison.InvariantCultureIgnoreCase));
 
-                                                // Build comma seperated string of masks, with :1 or :2 indicating which mask it is. Should be null/omitted if empty.
-                                                var masks = new[] {
+                                            // Build comma seperated string of masks, with :1 or :2 indicating which mask it is. Should be null/omitted if empty.
+                                            var masks = new[] {
                                                         topologySurface?.Masks1?.Select(e => $"C{e}:1"),
                                                         topologySurface?.Masks2?.Select(e => $"C{e}:2")
-                                                    }.Where(m => m != null).SelectMany(m => m!);                                                
+                                                    }.Where(m => m != null).SelectMany(m => m!);
 
-                                                var feature = new S100FC.YAML.Feature {
-                                                    Name = code,
-                                                    Foid = foid,
-                                                    Prim = prim,
-                                                    Geometry = geometry[i],
-                                                    Masks = masks.Any() ? string.Join(",", masks) : null,
-                                                    Attributes = instance?.attributeBindings.Length > 0 ? instance : null
-                                                };
+                                            var feature = new S100FC.YAML.Feature {
+                                                Name = code,
+                                                Foid = foid,
+                                                Prim = prim,
+                                                Geometry = string.Join(',', geometry),
+                                                Masks = masks.Any() ? string.Join(",", masks) : null,
+                                                Attributes = instance?.attributeBindings.Length > 0 ? instance : null
+                                            };
 
-                                                // Information Associations
-                                                if (!current.IsNull("informationbindings")) {
-                                                    var informationBindingsJson = Convert.ToString(current["informationbindings"])!;
-                                                    var informationBindings = AttributeFlattenExtensions.UnflattenInformationBindings(informationBindingsJson);
+                                            // Information Associations
+                                            if (!current.IsNull("informationbindings")) {
+                                                var informationBindingsJson = Convert.ToString(current["informationbindings"])!;
+                                                var informationBindings = AttributeFlattenExtensions.UnflattenInformationBindings(informationBindingsJson);
 
-                                                    if (informationBindings != default && informationBindings.Any()) {
-                                                        foreach (var binding in informationBindings) {
-                                                            var roleType = binding.roleType;
+                                                if (informationBindings != default && informationBindings.Any()) {
+                                                    foreach (var binding in informationBindings) {
+                                                        var roleType = binding.roleType;
 
-                                                            var asso = new S100FC.YAML.Association {
-                                                                Name = binding.association!.S100FC_code,
-                                                                Role = binding.role,
-                                                                To = $"{Guid.Parse(binding.informationId).ToStableUInt64()}",
-                                                            };
+                                                        var asso = new S100FC.YAML.Association {
+                                                            Name = binding.association!.S100FC_code,
+                                                            Role = binding.role,
+                                                            To = $"{Guid.Parse(binding.informationId).ToStableUInt64()}",
+                                                        };
 
-                                                            // Special case for SpatialAssociation. Add to dictionary for later processing.
-                                                            if (prim != Primitive.Surface && asso.Name.Equals("SpatialAssociation", StringComparison.CurrentCultureIgnoreCase))
-                                                                spatialAssociations.TryAdd(geometry[0], asso);
-                                                            else
-                                                                feature?.AddAssociation(asso);
+                                                        // Special case for SpatialAssociation. Add to dictionary for later processing.
+                                                        if (prim != Primitive.Surface && asso.Name.Equals("SpatialAssociation", StringComparison.CurrentCultureIgnoreCase))
+                                                            spatialAssociations.TryAdd(geometry[0], asso);
+                                                        else
+                                                            feature?.AddAssociation(asso);
 
 
-                                                            var newEntry = informationsTypesAdded.Add(binding.informationId!);
-                                                            if (newEntry) {
-                                                                dataset!.AddInformation(informationTypes.Single(e => e.ID!.Equals($"{Guid.Parse(binding.informationId).ToStableUInt64()}")));
+                                                        var newEntry = informationsTypesAdded.Add(binding.informationId!);
+                                                        if (newEntry) {
+                                                            dataset!.AddInformation(informationTypes.Single(e => e.ID!.Equals($"{Guid.Parse(binding.informationId).ToStableUInt64()}")));
 
-                                                                if (supportFiles.TryGetValue(binding.informationId!, out var filename)) {
+                                                            if (supportFiles.TryGetValue(binding.informationId!, out var filename)) {
 
-                                                                    var attachment = source.GetAttachment(filename);
-                                                                    if (attachment is not null) {
-                                                                        var base64 = Convert.ToBase64String(attachment.Value.stream.ToArray());
-                                                                        dataset?.Metadata.AddSupportFile(filename, base64);
-                                                                    }
-                                                                    else {
-                                                                        if (System.Diagnostics.Debugger.IsAttached)
-                                                                            System.Diagnostics.Debugger.Break();
-                                                                        logger.LogError("File not found ({filename})!", filename);
-                                                                    }
+                                                                var attachment = source.GetAttachment(filename);
+                                                                if (attachment is not null) {
+                                                                    var base64 = Convert.ToBase64String(attachment.Value.stream.ToArray());
+                                                                    dataset?.Metadata.AddSupportFile(filename, base64);
+                                                                }
+                                                                else {
+                                                                    if (System.Diagnostics.Debugger.IsAttached)
+                                                                        System.Diagnostics.Debugger.Break();
+                                                                    logger.LogError("File not found ({filename})!", filename);
                                                                 }
                                                             }
                                                         }
                                                     }
                                                 }
+                                            }
 
-                                                // Feature Associations
-                                                if (!current.IsNull("featurebindings")) {
-                                                    var featureBindingsJson = Convert.ToString(current["featurebindings"])!;
-                                                    var featureBindings = AttributeFlattenExtensions.UnflattenFeatureBindings(featureBindingsJson);
+                                            // Feature Associations
+                                            if (!current.IsNull("featurebindings")) {
+                                                var featureBindingsJson = Convert.ToString(current["featurebindings"])!;
+                                                var featureBindings = AttributeFlattenExtensions.UnflattenFeatureBindings(featureBindingsJson);
 
-                                                    if (featureBindings != default && featureBindings.Any()) {
-                                                        foreach (var binding in featureBindings) {
-                                                            var roleType = binding.roleType;
+                                                if (featureBindings != default && featureBindings.Any()) {
+                                                    foreach (var binding in featureBindings) {
+                                                        var roleType = binding.roleType;
 
-                                                            if (!knownFeatures.Contains(Guid.Parse(binding.featureId))) {
-                                                                //  External the dataset
-                                                                continue;
-                                                            }
+                                                        if (!knownFeatures.Contains(Guid.Parse(binding.featureId))) {
+                                                            //  External the dataset
+                                                            continue;
+                                                        }
 
-                                                            // Skip !association roleType for now
-                                                            if (!roleType.Equals("association"))
-                                                                continue;
+                                                        // Skip !association roleType for now
+                                                        if (!roleType.Equals("association"))
+                                                            continue;
 
-                                                            var asso = new S100FC.YAML.Association {
-                                                                Name = binding.association!.S100FC_code,
-                                                                Role = binding.role,
-                                                                To = $"110:{Guid.Parse(binding.featureId!).ToStableUInt64()}:1"
-                                                            };
+                                                        var asso = new S100FC.YAML.Association {
+                                                            Name = binding.association!.S100FC_code,
+                                                            Role = binding.role,
+                                                            To = $"110:{Guid.Parse(binding.featureId!).ToStableUInt64()}:1"
+                                                        };
 
-                                                            feature?.AddFeatureAssociation(asso);
+                                                        feature?.AddFeatureAssociation(asso);
 
-                                                            var noGeometry = featureTypes.SingleOrDefault(e => e.Foid.Equals($"110:{Guid.Parse(binding.featureId!).ToStableUInt64()}:1"));
-                                                            if (noGeometry != null && !featureTypesAdded.Contains(binding.featureId)) {
-                                                                featureTypesAdded.Add(binding.featureId);
-                                                                dataset?.AddFeature(noGeometry);
-                                                            }
+                                                        var noGeometry = featureTypes.SingleOrDefault(e => e.Foid.Equals($"110:{Guid.Parse(binding.featureId!).ToStableUInt64()}:1"));
+                                                        if (noGeometry != null && !featureTypesAdded.Contains(binding.featureId)) {
+                                                            featureTypesAdded.Add(binding.featureId);
+                                                            dataset?.AddFeature(noGeometry);
                                                         }
                                                     }
                                                 }
-
-                                                dataset?.AddFeature(feature!);
-
-                                                Action geometryConverter = tableName.Split('.', StringSplitOptions.RemoveEmptyEntries)[^1] switch {
-                                                    "pointset" or "topo_pointset" => () => {
-                                                        var _ = MultipointBuilderEx.CreateMultipoint((MapPoint)current.GetShape());
-                                                        geometries.Add(new(_, uid!));
-                                                    }
-                                                    ,
-                                                    "point" or "topo_point" => () => {
-                                                        geometries.Add(new(current.GetShape(), uid!));
-                                                    }
-                                                    ,
-                                                    _ => () => { }
-                                                    ,
-                                                };
-
-                                                geometryConverter();
                                             }
+
+                                            dataset?.AddFeature(feature!);
+
+                                            Action geometryConverter = tableName.Split('.', StringSplitOptions.RemoveEmptyEntries)[^1] switch {
+                                                "pointset" or "topo_pointset" => () => {
+                                                    var _ = MultipointBuilderEx.CreateMultipoint((MapPoint)current.GetShape());
+                                                    geometries.Add(new(_, uid!));
+                                                }
+                                                ,
+                                                "point" or "topo_point" => () => {
+                                                    geometries.Add(new(current.GetShape(), uid!));
+                                                }
+                                                ,
+                                                _ => () => { }
+                                                ,
+                                            };
+
+                                            geometryConverter();
+
                                         }
                                         catch (Exception ex) {
                                             logger.LogError("Exception: {ex}", ex);

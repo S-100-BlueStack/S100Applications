@@ -15,10 +15,12 @@ using S100Framework.Applications.S57.esri;
 using S100Framework.Applications.Singletons;
 using System.Buffers;
 using System.Data;
+using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using VortexLoader.Singletons;
+using YamlDotNet.Core;
 
 [assembly: InternalsVisibleTo("TestNisImporter")]
 namespace S100Framework.Applications
@@ -3402,6 +3404,83 @@ namespace S100Framework.Applications
                         ImporterNIS.QueryFilter.WhereClause = $"PLTS_COMP_SCALE >= {maximumDisplayScale} AND PLTS_COMP_SCALE < {minimumDisplayScale}";
                         S101_SoundingDatum(source, destination, QueryFilter, s101ProductCoverages);
                     }, destination);
+                }
+            }
+
+
+            //  Codes
+            using (var destination = createTargetGeodatabase()) {
+                var definitions = destination.GetDefinitions<TableDefinition>();
+
+                if (definitions.Any(e => e.GetName().EndsWith("code"))) {
+                    Logger.Current.Information($"Fixing codes...");
+
+                    Func<Geodatabase, Table>[] sources = [
+                            (g) => g.OpenDataset<FeatureClass>(destination.GetName("point")),
+                            (g) => g.OpenDataset<FeatureClass>(destination.GetName("pointset")),
+                            (g) => g.OpenDataset<FeatureClass>(destination.GetName("curve")),
+                            (g) => g.OpenDataset<FeatureClass>(destination.GetName("surface")),
+                            (g) => g.OpenDataset<Table>(destination.GetName("featuretype")),
+                            (g) => g.OpenDataset<Table>(destination.GetName("informationtype")),
+                        ];
+
+                    Store((geodatabse) => {
+                        using var code = geodatabse.OpenDataset<Table>(geodatabse.GetName("code"));
+                        using var cursor = code.CreateInsertCursor();
+                        using var buffer = code.CreateRowBuffer();
+
+                        foreach (var e in sources) {
+                            using var source = e(geodatabse);
+
+                            using (var search = source.Search(new QueryFilter {
+                                WhereClause = "1=1",
+                                SubFields = "OBJECTID, GlobalID, code, ps",
+                            }, true)) {
+                                while (search.MoveNext()) {
+                                    var current = search.Current;
+
+                                    buffer["code"] = current["code"];
+                                    buffer["ps"] = current["ps"];
+                                    buffer["refid"] = $"{current.GetGlobalID():B}".ToUpperInvariant();
+                                    cursor.Insert(buffer);
+                                }
+                            }
+                            cursor.Flush();
+                        }
+                    }, destination);
+                }
+            }
+
+            //  Geometry check
+            Logger.Current.Information($"Checking geometry...");
+            using (var destination = createTargetGeodatabase()) {
+                using var surface = destination.OpenDataset<FeatureClass>(destination.GetName("surface"));
+                using (var search = surface.Search(new QueryFilter {
+                    WhereClause = "1=1",
+                    SubFields = "OBJECTID, GlobalID, code, ps, SHAPE",
+                }, true)) {
+                    while (search.MoveNext()) {
+                        var feature = (Feature)search.Current;
+
+                        var polygon = (Polygon)feature.GetShape();
+
+                        var result = polygon.ValidateWithNts(findBoundaryIntersections: true);
+
+                        if (!result.IsValid) {
+                            Logger.Current.Warning("{code}:{globalid} is not simple {ErrorType} {ErrorMessage} @{ErrorLocation}",
+                                Convert.ToString(feature["code"]),
+                                feature.UID(),
+                                result.ErrorType,
+                                result.ErrorMessage,
+                                result.ErrorLocation?.ToString());
+                        }
+
+                        ////var hits = polygon.FindSelfIntersections();                        
+                        ////foreach(var hit in hits) {
+                        ////    Logger.Current.Debug("IntersectionHit({FirstRing}, {FirstSegment}, {SecondRing}, {SecondSegment}, {Location})",
+                        ////        hit.FirstRing, hit.FirstSegment,hit.SecondRing, hit.SecondSegment, hit.Location.ToString());
+                        ////}
+                    }
                 }
             }
 

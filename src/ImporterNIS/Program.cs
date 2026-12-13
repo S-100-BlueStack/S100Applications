@@ -20,9 +20,12 @@ internal static class Program
 
             ArcGIS.Core.Hosting.Host.Initialize();
 
-            if (options.InitializeTarget)
-                File.Copy(Path.Combine(AppContext.BaseDirectory, "s100ed18.geodatabase"),
+            if (options.InitializeTarget) {
+                //File.Copy(Path.Combine(AppContext.BaseDirectory, "s100ed18.geodatabase"),
+                //    WorkspaceAddress.Parse(options.Target!).Value, overwrite: false);
+                File.Copy(Path.Combine(AppContext.BaseDirectory, "s100ed20.geodatabase"),
                     WorkspaceAddress.Parse(options.Target!).Value, overwrite: false);
+            }
 
             ImportPreflight.ValidateConnections(options);
 
