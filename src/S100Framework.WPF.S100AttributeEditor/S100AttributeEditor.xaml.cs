@@ -113,7 +113,14 @@ namespace S100Framework.WPF
             if (((FrameworkElement)sender).DataContext is InformationBindingViewModel informationBinding) {
                 var informationType = informationBinding.informationType;
                 if (!string.IsNullOrEmpty(informationType)) {
-                    var items = await this.SelectedObject?.RequestInformation?.Invoke(this.SelectedObject, new S100AttributeEditorViewModel.RequestInformationsEventArgs(informationType))!;
+                    
+                    var hierarchy = this.SelectedObject?.InformationTypesHierarchy[informationType];
+
+                    string[] informationTypes = [informationType];
+                    if (true == hierarchy?.IsAbstract)
+                        informationTypes = [.. hierarchy.Descendants().Select(e => e.Name)];
+
+                    var items = await this.SelectedObject?.RequestInformation?.Invoke(this.SelectedObject, new S100AttributeEditorViewModel.RequestInformationsEventArgs(informationTypes))!;
 
                     var selectedValue = informationBinding.informationUID;
 
@@ -142,7 +149,14 @@ namespace S100Framework.WPF
             if (((FrameworkElement)sender).DataContext is FeatureBindingViewModel featureBinding) {
                 var featureType = featureBinding.featureType;
                 if (!string.IsNullOrEmpty(featureType)) {
-                    var items = await this.SelectedObject?.RequestFeatures?.Invoke(this.SelectedObject, new S100AttributeEditorViewModel.RequestFeaturesEventArgs(featureType))!;
+
+                    var hierarchy = this.SelectedObject?.FeatureTypesHierarchy[featureType];
+
+                    string[] featureTypes = [featureType];
+                    if (true == hierarchy?.IsAbstract)
+                        featureTypes = [.. hierarchy.Descendants().Select(e => e.Name)];
+
+                    var items = await this.SelectedObject?.RequestFeatures?.Invoke(this.SelectedObject, new S100AttributeEditorViewModel.RequestFeaturesEventArgs(featureTypes))!;
 
                     var selectedValue = featureBinding.featureUID;
 
