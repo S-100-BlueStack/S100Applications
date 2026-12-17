@@ -391,7 +391,7 @@ namespace NuvionPro
                                         if (selection.GetCount() == 0) continue;
 
                                         using var cursor = selection.Search(new QueryFilter {
-                                            WhereClause = $"UPPER(PS) = '{this.PS.ID}' AND UPPER(CODE) = '{e.InformationType.ToUpperInvariant()}'"
+                                            WhereClause = $"UPPER(PS) = '{this.PS.ID}' AND UPPER(CODE) IN ({string.Join(',', e.InformationType.Select(e=>$"'{e.ToUpperInvariant()}'"))})",
                                         }, true);
 
                                         while (cursor.MoveNext()) {
@@ -438,7 +438,7 @@ namespace NuvionPro
                                             if (selection.GetCount() == 0) continue;
 
                                             using var cursor = selection.Search(new QueryFilter {
-                                                WhereClause = $"UPPER(PS) = '{this.PS.ID}' AND UPPER(CODE) = '{e.FeatureType.ToUpperInvariant()}'"
+                                                WhereClause = $"UPPER(PS) = '{this.PS.ID}' AND UPPER(CODE) IN ({string.Join(',', e.FeatureType.Select(e => $"'{e.ToUpperInvariant()}'"))})",
                                             }, true);
 
                                             while (cursor.MoveNext()) {
@@ -451,7 +451,7 @@ namespace NuvionPro
                                         if (selection.GetCount() == 0) continue;
 
                                         using var cursor = selection.Search(new QueryFilter {
-                                            WhereClause = $"UPPER(PS) = '{this.PS.ID}' AND UPPER(CODE) = '{e.FeatureType.ToUpperInvariant()}'"
+                                            WhereClause = $"UPPER(PS) = '{this.PS.ID}' AND UPPER(CODE) IN ({string.Join(',', e.FeatureType.Select(e => $"'{e.ToUpperInvariant()}'"))})",
                                         }, true);
 
                                         while (cursor.MoveNext()) {

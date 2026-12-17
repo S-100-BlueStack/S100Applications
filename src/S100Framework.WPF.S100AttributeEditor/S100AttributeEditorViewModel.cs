@@ -20,14 +20,14 @@ namespace S100Framework.WPF.ViewModel
         private static readonly string[] _spatialQualityByPrimites = ["curve", "point", "pointSet"];
 
         #region Delegates
-        public class RequestInformationsEventArgs(string? informationType) : EventArgs
+        public class RequestInformationsEventArgs(string[] informationType) : EventArgs
         {
-            public string? InformationType { get; } = informationType;
+            public string[] InformationType { get; } = informationType;
         }
 
-        public class RequestFeaturesEventArgs(string? featureType) : EventArgs
+        public class RequestFeaturesEventArgs(string[] featureType) : EventArgs
         {
-            public string? FeatureType { get; } = featureType;
+            public string[] FeatureType { get; } = featureType;
         }
 
         public class SelectInformationTypesEvenArgs(InformationTypeID[] uids) : EventArgs
@@ -161,11 +161,16 @@ namespace S100Framework.WPF.ViewModel
 
         public string[] FeatureTypes = [];
 
+        public TypeHierarchy FeatureTypesHierarchy => this._featureCatalogueHierarchy.FeatureTypes;
+        public TypeHierarchy InformationTypesHierarchy => this._featureCatalogueHierarchy.InformationTypes;
+
         public XElement? GetElement(string code) => this._featureCatalogue?.XPathSelectElement($"//S100FC:*[S100FC:code='{code}']", this._namespaceManager);
 
         public S100AttributeEditorViewModel(XDocument featureCatalogue, ILookup<string, XElement> constraints) {
             this._featureCatalogue = featureCatalogue;
             this._constraints = constraints;
+
+            this._featureCatalogueHierarchy = S100FC.FeatureCatalogueLoader.Load(this._featureCatalogue);
 
             var navigator = featureCatalogue.CreateNavigator();
             navigator.MoveToFollowing(XPathNodeType.Element);
@@ -585,6 +590,8 @@ namespace S100Framework.WPF.ViewModel
         private featureBindingDefinition[] _featureBindingDefinitions { get; set; } = [];
 
         private XDocument _featureCatalogue { get; init; }
+
+        private FeatureCatalogueHierarchy _featureCatalogueHierarchy { get; init; }
 
         public ILookup<string, XElement> Constraints => this._constraints;
 
