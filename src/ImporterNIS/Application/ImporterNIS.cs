@@ -1223,6 +1223,8 @@ namespace S100Framework.Applications
 
                         string[] _uids = [];
 
+                        (string code, string uid, Primitives primitive)[] aggr_uids = [];
+
                         FeatureClass[] featureClasses = [surface, curve, point];
 
                         //if (key.Equals("{AFFC90E6-BDCC-491F-8721-F70414504479}", StringComparison.CurrentCultureIgnoreCase)) System.Diagnostics.Debugger.Break();
@@ -1256,7 +1258,10 @@ namespace S100Framework.Applications
 
                                 _uids = [.. _uids, $"{search.Current.GetGlobalID():B}".ToUpperInvariant()];
 
-                                features = [.. features, (code, name, AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type))];
+                                if (!features.Any(e => e.uid.Equals(name)))
+                                    features = [.. features, (code, name, AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type))];
+
+                                aggr_uids = [.. aggr_uids, (code, name, Primitives.surface)];
                             }
                         }
 
@@ -1282,7 +1287,10 @@ namespace S100Framework.Applications
 
                                 _uids = [.. _uids, $"{search.Current.GetGlobalID():B}".ToUpperInvariant()];
 
-                                features = [.. features, (code, name, AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type))];
+                                if (!features.Any(e => e.uid.Equals(name)))
+                                    features = [.. features, (code, name, AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type))];
+
+                                aggr_uids = [.. aggr_uids, (code, name, Primitives.curve)];
                             }
                         }
 
@@ -1296,36 +1304,64 @@ namespace S100Framework.Applications
                                 var name = current.UID();
                                 var code = Convert.ToString(current["code"])!;
 
-                                //if (!mergedFeatureTypes.Contains(code)) continue;
+                                if (!mergedFeatureTypes.Contains(code)) continue;
 
-                                //count += 1;
+                                count += 1;
 
                                 aggregationCodes = [.. aggregationCodes, code];
 
-                                //trafficSeparationSchemeCount += aggregationTrafficSeparationScheme.featureTypes.Contains(code) ? 1 : 0;
-                                //deepWaterRoutCount += aggregationDeepWaterRoute.featureTypes.Contains(code) ? 1 : 0;
-                                //rangeSystemCount += aggregationRangeSystem.featureTypes.Contains(code) ? 1 : 0;
+                                trafficSeparationSchemeCount += aggregationTrafficSeparationScheme.featureTypes.Contains(code) ? 1 : 0;
+                                deepWaterRoutCount += aggregationDeepWaterRoute.featureTypes.Contains(code) ? 1 : 0;
+                                rangeSystemCount += aggregationRangeSystem.featureTypes.Contains(code) ? 1 : 0;
 
                                 _uids = [.. _uids, $"{search.Current.GetGlobalID():B}".ToUpperInvariant()];
 
-                                features = [.. features, (code, name, AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type))];
+                                if (!features.Any(e => e.uid.Equals(name)))
+                                    features = [.. features, (code, name, AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type))];
+
+                                aggr_uids = [.. aggr_uids, (code, name, Primitives.point)];
                             }
                         }
 
                         if (count == 0)
                             continue;
 
-                        if (count == deepWaterRoutCount) {
-                            deepWaterRouteAggregations.Add(key, _uids);
+                        var _deepWaterRouteAggregations = aggr_uids.Where(e => aggregationDeepWaterRoute.featureTypes.Contains(e.code));
+                        if (_deepWaterRouteAggregations.Any() && !_deepWaterRouteAggregations.All(e => e.primitive == Primitives.point)) {
+                            deepWaterRouteAggregations.Add(key, [.. _deepWaterRouteAggregations.Select(e => e.uid)]);
+
+                            aggr_uids = [.. aggr_uids.Where(e => !_deepWaterRouteAggregations.Select(e => e.uid).Contains(e.uid))];
                         }
-                        else if (count == trafficSeparationSchemeCount) {
-                            trafficSeparationSchemeAggregations.Add(key, _uids);
+
+                        var _trafficSeparationSchemeAggregations = aggr_uids.Where(e => aggregationTrafficSeparationScheme.featureTypes.Contains(e.code));
+                        if (_trafficSeparationSchemeAggregations.Any() && !_trafficSeparationSchemeAggregations.All(e => e.primitive == Primitives.point)) {
+                            trafficSeparationSchemeAggregations.Add(key, [.. _trafficSeparationSchemeAggregations.Select(e => e.uid)]);
+
+                            aggr_uids = [.. aggr_uids.Where(e => !_trafficSeparationSchemeAggregations.Select(e => e.uid).Contains(e.uid))];
                         }
-                        else if (count == rangeSystemCount) {
-                            rangeSystemAggregations.Add(key, _uids);
+
+                        var _rangeSystemAggregations = aggr_uids.Where(e => aggregationRangeSystem.featureTypes.Contains(e.code));
+                        if (_rangeSystemAggregations.Any() && !_rangeSystemAggregations.All(e => e.primitive == Primitives.point)) {
+                            rangeSystemAggregations.Add(key, [.. _rangeSystemAggregations.Select(e => e.uid)]);
+
+                            aggr_uids = [.. aggr_uids.Where(e => !_rangeSystemAggregations.Select(e => e.uid).Contains(e.uid))];
                         }
-                        else
+
+                        if (aggr_uids.Any() && !aggr_uids.All(e => e.primitive == Primitives.point))
                             System.Diagnostics.Debugger.Break();
+
+                        //;
+                        //if (count == deepWaterRoutCount) {
+                        //    deepWaterRouteAggregations.Add(key, _uids);
+                        //}
+                        //else if (count == trafficSeparationSchemeCount) {
+                        //    trafficSeparationSchemeAggregations.Add(key, _uids);
+                        //}
+                        //else if (count == rangeSystemCount) {
+                        //    rangeSystemAggregations.Add(key, _uids);
+                        //}
+                        //else
+                        //    System.Diagnostics.Debugger.Break();
                     }
                 }
 
@@ -1333,78 +1369,78 @@ namespace S100Framework.Applications
                         (trafficSeparationSchemeAggregations, () => {
                             return new TrafficSeparationScheme();
                         },
-                        (code,uid,feature)=>{
-                            if (aggregationTrafficSeparationScheme.featureTypes.Contains(code)) {
-                                return [new featureBinding {
-                                        roleType = "association",
-                                        role = "theComponent",
-                                        association = new association{
+                            (code,uid,feature)=>{
+                                if (aggregationTrafficSeparationScheme.featureTypes.Contains(code)) {
+                                    return [new featureBinding {
+                                            roleType = "association",
+                                            role = "theComponent",
+                                            association = new association{
+                                                S100FC_code = nameof(TrafficSeparationSchemeAggregation),
+                                            },
+                                            featureType = code,
+                                            featureId = uid,
+                                            Primitive = Primitives.surface,
+                                    }];
+                                }
+                                return [];
+                            },
+                            (featureId,instance,current)=>{
+                                var code = Convert.ToString(current["code"]);
+
+                                featureBinding[] featureBindings =[];
+
+                                var aidsToNavigationAssociations = DeepWaterRoute.featureBindingsDefinitions.Single(e => "AidsToNavigationAssociation".Equals(e.association) && "association".Equals(e.roleType));
+
+                                var primitive = current.GetShape().GeometryType switch {
+                                                    GeometryType.Point => Primitives.point,
+                                                    GeometryType.Multipoint => Primitives.pointSet,
+                                                    GeometryType.Polyline => Primitives.curve,
+                                                    GeometryType.Polygon => Primitives.surface,
+                                                    _ => throw new InvalidOperationException(),
+                                                };
+
+                                if (aidsToNavigationAssociations.featureTypes.Contains(code)) {
+                                    featureBindings = [.. featureBindings, new featureBinding {
+                                        roleType = "aggregation",
+                                        role = "theCollection",
+                                        association = new association {
+                                            S100FC_code = nameof(AidsToNavigationAssociation),
+                                        },
+                                        featureType = instance.S100FC_code,
+                                        featureId = featureId,
+                                        Primitive = Primitives.point,
+                                    }];
+                                }
+                                else if (aggregationTrafficSeparationScheme.featureTypes.Contains(code)) {
+                                    featureBindings = [.. featureBindings, new featureBinding {
+                                        roleType = "aggregation",
+                                        role = "theCollection",
+                                        association = new association {
                                             S100FC_code = nameof(TrafficSeparationSchemeAggregation),
                                         },
-                                        featureType = code,
-                                        featureId = uid,
-                                        Primitive = Primitives.surface,
-                                }];
-                            }
-                            return [];
-                        },
-                        (featureId,instance,current)=>{
-                            var code = Convert.ToString(current["code"]);
-
-                            featureBinding[] featureBindings =[];
-
-                            var aidsToNavigationAssociations = DeepWaterRoute.featureBindingsDefinitions.Single(e => "AidsToNavigationAssociation".Equals(e.association) && "association".Equals(e.roleType));
-
-                            var primitive = current.GetShape().GeometryType switch {
-                                                GeometryType.Point => Primitives.point,
-                                                GeometryType.Multipoint => Primitives.pointSet,
-                                                GeometryType.Polyline => Primitives.curve,
-                                                GeometryType.Polygon => Primitives.surface,
-                                                _ => throw new InvalidOperationException(),
-                                            };
-
-                            if (aidsToNavigationAssociations.featureTypes.Contains(code)) {
-                                featureBindings = [.. featureBindings, new featureBinding {
-                                    roleType = "aggregation",
-                                    role = "theCollection",
-                                    association = new association {
-                                        S100FC_code = nameof(AidsToNavigationAssociation),
-                                    },
-                                    featureType = instance.S100FC_code,
-                                    featureId = featureId,
-                                    Primitive = Primitives.point,
-                                }];
-                            }
-                            else if (aggregationTrafficSeparationScheme.featureTypes.Contains(code)) {
-                                featureBindings = [.. featureBindings, new featureBinding {
-                                    roleType = "aggregation",
-                                    role = "theCollection",
-                                    association = new association {
-                                        S100FC_code = nameof(TrafficSeparationSchemeAggregation),
-                                    },
-                                    featureType = instance.S100FC_code,
-                                    featureId = featureId,
-                                    Primitive = primitive,
-                                }];
-                            }
-
-                            var _ = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type);
-
-                            if (_.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
-                                if (instance.attributeBindingsCatalogue.Any(e => nameof(scaleMinimum).Equals(e.attribute))) {
-                                    _.RemoveAttribute(_.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code)));
-
-                                    if (instance.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
-                                        var attributeBinding = _.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code));
-                                        _.SetAttribute(attributeBinding);
-                                    }
-                                    current["attributebindings"] = _.Flatten();
+                                        featureType = instance.S100FC_code,
+                                        featureId = featureId,
+                                        Primitive = primitive,
+                                    }];
                                 }
-                            }
 
-                            return featureBindings;
-                        }
-                    ),
+                                var _ = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type);
+
+                                if (_.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
+                                    if (instance.attributeBindingsCatalogue.Any(e => nameof(scaleMinimum).Equals(e.attribute))) {
+                                        _.RemoveAttribute(_.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code)));
+
+                                        if (instance.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
+                                            var attributeBinding = _.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code));
+                                            _.SetAttribute(attributeBinding);
+                                        }
+                                        current["attributebindings"] = _.Flatten();
+                                    }
+                                }
+
+                                return featureBindings;
+                            }
+                        ),
                         (deepWaterRouteAggregations,() => {
                             return new DeepWaterRoute();
                         }, (code,uid,feature)=>{
@@ -1454,6 +1490,64 @@ namespace S100Framework.Applications
                                     role = "theCollection",
                                     association = new association {
                                         S100FC_code = nameof(DeepWaterRouteAggregation),
+                                    },
+                                    featureType = instance.S100FC_code,
+                                    featureId = featureId,
+                                    Primitive = primitive,
+                                }];
+                            }
+
+                            var _ = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type);
+
+                            if (_.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
+                                if (instance.attributeBindingsCatalogue.Any(e => nameof(scaleMinimum).Equals(e.attribute))) {
+                                    _.RemoveAttribute(_.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code)));
+
+                                    if (instance.attributeBindings.Any(e => nameof(scaleMinimum).Equals(e.S100FC_code))) {
+                                        var attributeBinding = _.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code));
+                                        _.SetAttribute(attributeBinding);
+                                    }
+                                    current["attributebindings"] = _.Flatten();
+                                }
+                            }
+
+                            return featureBindings;
+                        }),
+                        (rangeSystemAggregations,() => {
+                            return new RangeSystem();
+                        }, (code,uid,feature)=>{
+                            if (aggregationRangeSystem.featureTypes.Contains(code)) {
+                                return [new featureBinding {
+                                    roleType = "association",
+                                    role = "theComponent",
+                                    association = new association{
+                                        S100FC_code = nameof(RangeSystemAggregation),
+                                    },
+                                    featureType = code,
+                                    featureId = uid,
+                                    Primitive = Primitives.surface,
+                                }];
+                            }
+                            return [];
+                        }, (featureId,instance,current)=>{
+                            var code = Convert.ToString(current["code"]);
+
+                            featureBinding[] featureBindings =[];
+
+                            var primitive = current.GetShape().GeometryType switch {
+                                                GeometryType.Point => Primitives.point,
+                                                GeometryType.Multipoint => Primitives.pointSet,
+                                                GeometryType.Polyline => Primitives.curve,
+                                                GeometryType.Polygon => Primitives.surface,
+                                                _ => throw new InvalidOperationException(),
+                                            };
+
+                           if (aggregationRangeSystem.featureTypes.Contains(code)) {
+                                featureBindings = [.. featureBindings, new featureBinding {
+                                    roleType = "aggregation",
+                                    role = "theCollection",
+                                    association = new association {
+                                        S100FC_code = nameof(RangeSystemAggregation),
                                     },
                                     featureType = instance.S100FC_code,
                                     featureId = featureId,

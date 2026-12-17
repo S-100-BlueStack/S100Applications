@@ -4,7 +4,11 @@ using S100Framework.Applications.Singletons;
 
 namespace S100Framework.Applications
 {
+    using ArcGIS.Core.Data.UtilityNetwork.Trace;
+    using NetTopologySuite.GeometriesGraph;
     using S100Framework.Applications.S57.esri;
+    using System.Text;
+    using Windows.System;
 
     internal static partial class ImporterNIS
     {
@@ -89,6 +93,20 @@ namespace S100Framework.Applications
 
             var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, (Geodatabase)current.GetTable().GetDatastore(), filter.WhereClause).ToList();
             if (surroundingDepths.Any()) {
+                /// <remarks>
+                /// Remarks: 
+                /// • The value for surrounding depth is determined from the attribute depth range minimum value for the
+                /// surrounding encoded Depth Area(s) or Dredged Area(see clauses 11.4 and 11.7).For an area feature
+                /// covered by more than one depth area, the surrounding depth is determined as the depth range minimum
+                /// value of the deeper of the depth areas covering the feature.
+                /// • surrounding depth must be populated with a value, which must not be an empty(null) value.
+                /// • For features that fall entirely within an Unsurveyed Area feature, surrounding depth must be populated
+                /// with value 0.If an area feature falls partly within Unsurveyed Area and partly within Depth Area or Dredged
+                /// Area features, surrounding depth must be populated in accordance with the first bullet above.
+                /// • surrounding depth is used by the production software to determine the depth value to be used by the ECDIS
+                /// at which a feature is to be considered to be in “safe” or “unsafe” water based on the Mariner’s selected safety
+                /// depth.
+                /// </remarks>
                 var surroundingDepth = surroundingDepths.OrderByDescending(e => e.DRVAL1.HasValue ? e.DRVAL1.Value : decimal.MinValue).Last();
 
                 leastDepth = surroundingDepth.DRVAL1.HasValue ? surroundingDepth.DRVAL1.Value : null;
