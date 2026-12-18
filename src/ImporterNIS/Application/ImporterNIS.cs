@@ -17,6 +17,7 @@ using System.Buffers;
 using System.Data;
 using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices.Marshalling;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using VortexLoader.Singletons;
@@ -1184,6 +1185,7 @@ namespace S100Framework.Applications
                         }
                     }
 
+                    Guid[] used_dest_uids = [];
                     foreach (var c_aggr in collections) {
                         var key = $"{c_aggr.Key:B}".ToUpperInvariant();
 
@@ -1199,9 +1201,15 @@ namespace S100Framework.Applications
                                 var dest_uid = Guid.Parse(Convert.ToString(current["DEST_UID"])!);
 
                                 if (!ConversionAnalytics.Instance.ExistOIDs(dest_fc, dest_uid)) {
-                                    Logger.Current.Error("GlobalId ({uuid}) not found in {tablename}", dest_uid, dest_fc);
+                                    Logger.Current.Error("GlobalId ({uuid}) not found in {tablename}!", dest_uid, dest_fc);
                                     continue;
                                 }
+
+                                if (used_dest_uids.Contains(dest_uid)) {
+                                    Logger.Current.Warning("GlobalID ({uuid}) used in multiple C_AGGR!", dest_uid);
+                                    continue;
+                                }
+                                used_dest_uids = [.. used_dest_uids, dest_uid];
 
                                 var dest_sub = Convert.ToString(current["DEST_SUB"])!;
 
@@ -1209,6 +1217,9 @@ namespace S100Framework.Applications
                                 //    continue;
 
                                 var oids = ConversionAnalytics.Instance.GetOIDs(dest_fc, dest_uid);
+
+                                if (uids.ContainsAny(oids))
+                                    System.Diagnostics.Debugger.Break();
 
                                 uids = [.. uids, .. oids.Where(e => !e.Equals("ATTRIBUTE. NO NAME AVAILABLE", StringComparison.InvariantCultureIgnoreCase))];
                             }
@@ -1341,7 +1352,7 @@ namespace S100Framework.Applications
                         }
 
                         var _rangeSystemAggregations = aggr_uids.Where(e => aggregationRangeSystem.featureTypes.Contains(e.code));
-                        if (_rangeSystemAggregations.Any() && !_rangeSystemAggregations.All(e => e.primitive == Primitives.point)) {
+                        if (_rangeSystemAggregations.Any() && !_rangeSystemAggregations.All(e => e.primitive == Primitives.point)) {                            
                             rangeSystemAggregations.Add(key, [.. _rangeSystemAggregations.Select(e => e.uid)]);
 
                             aggr_uids = [.. aggr_uids.Where(e => !_rangeSystemAggregations.Select(e => e.uid).Contains(e.uid))];
@@ -1349,19 +1360,6 @@ namespace S100Framework.Applications
 
                         if (aggr_uids.Any() && !aggr_uids.All(e => e.primitive == Primitives.point))
                             System.Diagnostics.Debugger.Break();
-
-                        //;
-                        //if (count == deepWaterRoutCount) {
-                        //    deepWaterRouteAggregations.Add(key, _uids);
-                        //}
-                        //else if (count == trafficSeparationSchemeCount) {
-                        //    trafficSeparationSchemeAggregations.Add(key, _uids);
-                        //}
-                        //else if (count == rangeSystemCount) {
-                        //    rangeSystemAggregations.Add(key, _uids);
-                        //}
-                        //else
-                        //    System.Diagnostics.Debugger.Break();
                     }
                 }
 
@@ -1398,6 +1396,9 @@ namespace S100Framework.Applications
                                                     GeometryType.Polygon => Primitives.surface,
                                                     _ => throw new InvalidOperationException(),
                                                 };
+
+                                if(primitive== Primitives.point)
+                                    return featureBindings;
 
                                 if (aidsToNavigationAssociations.featureTypes.Contains(code)) {
                                     featureBindings = [.. featureBindings, new featureBinding {
@@ -1472,6 +1473,9 @@ namespace S100Framework.Applications
                                                 _ => throw new InvalidOperationException(),
                                             };
 
+                            if(primitive== Primitives.point)
+                                return featureBindings;
+
                             if (aidsToNavigationAssociations.featureTypes.Contains(code)) {
                                 featureBindings = [.. featureBindings, new featureBinding {
                                     roleType = "aggregation",
@@ -1542,7 +1546,10 @@ namespace S100Framework.Applications
                                                 _ => throw new InvalidOperationException(),
                                             };
 
-                           if (aggregationRangeSystem.featureTypes.Contains(code)) {
+                            if(primitive== Primitives.point)
+                                return featureBindings;
+
+                            if (aggregationRangeSystem.featureTypes.Contains(code)) {
                                 featureBindings = [.. featureBindings, new featureBinding {
                                     roleType = "aggregation",
                                     role = "theCollection",
@@ -1573,8 +1580,6 @@ namespace S100Framework.Applications
                         }),
                     ];
 
-                //System.Diagnostics.Debugger.Break();
-
                 foreach (var e in aggregations) {
                     (string code, string uid, FeatureType feature, int compilationScale, Polygon polygon, string aggregate)[] surfaceParts = [];
                     (string code, string uid, FeatureType feature, int compilationScale, Polyline polyline, string aggregate)[] curveParts = [];
@@ -1588,6 +1593,9 @@ namespace S100Framework.Applications
 
                                 var uid = $"{search.Current.GetGlobalID():B}".ToUpperInvariant();
 
+                                if (surfaceParts.Any(e => e.uid.Equals(uid)))
+                                    System.Diagnostics.Debugger.Break();
+
                                 surfaceParts = [.. surfaceParts, (Convert.ToString(search.Current["code"])!, uid, featuretype, Convert.ToInt32(search.Current["compilationscale"]), (Polygon)(((Feature)search.Current).GetShape().Clone()), aggregate.Key)];
                             }
                         }
@@ -1599,6 +1607,13 @@ namespace S100Framework.Applications
                                 var featuretype = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(search.Current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(Convert.ToString(search.Current["code"]))).type);
 
                                 var uid = $"{search.Current.GetGlobalID():B}".ToUpperInvariant();
+
+                                if (curveParts.Any(e => e.uid.Equals(uid)))
+                                    System.Diagnostics.Debugger.Break();
+
+                                //var shape = (Polyline)((Feature)search.Current).GetShape();
+                                //if (shape.ToNetTopologySuite().ToText().Equals("LINESTRING (11.03649999999999 55.32049999999998, 11.036670000000015 55.31416999999999)"))
+                                //    System.Diagnostics.Debugger.Break();
 
                                 curveParts = [.. curveParts, (Convert.ToString(search.Current["code"])!, uid, featuretype, Convert.ToInt32(search.Current["compilationscale"]), (Polyline)(((Feature)search.Current).GetShape().Clone()), aggregate.Key)];
                             }
@@ -1710,8 +1725,9 @@ namespace S100Framework.Applications
 
                     foreach (var layer in surfaceParts.GroupBy(e => e.compilationScale)) {
                         //var seaAreaNamedWaterAreas = layer.Where(e => e.code.Equals("SeaAreaNamedWaterArea"));
+                        var unionConnectedPolygons = GeometryUnion.UnionConnectedPolygons([.. layer.Select(e => (e.uid, e.polygon))]);
 
-                        foreach (var union in GeometryUnion.UnionConnectedPolygons([.. layer.Select(e => (e.uid, e.polygon))])) {
+                        foreach (var union in unionConnectedPolygons) {
                             var searchValues = new HashSet<string>(union.Keys, StringComparer.CurrentCultureIgnoreCase);
                             var filtered = e.dictionary
                                 .Where(entry => searchValues.IsSupersetOf(entry.Value))
@@ -1754,9 +1770,19 @@ namespace S100Framework.Applications
                         }
                     }
 
-                    if (!surfaceParts.Any()) {
-                        foreach (var layer in curveParts.GroupBy(e => e.compilationScale)) {
-                            foreach (var union in GeometryUnion.UnionConnectedPolylines([.. layer.Select(e => (e.uid, e.polyline))])) {
+                    //if (!surfaceParts.Any()) 
+                    {
+                        string[] used = [];
+
+                        //foreach (var layer in curveParts.GroupBy(e => e.compilationScale)) {
+                        foreach (var layer in curveParts.GroupBy(e => e.aggregate)) {
+                            var unionConnectedPolylines = GeometryUnion.UnionConnectedPolylines([.. layer.Select(e => (e.uid, e.polyline))], 0.0000001);
+
+                            foreach (var union in unionConnectedPolylines) {
+                                if (used.ContainsAny(union.Keys))
+                                    System.Diagnostics.Debugger.Break();
+                                used = [.. used, .. union.Keys];
+
                                 var searchValues = new HashSet<string>(union.Keys, StringComparer.CurrentCultureIgnoreCase);
                                 var filtered = e.dictionary
                                     .Where(entry => searchValues.IsSupersetOf(entry.Value))
@@ -1790,7 +1816,7 @@ namespace S100Framework.Applications
                                 var keys = e.dictionary.Where(e => aggregates.Contains(e.Key)).SelectMany(e => e.Value).Distinct();
 
                                 featureBinding[] featureBindings = [];
-                                foreach (var p in keys) {
+                                foreach (var p in union.Keys) {
                                     var _ = features.Single(e => e.uid.Equals(p, StringComparison.CurrentCultureIgnoreCase));
                                     featureBindings = [.. featureBindings, .. e.theComponent(_.code, _.uid, _.feature)];
                                 }
