@@ -1165,7 +1165,7 @@ namespace S100Framework.Applications
                 var deepWaterRouteAggregations = new Dictionary<string, string[]>();
                 var rangeSystemAggregations = new Dictionary<string, string[]>();
 
-                (string code, string uid, FeatureType feature)[] features = [];
+                (string code, string uid, FeatureType feature, Primitives primitive)[] features = [];
 
                 using (Geodatabase source = createGeodatabase()) {
                     using var plts_collections = source.OpenDataset<Table>(source.GetName("PLTS_COLLECTIONS"));
@@ -1270,7 +1270,7 @@ namespace S100Framework.Applications
                                 _uids = [.. _uids, $"{search.Current.GetGlobalID():B}".ToUpperInvariant()];
 
                                 if (!features.Any(e => e.uid.Equals(name)))
-                                    features = [.. features, (code, name, AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type))];
+                                    features = [.. features, (code, name, AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type), Primitives.surface)];
 
                                 aggr_uids = [.. aggr_uids, (code, name, Primitives.surface)];
                             }
@@ -1299,7 +1299,7 @@ namespace S100Framework.Applications
                                 _uids = [.. _uids, $"{search.Current.GetGlobalID():B}".ToUpperInvariant()];
 
                                 if (!features.Any(e => e.uid.Equals(name)))
-                                    features = [.. features, (code, name, AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type))];
+                                    features = [.. features, (code, name, AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type), Primitives.curve)];
 
                                 aggr_uids = [.. aggr_uids, (code, name, Primitives.curve)];
                             }
@@ -1328,7 +1328,7 @@ namespace S100Framework.Applications
                                 _uids = [.. _uids, $"{search.Current.GetGlobalID():B}".ToUpperInvariant()];
 
                                 if (!features.Any(e => e.uid.Equals(name)))
-                                    features = [.. features, (code, name, AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type))];
+                                    features = [.. features, (code, name, AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(code)).type), Primitives.point)];
 
                                 aggr_uids = [.. aggr_uids, (code, name, Primitives.point)];
                             }
@@ -1352,7 +1352,7 @@ namespace S100Framework.Applications
                         }
 
                         var _rangeSystemAggregations = aggr_uids.Where(e => aggregationRangeSystem.featureTypes.Contains(e.code));
-                        if (_rangeSystemAggregations.Any() && !_rangeSystemAggregations.All(e => e.primitive == Primitives.point)) {                            
+                        if (_rangeSystemAggregations.Any() && !_rangeSystemAggregations.All(e => e.primitive == Primitives.point)) {
                             rangeSystemAggregations.Add(key, [.. _rangeSystemAggregations.Select(e => e.uid)]);
 
                             aggr_uids = [.. aggr_uids.Where(e => !_rangeSystemAggregations.Select(e => e.uid).Contains(e.uid))];
@@ -1397,8 +1397,8 @@ namespace S100Framework.Applications
                                                     _ => throw new InvalidOperationException(),
                                                 };
 
-                                if(primitive== Primitives.point)
-                                    return featureBindings;
+                                //if(primitive== Primitives.point)
+                                //    return featureBindings;
 
                                 if (aidsToNavigationAssociations.featureTypes.Contains(code)) {
                                     featureBindings = [.. featureBindings, new featureBinding {
@@ -1473,8 +1473,8 @@ namespace S100Framework.Applications
                                                 _ => throw new InvalidOperationException(),
                                             };
 
-                            if(primitive== Primitives.point)
-                                return featureBindings;
+                            //if(primitive== Primitives.point)
+                            //    return featureBindings;
 
                             if (aidsToNavigationAssociations.featureTypes.Contains(code)) {
                                 featureBindings = [.. featureBindings, new featureBinding {
@@ -1546,8 +1546,8 @@ namespace S100Framework.Applications
                                                 _ => throw new InvalidOperationException(),
                                             };
 
-                            if(primitive== Primitives.point)
-                                return featureBindings;
+                            //if(primitive== Primitives.point)
+                            //    return featureBindings;
 
                             if (aggregationRangeSystem.featureTypes.Contains(code)) {
                                 featureBindings = [.. featureBindings, new featureBinding {
@@ -1763,6 +1763,7 @@ namespace S100Framework.Applications
                             featureBinding[] featureBindings = [];
                             foreach (var p in keys) {
                                 var _ = features.Single(e => e.uid.Equals(p, StringComparison.CurrentCultureIgnoreCase));
+                                //if (_.primitive == Primitives.surface)
                                 featureBindings = [.. featureBindings, .. e.theComponent(_.code, _.uid, _.feature)];
                             }
 
@@ -1770,19 +1771,12 @@ namespace S100Framework.Applications
                         }
                     }
 
-                    //if (!surfaceParts.Any()) 
-                    {
-                        string[] used = [];
-
+                    if (!surfaceParts.Any()) {
                         //foreach (var layer in curveParts.GroupBy(e => e.compilationScale)) {
                         foreach (var layer in curveParts.GroupBy(e => e.aggregate)) {
                             var unionConnectedPolylines = GeometryUnion.UnionConnectedPolylines([.. layer.Select(e => (e.uid, e.polyline))], 0.0000001);
 
                             foreach (var union in unionConnectedPolylines) {
-                                if (used.ContainsAny(union.Keys))
-                                    System.Diagnostics.Debugger.Break();
-                                used = [.. used, .. union.Keys];
-
                                 var searchValues = new HashSet<string>(union.Keys, StringComparer.CurrentCultureIgnoreCase);
                                 var filtered = e.dictionary
                                     .Where(entry => searchValues.IsSupersetOf(entry.Value))
@@ -1818,6 +1812,8 @@ namespace S100Framework.Applications
                                 featureBinding[] featureBindings = [];
                                 foreach (var p in union.Keys) {
                                     var _ = features.Single(e => e.uid.Equals(p, StringComparison.CurrentCultureIgnoreCase));
+
+                                    //if (_.primitive == Primitives.curve)
                                     featureBindings = [.. featureBindings, .. e.theComponent(_.code, _.uid, _.feature)];
                                 }
 
