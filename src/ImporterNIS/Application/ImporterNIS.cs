@@ -12,6 +12,7 @@ using S100FC.S101.FeatureAssociation;
 using S100FC.S101.FeatureTypes;
 using S100FC.S101.InformationAssociation;
 using S100FC.S101.SimpleAttributes;
+using S100FC.S128.SimpleAttributes;
 using S100Framework.Applications.S57.esri;
 using S100Framework.Applications.Singletons;
 using System.Buffers;
@@ -999,7 +1000,7 @@ namespace S100Framework.Applications
                         using var fc = d.OpenDataset<FeatureClass>(d.GetName(src_type));
 
                         using var featurebindings = destination.OpenDataset<Table>(destination.GetName("featurebinding"));
-                        using var featurebindingBuffer = featurebindings.CreateRowBuffer();
+                        using var featurebindingsBuffer = featurebindings.CreateRowBuffer();
 
                         //if (Guid.Parse("{E00C2ACD-4063-4565-8511-22628246B2D1}").Equals(Guid.Parse(src_oids[0])))
                         //    System.Diagnostics.Debugger.Break();
@@ -1011,7 +1012,7 @@ namespace S100Framework.Applications
 
                             var src_code = Convert.ToString(src_update.Current["code"]);
                             var src_featureType = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(src_update.Current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(src_code)).type);
-                            
+
                             featureBinding[] src_featureBindings = [];
                             using (var search = featurebindings.Search(new QueryFilter {
                                 WhereClause = $"refID = '{src_oids[0].ToUpperInvariant()}'"
@@ -1064,7 +1065,7 @@ namespace S100Framework.Applications
 
                                     var dest_code = Convert.ToString(dest_update.Current["code"]);
                                     var dest_featureType = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(dest_update.Current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(dest_code)).type);
-                                    
+
                                     featureBinding[] dest_featureBindings = [];
                                     using (var search = featurebindings.Search(new QueryFilter {
                                         WhereClause = $"refID = '{dest_oids[0].ToUpperInvariant()}'"
@@ -1156,50 +1157,50 @@ namespace S100Framework.Applications
                                     }
                                     else {
                                         Logger.Current.Warning("Association not found: {src_code}|{src_uid} => {dest_code}|{dest_uid}", src_code, src_uid, dest_code, dest_oids[0]);
-                                    }                                    
+                                    }
                                     dest_update.Current.Store();
-                                    
+
                                     foreach (var binding in dest_featureBindings) {
                                         AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
-                                        featurebindingBuffer["ps"] = ps101;
-                                        featurebindingBuffer["roletype"] = roleType;
-                                        featurebindingBuffer["association"] = "{}";
+                                        featurebindingsBuffer["ps"] = ps101;
+                                        featurebindingsBuffer["roletype"] = roleType;
+                                        featurebindingsBuffer["association"] = "{}";
                                         if (binding.association is not null)
-                                            featurebindingBuffer["association"] = association;
-                                        featurebindingBuffer["role"] = role;
-                                        featurebindingBuffer["featuretype"] = featureType;
-                                        featurebindingBuffer["featureid"] = featureId;
-                                        featurebindingBuffer["primitive"] = primitive;
-                                        featurebindingBuffer["refID"] = dest_update.Current.UID();
-                                        //featurebindingBuffer["sourceidentifier"]
+                                            featurebindingsBuffer["association"] = association;
+                                        featurebindingsBuffer["role"] = role;
+                                        featurebindingsBuffer["featuretype"] = featureType;
+                                        featurebindingsBuffer["featureid"] = featureId;
+                                        featurebindingsBuffer["primitive"] = primitive;
+                                        featurebindingsBuffer["refID"] = dest_update.Current.UID();
+                                        //featurebindingsBuffer["sourceidentifier"]
 
-                                        featurebindings.CreateRow(featurebindingBuffer);
+                                        featurebindings.CreateRow(featurebindingsBuffer);
                                     }
                                 }
 
                                 if (src_type != dest_type) {
                                     dest_fc.Dispose();
                                 }
-                            }                            
+                            }
                             src_update.Current.Store();
-                            
+
                             foreach (var binding in src_featureBindings) {
                                 AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
-                                featurebindingBuffer["ps"] = ps101;
-                                featurebindingBuffer["roletype"] = roleType;
-                                featurebindingBuffer["association"] = "{}";
+                                featurebindingsBuffer["ps"] = ps101;
+                                featurebindingsBuffer["roletype"] = roleType;
+                                featurebindingsBuffer["association"] = "{}";
                                 if (binding.association is not null)
-                                    featurebindingBuffer["association"] = association;
-                                featurebindingBuffer["role"] = role;
-                                featurebindingBuffer["featuretype"] = featureType;
-                                featurebindingBuffer["featureid"] = featureId;
-                                featurebindingBuffer["primitive"] = primitive;
-                                featurebindingBuffer["refID"] = src_update.Current.UID();
-                                //featurebindingBuffer["sourceidentifier"]
+                                    featurebindingsBuffer["association"] = association;
+                                featurebindingsBuffer["role"] = role;
+                                featurebindingsBuffer["featuretype"] = featureType;
+                                featurebindingsBuffer["featureid"] = featureId;
+                                featurebindingsBuffer["primitive"] = primitive;
+                                featurebindingsBuffer["refID"] = src_update.Current.UID();
+                                //featurebindingsBuffer["sourceidentifier"]
 
-                                featurebindings.CreateRow(featurebindingBuffer);
+                                featurebindings.CreateRow(featurebindingsBuffer);
                             }
                         }
                     }
@@ -1217,6 +1218,8 @@ namespace S100Framework.Applications
                 using var surface = destination.OpenDataset<FeatureClass>(destination.GetName("surface"));
                 using var curve = destination.OpenDataset<FeatureClass>(destination.GetName("curve"));
                 using var point = destination.OpenDataset<FeatureClass>(destination.GetName("point"));
+
+                using var featurebindings = destination.OpenDataset<Table>(destination.GetName("featurebinding"));
 
                 var aggregationTrafficSeparationScheme = TrafficSeparationScheme.featureBindingsDefinitions.Single(e => "TrafficSeparationSchemeAggregation".Equals(e.association) && "association".Equals(e.roleType));
                 var aggregationDeepWaterRoute = DeepWaterRoute.featureBindingsDefinitions.Single(e => "DeepWaterRouteAggregation".Equals(e.association) && "association".Equals(e.roleType));
@@ -1683,12 +1686,12 @@ namespace S100Framework.Applications
                         }
                     }
 
-                    void UpdateBindings(FeatureType instance, featureBinding[] featureBindings, Row featureN) {
-                        var featureId = featureN.UID();
+                    void UpdateBindings(FeatureType instance, featureBinding[] featureBindings, string featureId) {
+                        //var featureId = featureN.UID();
 
                         if (featureBindings.Any()) {
-                            featureN["featureBindings"] = featureBindings.Flatten();
-                            featureN.Store();
+
+                            (string UID, featureBinding[] featureBindings)[] _ = [];
 
                             using (var search = point.CreateUpdateCursor(new QueryFilter {
                                 WhereClause = $"GlobalID IN ({string.Join(',', featureBindings.Select(e => $"'{e.featureId}'"))})"
@@ -1696,14 +1699,14 @@ namespace S100Framework.Applications
                                 while (search.MoveNext()) {
                                     var code = Convert.ToString(search.Current["code"])!;
 
-                                    var json = search.Current.IsNull("featureBindings") ? "{}" : Convert.ToString(search.Current["featureBindings"])!;
-                                    var _ = AttributeFlattenExtensions.UnflattenFeatureBindings(json);
-                                    if (_ is null)
-                                        _ = [];
+                                    //var json = search.Current.IsNull("featureBindings") ? "{}" : Convert.ToString(search.Current["featureBindings"])!;
+                                    //var _ = AttributeFlattenExtensions.UnflattenFeatureBindings(json);
+                                    //if (_ is null)
+                                    //    _ = [];
 
-                                    _ = e.theCollection(featureId, instance, (Feature)search.Current);
+                                    _ = [.. _, (search.Current.UID(), e.theCollection(featureId, instance, (Feature)search.Current))];
 
-                                    search.Current["featureBindings"] = _.Flatten();
+                                    //search.Current["featureBindings"] = _.Flatten();
                                     search.Update(search.Current);
                                 }
                             }
@@ -1714,14 +1717,14 @@ namespace S100Framework.Applications
                                 while (search.MoveNext()) {
                                     var code = Convert.ToString(search.Current["code"])!;
 
-                                    var json = search.Current.IsNull("featureBindings") ? "{}" : Convert.ToString(search.Current["featureBindings"])!;
-                                    var _ = AttributeFlattenExtensions.UnflattenFeatureBindings(json);
-                                    if (_ is null)
-                                        _ = [];
+                                    //var json = search.Current.IsNull("featureBindings") ? "{}" : Convert.ToString(search.Current["featureBindings"])!;
+                                    //var _ = AttributeFlattenExtensions.UnflattenFeatureBindings(json);
+                                    //if (_ is null)
+                                    //    _ = [];
 
-                                    _ = e.theCollection(featureId, instance, (Feature)search.Current);
+                                    _ = [.. _, (search.Current.UID(), e.theCollection(featureId, instance, (Feature)search.Current))];
 
-                                    search.Current["featureBindings"] = _.Flatten();
+                                    //search.Current["featureBindings"] = _.Flatten();
                                     search.Update(search.Current);
                                 }
                             }
@@ -1732,15 +1735,37 @@ namespace S100Framework.Applications
                                 while (search.MoveNext()) {
                                     var code = Convert.ToString(search.Current["code"])!;
 
-                                    var json = search.Current.IsNull("featureBindings") ? "{}" : Convert.ToString(search.Current["featureBindings"])!;
-                                    var _ = AttributeFlattenExtensions.UnflattenFeatureBindings(json);
-                                    if (_ is null)
-                                        _ = [];
+                                    //var json = search.Current.IsNull("featureBindings") ? "{}" : Convert.ToString(search.Current["featureBindings"])!;
+                                    //var _ = AttributeFlattenExtensions.UnflattenFeatureBindings(json);
+                                    //if (_ is null)
+                                    //    _ = [];
 
-                                    _ = e.theCollection(featureId, instance, (Feature)search.Current);
+                                    _ = [.. _, (search.Current.UID(), e.theCollection(featureId, instance, (Feature)search.Current))];
 
-                                    search.Current["featureBindings"] = _.Flatten();
+                                    //search.Current["featureBindings"] = _.Flatten();
                                     search.Update(search.Current);
+                                }
+                            }
+
+                            using (var featurebindingsBuffer = featurebindings.CreateRowBuffer()) {
+                                foreach (var e in _) {
+                                    foreach (var featurebinding in e.featureBindings) {
+                                        AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string _featureId, out string? association, out Primitives primitive);
+
+                                        featurebindingsBuffer["ps"] = ps101;
+                                        featurebindingsBuffer["roletype"] = roleType;
+                                        featurebindingsBuffer["association"] = "{}";
+                                        if (featurebinding.association is not null)
+                                            featurebindingsBuffer["association"] = association;
+                                        featurebindingsBuffer["role"] = role;
+                                        featurebindingsBuffer["featuretype"] = featureType;
+                                        featurebindingsBuffer["featureid"] = _featureId;
+                                        featurebindingsBuffer["primitive"] = primitive;
+                                        featurebindingsBuffer["refID"] = e.UID;
+                                        //featurebindingsBuffer["sourceidentifier"]
+
+                                        featurebindings.CreateRow(featurebindingsBuffer);
+                                    }
                                 }
                             }
                         }
@@ -1815,7 +1840,6 @@ namespace S100Framework.Applications
                             SetShape(buffer, union.Polygon);
 
                             var featureN = surface.CreateRow(buffer);
-                            var featureId = featureN.UID();
 
                             var aggregates = surfaceParts.Where(e => union.Keys.Contains(e.uid)).Select(e => e.aggregate).Distinct();
 
@@ -1824,11 +1848,29 @@ namespace S100Framework.Applications
                             featureBinding[] featureBindings = [];
                             foreach (var p in keys) {
                                 var _ = features.Single(e => e.uid.Equals(p, StringComparison.CurrentCultureIgnoreCase));
-                                //if (_.primitive == Primitives.surface)
                                 featureBindings = [.. featureBindings, .. e.theComponent(_.code, _.uid, _.feature)];
                             }
 
-                            UpdateBindings(instance, featureBindings, featureN);
+                            using (var featurebindingsBuffer = featurebindings.CreateRowBuffer()) {
+                                foreach (var featurebinding in featureBindings) {
+                                    AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+
+                                    featurebindingsBuffer["ps"] = ps101;
+                                    featurebindingsBuffer["roletype"] = roleType;
+                                    featurebindingsBuffer["association"] = "{}";
+                                    if (featurebinding.association is not null)
+                                        featurebindingsBuffer["association"] = association;
+                                    featurebindingsBuffer["role"] = role;
+                                    featurebindingsBuffer["featuretype"] = featureType;
+                                    featurebindingsBuffer["featureid"] = featureId;
+                                    featurebindingsBuffer["primitive"] = primitive;
+                                    featurebindingsBuffer["refID"] = featureN.UID();
+                                    //featurebindingsBuffer["sourceidentifier"]
+
+                                    featurebindings.CreateRow(featurebindingsBuffer);
+                                }
+                            }
+                            UpdateBindings(instance, featureBindings, featureN.UID());
                         }
                     }
 
@@ -1862,7 +1904,7 @@ namespace S100Framework.Applications
                                 SetShape(buffer, union.Polyline);
 
                                 var featureN = curve.CreateRow(buffer);
-                                var featureId = featureN.UID();
+                                //var featureId = featureN.UID();
 
                                 var aggregates = curveParts.Where(e => union.Keys.Contains(e.uid)).Select(e => e.aggregate).Distinct();
 
@@ -1876,7 +1918,27 @@ namespace S100Framework.Applications
                                     featureBindings = [.. featureBindings, .. e.theComponent(_.code, _.uid, _.feature)];
                                 }
 
-                                UpdateBindings(instance, featureBindings, featureN);
+                                using (var featurebindingsBuffer = featurebindings.CreateRowBuffer()) {
+                                    foreach (var featurebinding in featureBindings) {
+                                        AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+
+                                        featurebindingsBuffer["ps"] = ps101;
+                                        featurebindingsBuffer["roletype"] = roleType;
+                                        featurebindingsBuffer["association"] = "{}";
+                                        if (featurebinding.association is not null)
+                                            featurebindingsBuffer["association"] = association;
+                                        featurebindingsBuffer["role"] = role;
+                                        featurebindingsBuffer["featuretype"] = featureType;
+                                        featurebindingsBuffer["featureid"] = featureId;
+                                        featurebindingsBuffer["primitive"] = primitive;
+                                        featurebindingsBuffer["refID"] = featureN.UID();
+                                        //featurebindingsBuffer["sourceidentifier"]
+
+                                        featurebindings.CreateRow(featurebindingsBuffer);
+                                    }
+                                }
+
+                                UpdateBindings(instance, featureBindings, featureN.UID());
                             }
                         }
                     }
@@ -2126,7 +2188,7 @@ namespace S100Framework.Applications
 
                             featureBinding[] bridgeFeatureBindings = [];
 
-                            using var featurebinding = featurebindings.CreateRowBuffer();
+                            using var featurebindingsBuffer = featurebindings.CreateRowBuffer();
 
                             foreach (var uid in ids) {
                                 var guid = Guid.Parse($"{uid.Split("::")[^1]}");
@@ -2169,41 +2231,41 @@ namespace S100Framework.Applications
                                 foreach (var e in featureBindings) {
                                     AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
-                                    featurebinding["ps"] = ps101;
-                                    featurebinding["roletype"] = roleType;
-                                    featurebinding["association"] = "{}";
+                                    featurebindingsBuffer["ps"] = ps101;
+                                    featurebindingsBuffer["roletype"] = roleType;
+                                    featurebindingsBuffer["association"] = "{}";
                                     if (e.association is not null)
-                                        featurebinding["association"] = association;
-                                    featurebinding["role"] = role;
-                                    featurebinding["featuretype"] = featureType;
-                                    featurebinding["featureid"] = name;
-                                    featurebinding["primitive"] = primitive;
-                                    featurebinding["refID"] = current.UID();
+                                        featurebindingsBuffer["association"] = association;
+                                    featurebindingsBuffer["role"] = role;
+                                    featurebindingsBuffer["featuretype"] = featureType;
+                                    featurebindingsBuffer["featureid"] = name;
+                                    featurebindingsBuffer["primitive"] = primitive;
+                                    featurebindingsBuffer["refID"] = current.UID();
                                     //featurebinding["sourceidentifier"]
 
-                                    featurebindings.CreateRow(featurebinding);
+                                    featurebindings.CreateRow(featurebindingsBuffer);
                                 }
                             }
 
                             var length = bridgeFeatureBindings.Flatten().Length;
 
-                            
+
                             foreach (var e in bridgeFeatureBindings) {
                                 AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
-                                featurebinding["ps"] = ps101;
-                                featurebinding["roletype"] = roleType;
-                                featurebinding["association"] = "{}";
+                                featurebindingsBuffer["ps"] = ps101;
+                                featurebindingsBuffer["roletype"] = roleType;
+                                featurebindingsBuffer["association"] = "{}";
                                 if (e.association is not null)
-                                    featurebinding["association"] = association;
-                                featurebinding["role"] = role;
-                                featurebinding["featuretype"] = featureType;
-                                featurebinding["featureid"] = featureId;
-                                featurebinding["primitive"] = primitive;
-                                featurebinding["refID"] = name;
+                                    featurebindingsBuffer["association"] = association;
+                                featurebindingsBuffer["role"] = role;
+                                featurebindingsBuffer["featuretype"] = featureType;
+                                featurebindingsBuffer["featureid"] = featureId;
+                                featurebindingsBuffer["primitive"] = primitive;
+                                featurebindingsBuffer["refID"] = name;
                                 //featurebinding["sourceidentifier"]
 
-                                featurebindings.CreateRow(featurebinding);
+                                featurebindings.CreateRow(featurebindingsBuffer);
                             }
                         }
                     }, destination);
@@ -2385,18 +2447,20 @@ namespace S100Framework.Applications
             //    }
             //}
 
-            Logger.Current.Information("Clenup schema...");
+            goto validate;
+
+            Logger.Current.Information("Cleanup schema...");
             using (var destination = createTargetGeodatabase()) {
                 var tableDefinitions = destination.GetDefinitions<TableDefinition>();
 
                 SchemaBuilder schemaBuilder = new SchemaBuilder(destination);
 
-                if (tableDefinitions.Any(e=>e.GetName().EndsWith("featurebinding", StringComparison.InvariantCultureIgnoreCase))) {
-                    foreach(var fcDefinition in destination.GetDefinitions<FeatureClassDefinition>()) {
+                if (tableDefinitions.Any(e => e.GetName().EndsWith("featurebinding", StringComparison.InvariantCultureIgnoreCase))) {
+                    foreach (var fcDefinition in destination.GetDefinitions<FeatureClassDefinition>()) {
                         var fields = fcDefinition.GetFields();
-                        
+
                         var field = fields.SingleOrDefault(e => e.Name.Equals("featurebindings", StringComparison.InvariantCultureIgnoreCase));
-                        if(field is not null) {
+                        if (field is not null) {
                             var originalDescription = new FeatureClassDescription(fcDefinition);
 
                             var _ = originalDescription.FieldDescriptions
@@ -2470,7 +2534,7 @@ namespace S100Framework.Applications
                         }
                         schemaBuilder.Build();
                     }
-                }                
+                }
             }
 
 #if CREATE_SUBTYPES
@@ -2543,8 +2607,8 @@ namespace S100Framework.Applications
                 }
             }
 #endif
-
-                Logger.Current.Warning("Drawing-index and edition checks are not implemented; these checks have been skipped.");
+        validate:
+            Logger.Current.Warning("Drawing-index and edition checks are not implemented; these checks have been skipped.");
             Logger.Current.Verbose("Validating...");
             using (var destination = createTargetGeodatabase()) {
                 Logger.Current.Information($"Loading sanity checker");
