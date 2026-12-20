@@ -99,7 +99,7 @@ namespace TestNisImporter
                     featureType="UpdateInformation",
                     featureId="{4ED71F0C-8A01-4566-B9F1-06ADF7186FAC}",
                     Primitive = Primitives.surface,
-                },               
+                },
             };
 
             var flatten = features.Flatten();
@@ -121,7 +121,7 @@ namespace TestNisImporter
         public void Test_FlattenElectronicProduct() {
             var electronicProduct = new ElectronicProduct();
             electronicProduct.classification = "My Classification";
-            
+
             var flatten1 = electronicProduct.Flatten();
             var instance1 = AttributeFlattenExtensions.UnflattenFeatureType<ElectronicProduct>(flatten1);
 
@@ -152,7 +152,7 @@ namespace TestNisImporter
             var cardinalBeacon = new CardinalBeacon();
 
             var flatten = cardinalBeacon.Flatten();
-            
+
             var instance1 = AttributeFlattenExtensions.UnflattenFeatureType<CardinalBeacon>(flatten);
 
             var instance2 = AttributeFlattenExtensions.UnflattenFeatureType(flatten, typeof(CardinalBeacon));
@@ -163,5 +163,54 @@ namespace TestNisImporter
 
             System.Diagnostics.Debugger.Break();
         }
+
+        [Fact]
+        public void Test_FeatureBinding() {
+            var unflatten = AttributeFlattenExtensions.UnflattenFeatureBindings(flattenBridgeAggregation);
+
+
+            var productMapping = new ProductMapping();
+            productMapping.categoryOfProductMapping = 1;
+
+            var featureBinding = new featureBinding {
+                association = productMapping,
+                roleType = "association",
+                role = "theReference",
+                featureType = "ElectronicProduct",
+                featureId = "{C7C08676-21A0-486C-9054-733727D12C75}",
+                Primitive = Primitives.surface,
+            };
+
+            AttributeFlattenExtensions.FlattenFields(featureBinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+
+            var v = AttributeFlattenExtensions.UnflattenFeatureBinding(roleType,role,featureType, featureId, association, Primitives.surface);
+
+            //new featureBinding<FeatureAssociation.BridgeAggregation>
+            System.Diagnostics.Debugger.Break();
+        }
+
+        string flattenBridgeAggregation = """
+            {
+              "featureBinding[0].association.code": "BridgeAggregation",
+              "featureBinding[0].association.attributes": {},
+              "featureBinding[0].roleType": "aggregation",
+              "featureBinding[0].role": "theCollection",
+              "featureBinding[0].featureType": "Bridge",
+              "featureBinding[0].featureId": "{00332c75-e746-4fea-8a4f-e28b2ef6d0c0}",
+              "featureBinding[0].Primitive": "surface"
+            }
+            """;
+
+        string flattenProductMapping = """
+            {
+              "featureBinding[0].association.code": "ProductMapping",
+              "featureBinding[0].association.attributes.categoryOfProductMapping": 2,
+              "featureBinding[0].roleType": "association",
+              "featureBinding[0].role": "theReference",
+              "featureBinding[0].featureType": "ElectronicProduct",
+              "featureBinding[0].featureId": "{85ab0a67-a5ba-42fc-947f-03e09ec76cb8}",
+              "featureBinding[0].Primitive": "surface"
+            }
+            """;
     }
 }

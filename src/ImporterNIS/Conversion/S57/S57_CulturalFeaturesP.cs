@@ -34,8 +34,6 @@ namespace S100Framework.Applications
             using var featureClass = target.OpenDataset<FeatureClass>(target.GetName("point"));
 
             using var buffer = featureClass.CreateRowBuffer();
-            buffer["informationbindings"] = "{}";
-            buffer["featurebindings"] = "{}";
 
             using var cursor = culturalFeaturesP.Search(filter, true);
             int recordCount = 0;

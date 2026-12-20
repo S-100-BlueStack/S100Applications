@@ -272,41 +272,24 @@ namespace S100Framework.Applications
                 using var buffer = featureClass.CreateRowBuffer();
                 buffer["ps"] = ps128;
 
+                using var featurebindings = target128.OpenDataset<Table>(target128.GetName("featurebinding"));
+
                 foreach (var product in products) {
                     SetShape(buffer, product.fullCoverage);
 
                     buffer["code"] = product.s57.S100FC_code;
                     buffer["attributebindings"] = product.s57.Flatten();
-                    buffer["informationbindings"] = "{}";
-                    buffer["featurebindings"] = "{}";
-                    //buffer["specificusage"] = product.s57.specificUsage!.Value;
                     buffer["sourceIdentifier"] = product.s57.sourceIdentifier;
                     buffer["compilationscale"] = product.s57.optimumDisplayScale;
-                    var s57 = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                    var s57 = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                     var s57UID = s57.UID();
 
                     buffer["code"] = product.s101.S100FC_code;
                     buffer["attributebindings"] = product.s101.Flatten();
-                    buffer["informationbindings"] = "{}";
-                    buffer["featurebindings"] = "{}";
-                    //buffer["specificusage"] = product.s101.specificUsage!.Value;
                     buffer["sourceIdentifier"] = product.s101.sourceIdentifier;
                     buffer["compilationscale"] = product.s101.optimumDisplayScale;
-                    var s101 = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                    var s101 = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                     var s101UID = s101.UID();
-
-                    //var productMappingS57theReference = new featureBinding<S100FC.S128.FeatureAssociation.ProductMapping> {
-                    //    role = "theReference",
-                    //    roleType = "association",
-                    //    featureId = s101UID,
-                    //    featureType = product.s101.S100FC_code,
-                    //    Primitive = Primitives.surface,
-                    //};
-                    //((S100FC.S128.FeatureAssociation.ProductMapping)productMappingS57theReference.association!).categoryOfProductMapping = 1;  //  Higher Priority Alternative
-
-                    //featureBinding[] featureBindingsS57 = [productMappingS57theReference];
-                    //s57["featurebindings"] = System.Text.Json.JsonSerializer.Serialize(featureBindingsS57, jsonSerializerOptions128);
-                    //s57.Store();
 
                     var productMappingS101theReference = new featureBinding<S100FC.S128.FeatureAssociation.ProductMapping> {
                         role = "theReference",
@@ -316,10 +299,28 @@ namespace S100Framework.Applications
                         Primitive = Primitives.surface,
                     };
                     ((S100FC.S128.FeatureAssociation.ProductMapping)productMappingS101theReference.association!).categoryOfProductMapping = 2;  //  Lower Priority Alternative
-
-                    featureBinding[] featureBindingsS101 = [productMappingS101theReference];
-                    s101["featurebindings"] = featureBindingsS101.Flatten();
                     s101.Store();
+
+                    featureBinding[] featureBindingsS101 = [productMappingS101theReference];                    
+                    
+                    using var featurebinding = featurebindings.CreateRowBuffer();
+                    foreach (var e in featureBindingsS101) {
+                        AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+
+                        featurebinding["ps"] = ps128;
+                        featurebinding["roletype"] = roleType;
+                        featurebinding["association"] = "{}";
+                        if (e.association is not null)
+                            featurebinding["association"] = association;
+                        featurebinding["role"] = role;
+                        featurebinding["featuretype"] = featureType;
+                        featurebinding["featureid"] = featureId;
+                        featurebinding["primitive"] = primitive;
+                        featurebinding["refID"] = s101UID;
+                        //featurebinding["sourceidentifier"]
+
+                        featurebindings.CreateRow(featurebinding);
+                    }
                 }
             }
         }
