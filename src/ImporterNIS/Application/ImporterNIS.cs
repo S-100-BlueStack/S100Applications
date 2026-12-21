@@ -2404,6 +2404,96 @@ namespace S100Framework.Applications
                 }
             }
 
+            Logger.Current.Information("Cleanup schema...");
+            using (var destination = createTargetGeodatabase()) {
+                var tableDefinitions = destination.GetDefinitions<TableDefinition>();
+
+                SchemaBuilder schemaBuilder = new SchemaBuilder(destination);
+
+                if (tableDefinitions.Any(e => e.GetName().EndsWith("featurebinding", StringComparison.InvariantCultureIgnoreCase))) {
+                    foreach (var fcDefinition in destination.GetDefinitions<FeatureClassDefinition>()) {
+                        var fields = fcDefinition.GetFields();
+
+                        var field = fields.SingleOrDefault(e => e.Name.Equals("featurebindings", StringComparison.InvariantCultureIgnoreCase));
+                        if (field is not null) {
+                            var originalDescription = new FeatureClassDescription(fcDefinition);
+
+                            var _ = originalDescription.FieldDescriptions
+                                .Where(f => !string.Equals(f.Name, "featurebindings", StringComparison.InvariantCultureIgnoreCase))
+                                .ToList();
+
+                            var modifiedDescription = new FeatureClassDescription(
+                                originalDescription.Name,
+                                _,
+                                originalDescription.ShapeDescription);
+
+                            schemaBuilder.Modify(modifiedDescription);
+                            schemaBuilder.Build();
+                        }
+
+                        ////field = fields.SingleOrDefault(e => e.Name.Equals("informationbindings", StringComparison.InvariantCultureIgnoreCase));
+                        ////if (field is not null) {
+                        ////    var originalDescription = new FeatureClassDescription(fcDefinition);
+
+                        ////    var _ = originalDescription.FieldDescriptions
+                        ////        .Where(f => !string.Equals(f.Name, "informationbindings", StringComparison.InvariantCultureIgnoreCase))
+                        ////        .ToList();
+
+                        ////    var modifiedDescription = new FeatureClassDescription(
+                        ////        originalDescription.Name,
+                        ////        _,
+                        ////        originalDescription.ShapeDescription);
+
+                        ////    schemaBuilder.Modify(modifiedDescription);
+                        ////    schemaBuilder.Build();
+                        ////}                        
+                    }
+
+                    foreach (var tableDefinition in tableDefinitions) {
+                        var skip = tableDefinition.GetName().ToLowerInvariant().Split('.')[^1] switch {
+                            "featuretype" => false,
+                            "informationtype" => false,
+                            _ => true,
+                        };
+                        if (skip) continue;
+
+                        var fields = tableDefinition.GetFields();
+
+                        var field = fields.SingleOrDefault(e => e.Name.Equals("featurebindings", StringComparison.InvariantCultureIgnoreCase));
+                        if (field is not null) {
+                            var originalDescription = new TableDescription(tableDefinition);
+
+                            var _ = originalDescription.FieldDescriptions
+                                .Where(f => !string.Equals(f.Name, "featurebindings", StringComparison.InvariantCultureIgnoreCase))
+                                .ToList();
+
+                            var modifiedDescription = new TableDescription(
+                                originalDescription.Name,
+                                _);
+
+                            schemaBuilder.Modify(modifiedDescription);
+                            schemaBuilder.Build();
+                        }
+
+                        ////field = fields.SingleOrDefault(e => e.Name.Equals("informationbindings", StringComparison.InvariantCultureIgnoreCase));
+                        ////if (field is not null) {
+                        ////    var originalDescription = new TableDescription(tableDefinition);
+
+                        ////    var _ = originalDescription.FieldDescriptions
+                        ////        .Where(f => !string.Equals(f.Name, "informationbindings", StringComparison.InvariantCultureIgnoreCase))
+                        ////        .ToList();
+
+                        ////    var modifiedDescription = new TableDescription(
+                        ////        originalDescription.Name,
+                        ////        _);
+
+                        ////    schemaBuilder.Modify(modifiedDescription);
+                        ////    schemaBuilder.Build();
+                        ////}                        
+                    }
+                }
+            }
+
             //  Geometry check
             Logger.Current.Information($"Checking geometry...");
             using (var destination = createTargetGeodatabase()) {
@@ -2437,105 +2527,6 @@ namespace S100Framework.Applications
                 }
             }
 
-            //using (Geodatabase source = createGeodatabase()) {
-            //    using (var destination = createTargetGeodatabase()) {
-            //        Store((d) => {
-            //            ImporterNIS.QueryFilter.WhereClause = $"PLTS_COMP_SCALE >= {maximumDisplayScale} AND PLTS_COMP_SCALE < {minimumDisplayScale}";
-            //            Bridges.Initialize(source, d, ImporterNIS.QueryFilter);
-            //            Bridges.Instance.CreateRelations();
-            //        }, destination);
-            //    }
-            //}
-
-            goto validate;
-
-            Logger.Current.Information("Cleanup schema...");
-            using (var destination = createTargetGeodatabase()) {
-                var tableDefinitions = destination.GetDefinitions<TableDefinition>();
-
-                SchemaBuilder schemaBuilder = new SchemaBuilder(destination);
-
-                if (tableDefinitions.Any(e => e.GetName().EndsWith("featurebinding", StringComparison.InvariantCultureIgnoreCase))) {
-                    foreach (var fcDefinition in destination.GetDefinitions<FeatureClassDefinition>()) {
-                        var fields = fcDefinition.GetFields();
-
-                        var field = fields.SingleOrDefault(e => e.Name.Equals("featurebindings", StringComparison.InvariantCultureIgnoreCase));
-                        if (field is not null) {
-                            var originalDescription = new FeatureClassDescription(fcDefinition);
-
-                            var _ = originalDescription.FieldDescriptions
-                                .Where(f => !string.Equals(f.Name, "featurebindings", StringComparison.InvariantCultureIgnoreCase))
-                                .ToList();
-
-                            var modifiedDescription = new FeatureClassDescription(
-                                originalDescription.Name,
-                                _,
-                                originalDescription.ShapeDescription);
-
-                            schemaBuilder.Modify(modifiedDescription);
-                        }
-
-                        field = fields.SingleOrDefault(e => e.Name.Equals("informationbindings", StringComparison.InvariantCultureIgnoreCase));
-                        if (field is not null) {
-                            var originalDescription = new FeatureClassDescription(fcDefinition);
-
-                            var _ = originalDescription.FieldDescriptions
-                                .Where(f => !string.Equals(f.Name, "informationbindings", StringComparison.InvariantCultureIgnoreCase))
-                                .ToList();
-
-                            var modifiedDescription = new FeatureClassDescription(
-                                originalDescription.Name,
-                                _,
-                                originalDescription.ShapeDescription);
-
-                            schemaBuilder.Modify(modifiedDescription);
-                        }
-                        schemaBuilder.Build();
-                    }
-
-                    foreach (var tableDefinition in tableDefinitions) {
-                        var skip = tableDefinition.GetName().ToLowerInvariant().Split('.')[^1] switch {
-                            "featuretype" => false,
-                            "informationtype" => false,
-                            _ => true,
-                        };
-                        if (skip) continue;
-
-                        var fields = tableDefinition.GetFields();
-
-                        var field = fields.SingleOrDefault(e => e.Name.Equals("featurebindings", StringComparison.InvariantCultureIgnoreCase));
-                        if (field is not null) {
-                            var originalDescription = new TableDescription(tableDefinition);
-
-                            var _ = originalDescription.FieldDescriptions
-                                .Where(f => !string.Equals(f.Name, "featurebindings", StringComparison.InvariantCultureIgnoreCase))
-                                .ToList();
-
-                            var modifiedDescription = new TableDescription(
-                                originalDescription.Name,
-                                _);
-
-                            schemaBuilder.Modify(modifiedDescription);
-                        }
-
-                        field = fields.SingleOrDefault(e => e.Name.Equals("informationbindings", StringComparison.InvariantCultureIgnoreCase));
-                        if (field is not null) {
-                            var originalDescription = new TableDescription(tableDefinition);
-
-                            var _ = originalDescription.FieldDescriptions
-                                .Where(f => !string.Equals(f.Name, "informationbindings", StringComparison.InvariantCultureIgnoreCase))
-                                .ToList();
-
-                            var modifiedDescription = new TableDescription(
-                                originalDescription.Name,
-                                _);
-
-                            schemaBuilder.Modify(modifiedDescription);
-                        }
-                        schemaBuilder.Build();
-                    }
-                }
-            }
 
 #if CREATE_SUBTYPES
             Logger.Current.Information("Creating subtypes...");
