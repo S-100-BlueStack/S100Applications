@@ -108,7 +108,7 @@ namespace S100Framework.Applications
                                 instance.horizontalWidth = current.HORWID.Value;
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
                             if (!string.IsNullOrEmpty(current.SORDAT)) {
                                 if (DateHelper.TryConvertSordat(current.SORDAT, out var reportedDate)) {
                                     instance.reportedDate = reportedDate;
@@ -164,7 +164,7 @@ namespace S100Framework.Applications
                             if (featureName is not null)
                                 instance.featureName = featureName;
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -245,7 +245,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -351,7 +351,7 @@ namespace S100Framework.Applications
                                 instance.horizontalWidth = current.HORWID.HasValue && current.HORWID.Value != -32767m ? current.HORWID!.Value : default(decimal?);
                             }
 
-                            // TODO: InteroperabilityIdentifier
+                            
 
                             if (current.LIFCAP.HasValue) {
                                 instance.liftingCapacity = current.LIFCAP.HasValue && current.LIFCAP.Value != -32767m ? current.LIFCAP!.Value : default(decimal?);
@@ -436,7 +436,7 @@ namespace S100Framework.Applications
                                 horizontalDistanceUncertainty = current.HORACC.HasValue && current.HORACC.Value != -32767m ? current.HORACC!.Value : default(decimal?),
                             };
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -558,7 +558,7 @@ namespace S100Framework.Applications
 
                                 }
 
-                                // TODO: interoperabilityIdentifier
+                                
 
 
                                 if (current.NATCON != default) {
@@ -651,7 +651,7 @@ namespace S100Framework.Applications
                                     instance.fixedDateRange = dateRange;
                                 }
 
-                                // TODO: interoperabilityIdentifier
+                                
 
                                 DateHelper.TryGetPeriodicDateRange(current.PERSTA, current.PEREND, out var periodicDateRange);
                                 if (periodicDateRange != default) {
@@ -763,7 +763,7 @@ namespace S100Framework.Applications
                                     instance.horizontalWidth = current.HORWID.Value;
                                 }
 
-                                // TODO: interoperabilityIdentifier
+                                
 
                                 if (current.NATCON != default) {
                                     var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -868,7 +868,7 @@ namespace S100Framework.Applications
 
                                 }
 
-                                // TODO: interoperabilityIdentifier
+                                
 
                                 if (current.CONRAD.HasValue) {
                                     instance.radarConspicuous = current.CONRAD.Value == 2 ? false : true;
@@ -952,7 +952,7 @@ namespace S100Framework.Applications
                                     instance.fixedDateRange = dateRange;
                                 }
 
-                                // TODO: interoperabilityIdentifier
+                                
 
                                 if (current.STATUS != default) {
                                     instance.status = GetStatus(current.STATUS);
@@ -1020,7 +1020,7 @@ namespace S100Framework.Applications
                                 }
 
 
-                                // TODO: interoperabilityIdentifier
+                                
 
                                 // TODO: maximumPermittedDraught - From INFORM - No instances in GST - Not converted
 
@@ -1099,7 +1099,7 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             DateHelper.TryGetPeriodicDateRange(current.PERSTA, current.PEREND, out var periodicDateRange);
                             if (periodicDateRange != default) {

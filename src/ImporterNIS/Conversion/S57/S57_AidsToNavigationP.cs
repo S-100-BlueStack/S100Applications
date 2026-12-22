@@ -113,8 +113,6 @@ namespace S100Framework.Applications
                                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
                             }
 
-                            // TODO: interoperabilityidentifier
-
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
                             }
@@ -237,8 +235,6 @@ namespace S100Framework.Applications
                             if (current.HEIGHT.HasValue) {
                                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
                             }
-
-                            // TODO: interoperabilityidentifier
 
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
@@ -367,7 +363,7 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
-                            // TODO: interoperabilityidentifier                            
+                                                        
                             if (current.HEIGHT.HasValue) {
                                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
                             }
@@ -503,8 +499,6 @@ namespace S100Framework.Applications
                                 instance.height = default(decimal?);
                             }
 
-                            // TODO: interoperabilityidentifier
-
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
                             }
@@ -638,8 +632,6 @@ namespace S100Framework.Applications
                                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
                             }
 
-                            // TODO: interoperabilityidentifier
-
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
                             }
@@ -760,8 +752,6 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
-                            // TODO: interoperabilityidentifier
-
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
                             }
@@ -871,7 +861,7 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
-                            // TODO: interoperabilityidentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -973,7 +963,7 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
-                            // TODO: interoperabilityidentifier
+                            
 
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
@@ -1085,7 +1075,7 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
-                            // TODO: interoperabilityidentifier
+                            
 
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
@@ -1192,7 +1182,7 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
-                            // TODO: interoperabilityidentifier
+                            
 
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
@@ -1306,7 +1296,7 @@ namespace S100Framework.Applications
                                             instance.fixedDateRange = dateRange;
                                         }
 
-                                        // TODO: interoperabilityidentifier
+                                        
 
                                         if (current.MARSYS.HasValue) {
                                             instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
@@ -1419,7 +1409,7 @@ namespace S100Framework.Applications
                                     instance.fixedDateRange = dateRange;
                                 }
 
-                                // TODO: interoperabilityidentifier
+                                
 
                                 if (current.MARSYS.HasValue) {
                                     instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
@@ -1648,7 +1638,7 @@ namespace S100Framework.Applications
                                 instance.horizontalWidth = current.HORWID.Value;
                             }
 
-                            // TODO: interoperabilityidentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -1757,7 +1747,7 @@ namespace S100Framework.Applications
                                 instance.horizontalWidth = current.HORWID.Value;
                             }
 
-                            // TODO: interoperabilityidentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -1839,7 +1829,7 @@ namespace S100Framework.Applications
                                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
                             }
 
-                            // TODO: interoperabilityidentifier
+                            
 
                             DateHelper.TryGetPeriodicDateRange(current.PERSTA, current.PEREND, out var periodicDateRange);
                             if (periodicDateRange != default) {
