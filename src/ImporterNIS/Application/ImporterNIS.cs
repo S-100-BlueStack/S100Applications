@@ -2220,7 +2220,7 @@ namespace S100Framework.Applications
 
                                 var code = Convert.ToString(current["code"]);
 
-                                if (!aggregation.Contains(code) continue;
+                                if (!aggregation.Contains(code)) continue;
 
                                 if (isCompletyCoveredByLand) {
                                     surface.DeleteRows(new QueryFilter {
