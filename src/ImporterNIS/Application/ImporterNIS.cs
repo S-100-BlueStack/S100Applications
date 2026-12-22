@@ -2022,9 +2022,6 @@ namespace S100Framework.Applications
 
                             var isCompletyCoveredByLand = landCoverage[compilationscale].Covers(polygon.ToNetTopologySuite());
 
-                            if (isCompletyCoveredByLand)
-                                System.Diagnostics.Debugger.Break();
-
                             var instance = new Bridge();
 
                             var ids = _.Keys;
@@ -2202,6 +2199,9 @@ namespace S100Framework.Applications
 
                             var featureN = surface.CreateRow(bufferBridge);
                             var name = featureN.UID();
+
+                            if (isCompletyCoveredByLand)
+                                Logger.Current.Debug("{uuid} isCompletyCoveredByLand", name);
 
                             string[] aggregation = [nameof(SpanFixed), nameof(SpanOpening), nameof(Pontoon), nameof(PylonBridgeSupport)];                            
 
