@@ -288,7 +288,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.LIFCAP.HasValue) {
                                 instance.liftingCapacity = current.LIFCAP.Value;
@@ -422,7 +422,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -520,7 +520,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -607,7 +607,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -706,7 +706,7 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             // TODO: multiplicityOfFeatures
 
@@ -797,7 +797,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
                             if (!string.IsNullOrEmpty(current.SORDAT)) {
                                 if (DateHelper.TryConvertSordat(current.SORDAT, out var reportedDate)) {
                                     instance.reportedDate = reportedDate;
@@ -876,7 +876,7 @@ namespace S100Framework.Applications
                             if (featureName is not null)
                                 instance.featureName = featureName;
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -957,7 +957,7 @@ namespace S100Framework.Applications
                             if (featureName is not null)
                                 instance.featureName = featureName;
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -1028,7 +1028,7 @@ namespace S100Framework.Applications
                                 horizontalDistanceUncertainty = current.HORACC.HasValue && current.HORACC.Value != -32767m ? current.HORACC!.Value : default(decimal?),
                             };
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (!string.IsNullOrEmpty(current.SORDAT)) {
                                 if (DateHelper.TryConvertSordat(current.SORDAT, out var reportedDate)) {

@@ -61,7 +61,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             DateHelper.TryGetPeriodicDateRange(current.PERSTA, current.PEREND, out var periodicDateRange);
                             if (periodicDateRange != default) {

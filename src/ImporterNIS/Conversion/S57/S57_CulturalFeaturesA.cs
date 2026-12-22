@@ -80,7 +80,7 @@ namespace S100Framework.Applications
                             if (featureName is not null)
                                 instance.featureName = featureName;
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (!string.IsNullOrEmpty(current.SORDAT)) {
                                 if (DateHelper.TryConvertSordat(current.SORDAT, out var reportedDate)) {
@@ -379,7 +379,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.CONRAD.HasValue) {
                                 instance.radarConspicuous = current.CONRAD.Value == 2 ? false : true;
@@ -488,7 +488,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             // TODO: multiplicity of features
 
@@ -599,7 +599,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.LIFCAP.HasValue) {
                                 instance.liftingCapacity = current.LIFCAP.Value;
@@ -733,7 +733,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -817,7 +817,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -966,7 +966,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.PRODCT != null) {
                                 var product = EnumHelper.GetEnumValues(current.PRODCT);
@@ -1075,7 +1075,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             // TODO: multiplicityOfFeatures
 
@@ -1166,7 +1166,7 @@ namespace S100Framework.Applications
                             if (featureName is not null)
                                 instance.featureName = featureName;
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -1228,7 +1228,7 @@ namespace S100Framework.Applications
                             if (featureName is not null)
                                 instance.featureName = featureName;
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -1322,7 +1322,7 @@ namespace S100Framework.Applications
                                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
                             }
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             // TODO: multiplicityOfFeatures
 
@@ -1418,7 +1418,7 @@ namespace S100Framework.Applications
                                 horizontalDistanceUncertainty = current.HORACC.HasValue && current.HORACC.Value != -32767m ? current.HORACC!.Value : default(decimal?),
                             };
 
-                            // TODO: interoperabilityIdentifier
+                            
 
                             if (!string.IsNullOrEmpty(current.SORDAT)) {
                                 if (DateHelper.TryConvertSordat(current.SORDAT, out var reportedDate)) {
