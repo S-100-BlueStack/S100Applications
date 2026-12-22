@@ -13,7 +13,7 @@ namespace S100Framework.Applications
 
 
 
-        private static FeatureType PIPSOL(Feature current, QueryFilter filter) {
+        private static FeatureType PIPSOL(Feature current, SurroundingDepthArea[] depthareas) {
             var shape = current.GetShape();
 
             if (shape.GeometryType == GeometryType.Point) {
@@ -90,8 +90,8 @@ namespace S100Framework.Applications
                 if (!instance.height.HasValue && !instance.valueOfSounding.HasValue) {
                     int[] fcsubtypes = [1, 5];
 
-                    var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, (Geodatabase)current.GetTable().GetDatastore(), filter.WhereClause).ToList();
-                    surroundingDepths = surroundingDepths.Where(e => fcsubtypes.Contains(e.FcSubtype)).ToList();
+                    var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, depthareas);
+                    surroundingDepths = surroundingDepths.Where(e => fcsubtypes.Contains(e.FcSubtype));
                     if (surroundingDepths.Any()) {
                         var surroundingDepth = surroundingDepths.OrderByDescending(e => e.DRVAL1!.Value).Last();
 

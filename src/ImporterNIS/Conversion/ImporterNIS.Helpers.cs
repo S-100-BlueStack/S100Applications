@@ -7,6 +7,7 @@ using S100FC.S101.InformationTypes;
 using S100FC.S101.SimpleAttributes;
 using S100Framework.Applications.S57.esri;
 using S100Framework.Applications.Singletons;
+using NetTopologySuite.Geometries;
 using System.Data;
 using System.Globalization;
 using System.Text.Json;
@@ -38,47 +39,77 @@ namespace S100Framework.Applications
 
         const string DE9IM_Contains = "T*****FF*";
 
-        internal static IEnumerable<(int FcSubtype, decimal? DRVAL1)> GetSurrounding_DepthArea(Geometry shape, Geodatabase geodatabase, string queryFilter) {
-            (string tablename, SpatialRelationship relationship, string description)[] dictionary = [
-                    ("depthsa", SpatialRelationship.Relation, "T*****T**"),
-                    ("depthsa", SpatialRelationship.Relation, "T********"),
-                ];
-            var definitions = geodatabase.GetDefinitions<FeatureClassDefinition>().Select(e => e.GetName().ToLowerInvariant());
-            var hits = new HashSet<long>();
+        public record SurroundingDepthArea(int FCSubtype, decimal? DRVAL1, NetTopologySuite.Geometries.Polygon Polygon);
 
-            foreach (var e in dictionary) {
-                using var danger = geodatabase.OpenDataset<FeatureClass>(definitions.Single(d => d.EndsWith(e.tablename)));
+        internal static SurroundingDepthArea[] GetSurrounding_DepthAreas(this Geodatabase geodatabase, string queryFilter) {
+            SurroundingDepthArea[] hashSet = [];
 
-                using var search = danger.Search(new SpatialQueryFilter {
-                    WhereClause = $"({queryFilter})",
-                    SpatialRelationship = e.relationship,
-                    SpatialRelationshipDescription = e.description,
-                    FilterGeometry = shape,
-                }, false);
-
+            using var depthsa = geodatabase.OpenDataset<FeatureClass>(geodatabase.GetName("depthsa"));
+            using (var search = depthsa.Search(new QueryFilter {
+                WhereClause = $"({queryFilter})",
+                SubFields = "OBJECTID,GlobalID,FCSubtype,Shape",
+            }, true)) {
                 while (search.MoveNext()) {
                     var f = (Feature)search.Current;
-                    var _ = f.GetObjectID();
-                    if (hits.Contains(_)) continue;
-                    hits.Add(_);
-                    yield return (f.FCSubtype(), f.DRVAL1());
-                    f.Dispose();
+                    hashSet = [.. hashSet, new SurroundingDepthArea(f.FCSubtype(), f.DRVAL1(), ((ArcGIS.Core.Geometry.Polygon)f.GetShape()).ToNetTopologySuite())];
                 }
             }
-            yield break;
+            return hashSet;
         }
 
-        internal static bool IsCoveredByUNSARE_UnsurveyedArea(Geometry shape) {
-            foreach (DepthsA depthArea in SpatialRelationResolver.Instance.GetSpatialRelatedValueFrom<DepthsA>(shape, SpatialRelationship.Contains)) {
-                //foreach (DepthsA depthArea in SpatialRelationResolver.Instance.GetSpatialRelatedValueFrom<DepthsA>(shape, SpatialRelationship.Contains)) {
-                if (depthArea.FcSubtype is 15) {  // UNSARE
-                    return true;
-                }
+        internal static IEnumerable<(int FcSubtype, decimal? DRVAL1)> GetSurrounding_DepthArea(ArcGIS.Core.Geometry.Geometry shape, SurroundingDepthArea[] hashSet) {
+            var nts = shape.ToNetTopologySuite();
+            foreach (var e in hashSet.Where(h => h.Polygon.Covers(nts))) {
+                yield return (e.FCSubtype, e.DRVAL1);
             }
+        }
+
+        ////internal static IEnumerable<(int FcSubtype, decimal? DRVAL1)> GetSurrounding_DepthArea(ArcGIS.Core.Geometry.Geometry shape, Geodatabase geodatabase, string queryFilter) {
+        ////    (string tablename, SpatialRelationship relationship, string description)[] dictionary = [
+        ////            ("depthsa", SpatialRelationship.Relation, "T*****T**"),
+        ////            ("depthsa", SpatialRelationship.Relation, "T********"),
+        ////        ];
+        ////    var definitions = geodatabase.GetDefinitions<FeatureClassDefinition>().Select(e => e.GetName().ToLowerInvariant());
+        ////    var hits = new HashSet<long>();
+
+        ////    foreach (var e in dictionary) {
+        ////        using var danger = geodatabase.OpenDataset<FeatureClass>(definitions.Single(d => d.EndsWith(e.tablename)));
+
+        ////        using var search = danger.Search(new SpatialQueryFilter {
+        ////            WhereClause = $"({queryFilter})",
+        ////            SpatialRelationship = e.relationship,
+        ////            SpatialRelationshipDescription = e.description,
+        ////            FilterGeometry = shape,
+        ////        }, false);
+
+        ////        while (search.MoveNext()) {
+        ////            var f = (Feature)search.Current;
+        ////            var _ = f.GetObjectID();
+        ////            if (hits.Contains(_)) continue;
+        ////            hits.Add(_);
+        ////            yield return (f.FCSubtype(), f.DRVAL1());
+        ////            f.Dispose();
+        ////        }
+        ////    }
+        ////    yield break;
+        ////}
+
+        internal static bool IsCoveredByUNSARE_UnsurveyedArea(ArcGIS.Core.Geometry.Geometry shape, SurroundingDepthArea[] hashSet) {
+            if (hashSet.Where(e => e.FCSubtype is 15).Any(e => e.Polygon.Contains(shape.ToNetTopologySuite())))
+                return true;
             return false;
         }
 
-        internal static bool ContainsBarthyFeatures_UnsurveyedArea(Geometry shape, Geodatabase geodatabase, string queryFilter) {
+        ////internal static bool IsCoveredByUNSARE_UnsurveyedArea(ArcGIS.Core.Geometry.Geometry shape) {
+        ////    foreach (DepthsA depthArea in SpatialRelationResolver.Instance.GetSpatialRelatedValueFrom<DepthsA>(shape, SpatialRelationship.Contains)) {                
+        ////        if (depthArea.FcSubtype is 15) {  // UNSARE
+        ////            return true;
+        ////        }
+        ////    }
+        ////    return false;
+        ////}
+
+        internal static bool ContainsBarthyFeatures_UnsurveyedArea(ArcGIS.Core.Geometry.Geometry shape, Geodatabase geodatabase, string queryFilter) {
             (string tablename, SpatialRelationship relationship, string filter)[] dictionary = [
                     ("dangersp", SpatialRelationship.Contains, "FCSubtype IN(35,45,20)"),    //UWTROC,WRECKS,OBSTRN
                     ("dangersl", SpatialRelationship.Contains, "FCSubtype IN(5)"),           //OBSTRN
@@ -106,7 +137,7 @@ namespace S100Framework.Applications
             return false;
         }
 
-        internal static decimal? GetDefaultClearanceDepthWreck(Geometry? shape, decimal? valsou, int? expsou, decimal? height, int? watlev, int? catwrk, long objectid, string tablename, string lnam) {
+        internal static decimal? GetDefaultClearanceDepthWreck(ArcGIS.Core.Geometry.Geometry? shape, decimal? valsou, int? expsou, decimal? height, int? watlev, int? catwrk, long objectid, string tablename, string lnam) {
 
             bool coveredByUnsurveyedArea = false;
             bool coveredByDredgedArea = false;
@@ -245,7 +276,7 @@ namespace S100Framework.Applications
             }
         }
 
-        internal static decimal? GetDefaultClearanceDepthObstruction(Geometry? shape, decimal? valsou, int? expsou, decimal? height, int? watlev, int? catobs, long objectid, string tablename, string lnam) {
+        internal static decimal? GetDefaultClearanceDepthObstruction(ArcGIS.Core.Geometry.Geometry? shape, decimal? valsou, int? expsou, decimal? height, int? watlev, int? catobs, long objectid, string tablename, string lnam) {
 
             bool coveredByUnsurveyedArea = false;
             bool coveredByDredgedArea = false;
@@ -371,7 +402,7 @@ namespace S100Framework.Applications
             throw new NotSupportedException($"Nation {nation} cannot be converted");
         }
 
-        internal static void SetShape(RowBuffer buffer, Geometry? shape) {
+        internal static void SetShape(RowBuffer buffer, ArcGIS.Core.Geometry.Geometry? shape) {
             if (shape == null) {
                 throw new ArgumentException("Null geometry not supported");
             }
@@ -458,7 +489,7 @@ namespace S100Framework.Applications
             return rhythmOfLight;
         }
 
-        internal static verticalDatum? GetVerticalDatum(int? value, Geometry geometry) {
+        internal static verticalDatum? GetVerticalDatum(int? value, ArcGIS.Core.Geometry.Geometry geometry) {
             if (!value.HasValue) return default(verticalDatum?);
 
             var verticalDatumConverter = Scamin.Instance.GetVerticalDatumConverters(geometry);
@@ -471,7 +502,7 @@ namespace S100Framework.Applications
             return v;
         }
 
-        internal static verticalDatum? GetSoundingDatum(int value, Geometry geometry) {
+        internal static verticalDatum? GetSoundingDatum(int value, ArcGIS.Core.Geometry.Geometry geometry) {
             var verticalDatumConverter = Scamin.Instance.GetVerticalDatumConverters(geometry);
             if (verticalDatumConverter.ContainsKey(value)) {
                 return EnumHelper.GetEnumValue(verticalDatumConverter[value]);

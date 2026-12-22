@@ -13,7 +13,7 @@ namespace S100Framework.Applications
     internal static partial class ImporterNIS
     {
 
-        private static Wreck WRECKS(Feature current, QueryFilter filter) {
+        private static Wreck WRECKS(Feature current, SurroundingDepthArea[] depthareas) {
             var instance = new Wreck();
 
             // action point #42 Attributes converted correctly but the combination of both is prohibited in S-101 (DCEG 13.5). Ignore/ drop CATWRK when VALSOU is populated on conversion.
@@ -91,7 +91,7 @@ namespace S100Framework.Applications
             }
             decimal? leastDepth = null;
 
-            var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, (Geodatabase)current.GetTable().GetDatastore(), filter.WhereClause).ToList();
+            var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, depthareas);
             if (surroundingDepths.Any()) {
                 /// <remarks>
                 /// Remarks: 

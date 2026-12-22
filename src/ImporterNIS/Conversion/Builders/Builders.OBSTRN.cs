@@ -10,7 +10,7 @@ namespace S100Framework.Applications
     internal static partial class ImporterNIS
     {
 
-        private static FeatureType OBSTRN(Feature current, QueryFilter filter) {
+        private static FeatureType OBSTRN(Feature current, SurroundingDepthArea[] depthareas) {
             if (!string.IsNullOrEmpty(current.INFORM()) && regexDam.IsMatch(current.INFORM()!)) {
                 var instance = new Dam();
 
@@ -225,8 +225,8 @@ namespace S100Framework.Applications
                 }
                 decimal? leastDepth = null;
 
-                var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, (Geodatabase)current.GetTable().GetDatastore(), filter.WhereClause).ToList();
-                surroundingDepths = surroundingDepths.Where(e => e.DRVAL1.HasValue).ToList();
+                var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, depthareas);
+                surroundingDepths = surroundingDepths.Where(e => e.DRVAL1.HasValue);
                 if (surroundingDepths.Any()) {
                     var surroundingDepth = surroundingDepths.OrderByDescending(e => e.DRVAL1!.Value).Last();
 

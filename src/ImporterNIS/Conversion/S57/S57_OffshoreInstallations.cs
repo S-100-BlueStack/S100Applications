@@ -20,6 +20,8 @@ namespace S100Framework.Applications
             using var cursor = dataset.Search(filter, true);
             int recordCount = 0;
 
+            var depthareas = ((Geodatabase)dataset.GetDatastore()).GetSurrounding_DepthAreas(filter.WhereClause);
+
             while (cursor.MoveNext()) {
                 recordCount += 1;
                 var feature = (Feature)cursor.Current;
@@ -112,7 +114,7 @@ namespace S100Framework.Applications
                         }
                         break;
                     case "offshoreinstallationsl::5": { // PIPSOL_PipelineSubmarineOnLand
-                            var instance = (PipelineSubmarineOnLand)ImporterNIS.PIPSOL(feature, filter);
+                            var instance = (PipelineSubmarineOnLand)ImporterNIS.PIPSOL(feature, depthareas);
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
@@ -152,7 +154,7 @@ namespace S100Framework.Applications
                         }
                         break;
                     case "offshoreinstallationsp::10": { // PIPSOL_PipelineSubmarineOnLand
-                            var instance = (Obstruction)ImporterNIS.PIPSOL(current, filter);
+                            var instance = (Obstruction)ImporterNIS.PIPSOL(current, depthareas);
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;

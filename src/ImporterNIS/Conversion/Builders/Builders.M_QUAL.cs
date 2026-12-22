@@ -12,7 +12,7 @@ namespace S100Framework.Applications
     internal static partial class ImporterNIS
     {
 
-        private static QualityOfBathymetricData M_QUAL(Feature current, QueryFilter filter, Geodatabase target) {
+        private static QualityOfBathymetricData M_QUAL(Feature current, QueryFilter filter, SurroundingDepthArea[] depthareas, Geodatabase target) {
             var instance = new QualityOfBathymetricData();
 
             /*
@@ -228,7 +228,7 @@ namespace S100Framework.Applications
             }
 
             if (ImporterNIS.ContainsBarthyFeatures_UnsurveyedArea(current.SHAPE()!, (Geodatabase)current.GetTable().GetDatastore(), filter.WhereClause)) {
-                if (ImporterNIS.IsCoveredByUNSARE_UnsurveyedArea(current.SHAPE()!)) {
+                if (ImporterNIS.IsCoveredByUNSARE_UnsurveyedArea(current.SHAPE()!, depthareas)) {
                     instance.categoryOfTemporalVariation = 6;   //  Unassessed
                     instance.zoneOfConfidence[0]!.categoryOfZoneOfConfidenceInData = 5;  //categoryOfZoneOfConfidenceInData.ZoneOfConfidenceD,                                        
                 }

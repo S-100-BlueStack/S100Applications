@@ -55,7 +55,7 @@ namespace S100Framework.Applications
                 var fcSubtype = current.FCSUBTYPE ?? default;
                 var plts_comp_scale = current.PLTS_COMP_SCALE ?? default;
                 var longname = current.LNAM ?? Strings.UNKNOWN;
-                var status = current.STATUS ?? default;
+                var status = current.STATUS ?? default;                
 
                 switch (fcSubtype) {
                     case 1: { // BRIDGE_Bridge
@@ -827,21 +827,28 @@ namespace S100Framework.Applications
                             Geometry[] geometries = [];
 
                             if (current.SHAPE is Polyline polyline) {
-                                var points = polyline.Points.Select(e => $"{e.X}, {e.Y}").ToArray();
-
-                                MapPoint[] parts = [polyline.Points[0]];
-                                int i = 1;
-                                for (; i < points.Length; i++) {
-                                    parts = [.. parts, polyline.Points[i]];
-
-                                    var p = $"{polyline.Points[i].X}, {polyline.Points[i].Y}";
-                                    if (i != Array.LastIndexOf(points, p)) {
-                                        geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
-                                        parts = [polyline.Points[i]];
-                                    }
+                                var linestrings = polyline.ToNetTopologySuite().SplitAtSelfIntersections();
+                                if (linestrings.Count > 1) {
+                                    geometries = [.. linestrings.Select(e => e.ToEsriGeometry(polyline.SpatialReference))];
                                 }
-                                if (parts.Any())
-                                    geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
+                                else
+                                    geometries = [polyline];
+                                
+                                //var points = polyline.Points.Select(e => $"{e.X}, {e.Y}").ToArray();
+
+                                //MapPoint[] parts = [polyline.Points[0]];
+                                //int i = 1;
+                                //for (; i < points.Length; i++) {
+                                //    parts = [.. parts, polyline.Points[i]];
+
+                                //    var p = $"{polyline.Points[i].X}, {polyline.Points[i].Y}";
+                                //    if (i != Array.LastIndexOf(points, p)) {
+                                //        geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
+                                //        parts = [polyline.Points[i]];
+                                //    }
+                                //}
+                                //if (parts.Any())
+                                //    geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
                             }
                             else
                                 geometries = [current.SHAPE!];
@@ -852,9 +859,6 @@ namespace S100Framework.Applications
                             buffer["attributebindings"] = instance.Flatten();
 
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
-
-                            if (geometries.Length > 1)
-                                System.Diagnostics.Debugger.Break();
 
                             var name = "";
                             foreach (var shape in geometries) {
@@ -925,21 +929,33 @@ namespace S100Framework.Applications
                             Geometry[] geometries = [];
 
                             if (current.SHAPE is Polyline polyline) {
-                                var points = polyline.Points.Select(e => $"{e.X}, {e.Y}").ToArray();
-
-                                MapPoint[] parts = [polyline.Points[0]];
-                                int i = 1;
-                                for (; i < points.Length; i++) {
-                                    parts = [.. parts, polyline.Points[i]];
-
-                                    var p = $"{polyline.Points[i].X}, {polyline.Points[i].Y}";
-                                    if (i != Array.LastIndexOf(points, p)) {
-                                        geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
-                                        parts = [polyline.Points[i]];
-                                    }
+                                var linestrings = polyline.ToNetTopologySuite().SplitAtSelfIntersections();
+                                if (linestrings.Count > 1) {
+                                    geometries = [.. linestrings.Select(e => e.ToEsriGeometry(polyline.SpatialReference))];
                                 }
-                                if (parts.Any())
-                                    geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
+                                else
+                                    geometries = [polyline];
+
+                                //var points = polyline.Points.Select(e => $"{e.X}, {e.Y}").ToArray();
+
+                                //MapPoint[] parts = [polyline.Points[0]];
+                                //int i = 1;
+                                //for (; i < points.Length; i++) {
+                                //    parts = [.. parts, polyline.Points[i]];
+
+                                //    var p = $"{polyline.Points[i].X}, {polyline.Points[i].Y}";
+                                //    if (i != Array.LastIndexOf(points, p)) {
+                                //        geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
+                                //        parts = [polyline.Points[i]];
+                                //    }
+                                //}
+                                //if (parts.Any())
+                                //    geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
+
+                                //if (geometries.Length > 1) {
+                                //    var linestring = polyline.ToNetTopologySuite();
+                                //}
+
                             }
                             else
                                 geometries = [current.SHAPE!];
@@ -950,9 +966,6 @@ namespace S100Framework.Applications
                             buffer["attributebindings"] = instance.Flatten();                            
 
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
-
-                            if (geometries.Length > 1)
-                                System.Diagnostics.Debugger.Break();
 
                             var name = "";
                             foreach (var shape in geometries) {

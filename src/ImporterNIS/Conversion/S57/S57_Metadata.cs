@@ -26,6 +26,8 @@ namespace S100Framework.Applications
 
             (long ObjectID, string? SORDAT, string? PICREP, string? OBJNAM, string? NOBJNM, string? NTXTDS, string? TXTDSC, string? INFORM, string? NINFOM, string? PUBREF, int? PLTS_COMP_SCALE, Geometry Shape, /*information?[] information,*/ int? scaleMinimum, Action<InformationArea, string> callback)[] informationAreas = [];
 
+            var depthareas = ((Geodatabase)dataset.GetDatastore()).GetSurrounding_DepthAreas(filter.WhereClause);
+
             while (cursor.MoveNext()) {
                 recordCount += 1;
                 var feature = (Feature)cursor.Current;
@@ -146,7 +148,7 @@ namespace S100Framework.Applications
                         }
                         break;
                     case "metadataa::40": { // M_QUAL_QualityOfData // SKIN OF EARTH
-                            var instance = ImporterNIS.M_QUAL(feature, filter, geodatabase);
+                            var instance = ImporterNIS.M_QUAL(feature, filter, depthareas, geodatabase);
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;

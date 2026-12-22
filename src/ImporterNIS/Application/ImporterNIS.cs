@@ -995,8 +995,8 @@ namespace S100Framework.Applications
 
                         using var fc = d.OpenDataset<FeatureClass>(d.GetName(src_type));
 
-                        using var featurebindings = destination.OpenDataset<Table>(destination.GetName("featurebinding"));
-                        using var featurebindingsBuffer = featurebindings.CreateRowBuffer();
+                        using var featurebindingTable = destination.OpenDataset<Table>(destination.GetName("featurebinding"));
+                        using var featurebindingsBuffer = featurebindingTable.CreateRowBuffer();
 
                         //if (Guid.Parse("{E00C2ACD-4063-4565-8511-22628246B2D1}").Equals(Guid.Parse(src_oids[0])))
                         //    System.Diagnostics.Debugger.Break();
@@ -1010,7 +1010,7 @@ namespace S100Framework.Applications
                             var src_featureType = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(src_update.Current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(src_code)).type);
 
                             featureBinding[] src_featureBindings = [];
-                            using (var search = featurebindings.Search(new QueryFilter {
+                            using (var search = featurebindingTable.Search(new QueryFilter {
                                 WhereClause = $"refID = '{src_oids[0].ToUpperInvariant()}'"
                             }, true)) {
                                 while (search.MoveNext()) {
@@ -1063,7 +1063,7 @@ namespace S100Framework.Applications
                                     var dest_featureType = AttributeFlattenExtensions.UnflattenFeatureType(Convert.ToString(dest_update.Current["attributebindings"]), S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(dest_code)).type);
 
                                     featureBinding[] dest_featureBindings = [];
-                                    using (var search = featurebindings.Search(new QueryFilter {
+                                    using (var search = featurebindingTable.Search(new QueryFilter {
                                         WhereClause = $"refID = '{dest_oids[0].ToUpperInvariant()}'"
                                     }, true)) {
                                         while (search.MoveNext()) {
@@ -1171,7 +1171,7 @@ namespace S100Framework.Applications
                                         featurebindingsBuffer["refID"] = dest_update.Current.UID();
                                         //featurebindingsBuffer["sourceidentifier"]
 
-                                        featurebindings.CreateRow(featurebindingsBuffer);
+                                        featurebindingTable.CreateRow(featurebindingsBuffer);
                                     }
                                 }
 
@@ -1196,7 +1196,7 @@ namespace S100Framework.Applications
                                 featurebindingsBuffer["refID"] = src_update.Current.UID();
                                 //featurebindingsBuffer["sourceidentifier"]
 
-                                featurebindings.CreateRow(featurebindingsBuffer);
+                                featurebindingTable.CreateRow(featurebindingsBuffer);
                             }
                         }
                     }
@@ -1947,6 +1947,24 @@ namespace S100Framework.Applications
 
                 using var surface = destination.OpenDataset<FeatureClass>(destination.GetName("surface"));
 
+                (Polygon Polygon, int CompilationScale)[] landareas = [];
+
+                using (var search = surface.Search(new QueryFilter {
+                    WhereClause = $"code = '{nameof(LandArea)}'",
+                    SubFields = "OBJECTID,SHAPE,compilationscale"
+                }, true)) {
+                    while (search.MoveNext()) {
+                        var f = (Feature)search.Current;
+                        landareas = [.. landareas, ((Polygon)f.GetShape().Clone(), Convert.ToInt32(f["compilationscale"]))];
+                    }
+                }
+
+                Dictionary<int, NetTopologySuite.Geometries.MultiPolygon> landCoverage = new Dictionary<int, NetTopologySuite.Geometries.MultiPolygon>();
+
+                foreach(var g in landareas.GroupBy(e => e.CompilationScale)) {
+                    landCoverage.Add(g.Key, GeometryUnion.UnionPolygon([..g.Select(e=>e.Polygon.ToNetTopologySuite())]));
+                }
+
                 var featuretypes = Bridge.featureBindingsDefinitions.Single(e => e.roleType.Equals("association") && e.association.Equals("BridgeAggregation")).featureTypes.Select(e => $"'{e}'");
 
                 var whereClause = $"ps = '{ps101}' AND code IN ({string.Join(',', featuretypes)})";
@@ -2001,6 +2019,11 @@ namespace S100Framework.Applications
 
                         foreach (var _ in hashSetUnion) {
                             var polygon = _.Polygon;
+
+                            var isCompletyCoveredByLand = landCoverage[compilationscale].Covers(polygon.ToNetTopologySuite());
+
+                            if (isCompletyCoveredByLand)
+                                System.Diagnostics.Debugger.Break();
 
                             var instance = new Bridge();
 
@@ -2180,7 +2203,7 @@ namespace S100Framework.Applications
                             var featureN = surface.CreateRow(bufferBridge);
                             var name = featureN.UID();
 
-                            string[] aggregation = [nameof(SpanFixed), nameof(SpanOpening), nameof(Pontoon), nameof(PylonBridgeSupport)];
+                            string[] aggregation = [nameof(SpanFixed), nameof(SpanOpening), nameof(Pontoon), nameof(PylonBridgeSupport)];                            
 
                             featureBinding[] bridgeFeatureBindings = [];
 
@@ -2195,7 +2218,19 @@ namespace S100Framework.Applications
 
                                 using var current = cursor.Current;
 
-                                if (!aggregation.Contains(Convert.ToString(current["code"]))) continue;
+                                var code = Convert.ToString(current["code"]);
+
+                                if (!aggregation.Contains(code) continue;
+
+                                if (isCompletyCoveredByLand) {
+                                    surface.DeleteRows(new QueryFilter {
+                                        WhereClause = $"GlobalID = '{guid:B}'"
+                                    });
+                                    featurebindings.DeleteRows(new QueryFilter {
+                                        WhereClause = $"refId = '{guid:B}'"
+                                    });
+                                    continue;
+                                }
 
                                 var json = current.IsNull("featureBindings") ? "{}" : Convert.ToString(current["featureBindings"])!;
                                 var featureBindings = AttributeFlattenExtensions.UnflattenFeatureBindings(json);

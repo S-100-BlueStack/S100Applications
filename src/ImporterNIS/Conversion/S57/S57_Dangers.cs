@@ -20,6 +20,8 @@ namespace S100Framework.Applications
             using var cursor = dataset.Search(filter, true);
             int recordCount = 0;
 
+            var depthareas = ((Geodatabase)dataset.GetDatastore()).GetSurrounding_DepthAreas(filter.WhereClause);
+
             while (cursor.MoveNext()) {
                 recordCount += 1;
                 var feature = (Feature)cursor.Current;
@@ -93,7 +95,7 @@ namespace S100Framework.Applications
                         break;
                     case "dangersl::5": { // OBSTRN_Obstruction
                             //if (objectid == 5) System.Diagnostics.Debugger.Break();
-                            var instance = ImporterNIS.OBSTRN(feature, filter);
+                            var instance = ImporterNIS.OBSTRN(feature, depthareas);
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
@@ -194,7 +196,7 @@ namespace S100Framework.Applications
                         break;
                     case "dangersa::15": { // OBSTRN_Obstruction
                             //if (objectid == 148) System.Diagnostics.Debugger.Break();
-                            var instance = ImporterNIS.OBSTRN(feature, filter);
+                            var instance = ImporterNIS.OBSTRN(feature, depthareas);
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
@@ -214,7 +216,7 @@ namespace S100Framework.Applications
                         }
                         break;
                     case "dangersp::20": { // OBSTRN_Obstruction
-                            var instance = ImporterNIS.OBSTRN(feature, filter);
+                            var instance = ImporterNIS.OBSTRN(feature, depthareas);
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
@@ -254,7 +256,7 @@ namespace S100Framework.Applications
                         }
                         break;
                     case "dangersa::25": { // WRECKS_Wreck
-                            var instance = ImporterNIS.WRECKS(feature, filter);
+                            var instance = ImporterNIS.WRECKS(feature, depthareas);
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
@@ -275,7 +277,7 @@ namespace S100Framework.Applications
                         break;
                     case "dangersp::35": { // UWTROC_UnderwaterAwashRock
                             //if (objectid == 1716) System.Diagnostics.Debugger.Break();
-                            var instance = ImporterNIS.UWTROC(feature, filter);
+                            var instance = ImporterNIS.UWTROC(feature, depthareas);
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
@@ -316,7 +318,7 @@ namespace S100Framework.Applications
                         }
                         break;
                     case "dangersp::45": { // WRECKS_Wreck
-                            var instance = ImporterNIS.WRECKS(feature, filter);
+                            var instance = ImporterNIS.WRECKS(feature, depthareas);
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;

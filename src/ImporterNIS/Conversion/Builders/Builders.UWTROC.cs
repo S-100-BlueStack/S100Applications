@@ -9,7 +9,7 @@ namespace S100Framework.Applications
     internal static partial class ImporterNIS
     {
 
-        private static UnderwaterAwashRock UWTROC(Feature current, QueryFilter filter) {
+        private static UnderwaterAwashRock UWTROC(Feature current, SurroundingDepthArea[] depthareas) {
             var instance = new UnderwaterAwashRock();
 
             if (current.EXPSOU_HasValue()) {
@@ -63,8 +63,8 @@ namespace S100Framework.Applications
             }
             decimal? leastDepth = null;
 
-            var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, (Geodatabase)current.GetTable().GetDatastore(), filter.WhereClause).ToList();
-            surroundingDepths = surroundingDepths.Where(e => e.DRVAL1.HasValue).ToList();
+            var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, depthareas);
+            surroundingDepths = surroundingDepths.Where(e => e.DRVAL1.HasValue);
             if (surroundingDepths.Any()) {
                 var surroundingDepth = surroundingDepths.OrderByDescending(e => e.DRVAL1!.Value).Last();
 

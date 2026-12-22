@@ -36,6 +36,9 @@ namespace S100Framework.Applications
             int recordCount = 0;
             var _slaves = new Dictionary<Guid, string>();
 
+
+            var topmarks = source.LoadTopmarks();
+
             Guid[] lightSectored = [];
 
             while (cursor.MoveNext()) {
@@ -142,8 +145,8 @@ namespace S100Framework.Applications
                                 if (status != null && status.Any())
                                     instance.status = status;
                             }
-
-                            var _ = source.GetTopMark<CardinalBeacon>(current);
+                            
+                            var _ = current.GetTopMark<CardinalBeacon>(topmarks);
                             if (_ != null) {
                                 instance.topmark = _.Value.topmark;
                             }
@@ -268,7 +271,7 @@ namespace S100Framework.Applications
                                 instance.status = GetStatus(current.STATUS);
                             }
 
-                            var _ = source.GetTopMark<IsolatedDangerBeacon>(current);
+                            var _ = current.GetTopMark<IsolatedDangerBeacon>(topmarks);
                             if (_ != null) {
                                 instance.topmark = _.Value.topmark;
                             }
@@ -403,7 +406,7 @@ namespace S100Framework.Applications
                                 instance.status = GetStatus(current.STATUS);
                             }
 
-                            var _ = source.GetTopMark<LateralBeacon>(current);
+                            var _ = current.GetTopMark<LateralBeacon>(topmarks);
                             if (_ != null) {
                                 instance.topmark = _.Value.topmark;
                             }
@@ -533,7 +536,7 @@ namespace S100Framework.Applications
                                 instance.status = GetStatus(current.STATUS);
                             }
 
-                            var _ = source.GetTopMark<SafeWaterBeacon>(current);
+                            var _ = current.GetTopMark<SafeWaterBeacon>(topmarks);
                             if (_ != null) {
                                 instance.topmark = _.Value.topmark;
                             }
@@ -668,7 +671,7 @@ namespace S100Framework.Applications
                                 instance.status = GetStatus(current.STATUS);
                             }
 
-                            var _ = source.GetTopMark<SpecialPurposeGeneralBeacon>(current);
+                            var _ = current.GetTopMark<SpecialPurposeGeneralBeacon>(topmarks);
                             if (_ != null) {
                                 instance.topmark = _.Value.topmark;
                             }
@@ -782,7 +785,7 @@ namespace S100Framework.Applications
                                 instance.status = GetStatus(current.STATUS);
                             }
 
-                            var _ = source.GetTopMark<CardinalBuoy>(current);
+                            var _ = current.GetTopMark<CardinalBuoy>(topmarks);
                             if (_ != null) {
                                 instance.topmark = _.Value.topmark;
                             }
@@ -995,7 +998,7 @@ namespace S100Framework.Applications
                                 instance.status = GetStatus(current.STATUS);
                             }
 
-                            var _ = source.GetTopMark<IsolatedDangerBuoy>(current);
+                            var _ = current.GetTopMark<IsolatedDangerBuoy>(topmarks);
                             if (_ != null) {
                                 instance.topmark = _.Value.topmark;
                             }
@@ -1107,7 +1110,7 @@ namespace S100Framework.Applications
                                 instance.status = GetStatus(current.STATUS);
                             }
 
-                            var _ = source.GetTopMark<LateralBuoy>(current);
+                            var _ = current.GetTopMark<LateralBuoy>(topmarks);
                             if (_ != null) {
                                 instance.topmark = _.Value.topmark;
                             }
@@ -1214,7 +1217,7 @@ namespace S100Framework.Applications
                                 instance.status = GetStatus(current.STATUS);
                             }
 
-                            var _ = source.GetTopMark<SafeWaterBuoy>(current);
+                            var _ = current.GetTopMark<SafeWaterBuoy>(topmarks);
                             if (_ != null) {
                                 instance.topmark = _.Value.topmark;
                             }
@@ -1318,8 +1321,8 @@ namespace S100Framework.Applications
                                         if (current.CONRAD.HasValue) {
                                             instance.radarConspicuous = current.CONRAD.Value == 2 ? false : true;
                                         }
-
-                                        var _ = source.GetTopMark<SpecialPurposeGeneralBuoy>(current);
+                                        
+                                        var _ = current.GetTopMark<SpecialPurposeGeneralBuoy>(topmarks);
                                         if (_ != null) {
                                             instance.topmark = _.Value.topmark;
                                         }
@@ -1445,7 +1448,7 @@ namespace S100Framework.Applications
                                     instance.verticalLength = current.VERLEN.Value != -32767m ? current.VERLEN.Value : null;
                                 }
 
-                                var _ = source.GetTopMark<SpecialPurposeGeneralBuoy>(current);
+                                var _ = current.GetTopMark<SpecialPurposeGeneralBuoy>(topmarks);
                                 if (_ != null) {
                                     instance.topmark = _.Value.topmark;
                                 }
@@ -1666,7 +1669,7 @@ namespace S100Framework.Applications
                                 instance.status = GetStatus(current.STATUS);
                             }
 
-                            var _ = source.GetTopMark<LightFloat>(current);
+                            var _ = current.GetTopMark<LightFloat>(topmarks);
                             if (_ != null) {
                                 instance.topmark = _.Value.topmark;
                             }
