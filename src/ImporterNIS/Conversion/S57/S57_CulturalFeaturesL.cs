@@ -833,22 +833,6 @@ namespace S100Framework.Applications
                                 }
                                 else
                                     geometries = [polyline];
-                                
-                                //var points = polyline.Points.Select(e => $"{e.X}, {e.Y}").ToArray();
-
-                                //MapPoint[] parts = [polyline.Points[0]];
-                                //int i = 1;
-                                //for (; i < points.Length; i++) {
-                                //    parts = [.. parts, polyline.Points[i]];
-
-                                //    var p = $"{polyline.Points[i].X}, {polyline.Points[i].Y}";
-                                //    if (i != Array.LastIndexOf(points, p)) {
-                                //        geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
-                                //        parts = [polyline.Points[i]];
-                                //    }
-                                //}
-                                //if (parts.Any())
-                                //    geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
                             }
                             else
                                 geometries = [current.SHAPE!];
@@ -935,27 +919,6 @@ namespace S100Framework.Applications
                                 }
                                 else
                                     geometries = [polyline];
-
-                                //var points = polyline.Points.Select(e => $"{e.X}, {e.Y}").ToArray();
-
-                                //MapPoint[] parts = [polyline.Points[0]];
-                                //int i = 1;
-                                //for (; i < points.Length; i++) {
-                                //    parts = [.. parts, polyline.Points[i]];
-
-                                //    var p = $"{polyline.Points[i].X}, {polyline.Points[i].Y}";
-                                //    if (i != Array.LastIndexOf(points, p)) {
-                                //        geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
-                                //        parts = [polyline.Points[i]];
-                                //    }
-                                //}
-                                //if (parts.Any())
-                                //    geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
-
-                                //if (geometries.Length > 1) {
-                                //    var linestring = polyline.ToNetTopologySuite();
-                                //}
-
                             }
                             else
                                 geometries = [current.SHAPE!];
