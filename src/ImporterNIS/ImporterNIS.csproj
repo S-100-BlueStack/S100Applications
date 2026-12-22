@@ -51,6 +51,8 @@
     <Compile Remove="Conversion/S57/S57_TracksAndRoutesL.cs" />
     <Compile Remove="Conversion/S57/S57_TracksAndRoutesP.cs" />
     <Compile Remove="Application/State/Bridges.cs" />
+    <Compile Remove="Conversion\S101\S101_RecommendedTracksAndRoutes.cs" />
+    <Compile Remove="Conversion\S101\S101_SoundingDatum.cs" />
     <Compile Remove="Conversion\Support\RelatedEquipment.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -109,6 +111,9 @@
     <None Update="scamin.gdb.zip">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Conversion\S101\" />
   </ItemGroup>
   <Target Name="ValidateArcGISInstallation" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(ArcGISProInstallDir)/bin/ArcGIS.Core.dll')">
     <Error Text="ArcGIS Pro is required. Set ArcGISProInstallDir to the installed ArcGIS Pro directory." />

@@ -179,14 +179,15 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                            buffer["attributebindings"] = instance.Flatten();                            
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());                            
 
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -303,7 +304,7 @@ namespace S100Framework.Applications
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
                             buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                            
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -311,12 +312,12 @@ namespace S100Framework.Applications
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
+
                             if (_ != null)
                                 ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
-
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
-
                             #endregion aidstonavigation
                         }
                         break;
@@ -437,8 +438,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                            buffer["attributebindings"] = instance.Flatten();                            
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -446,11 +446,12 @@ namespace S100Framework.Applications
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
+
                             if (_ != null)
                                 ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
-
                             #endregion aidstonavigation
                         }
                         break;
@@ -568,14 +569,15 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                            buffer["attributebindings"] = instance.Flatten();                            
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             if (_ != null)
                                 ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
@@ -703,13 +705,14 @@ namespace S100Framework.Applications
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
                             buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
-
+                            
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             if (_ != null)
                                 ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
@@ -812,14 +815,15 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                            buffer["attributebindings"] = instance.Flatten();                            
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             if (_ != null)
                                 ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
@@ -920,13 +924,14 @@ namespace S100Framework.Applications
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
                             buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
-
+                            
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -1023,14 +1028,15 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                            buffer["attributebindings"] = instance.Flatten();                            
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             if (_ != null)
                                 ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
@@ -1134,14 +1140,15 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                            buffer["attributebindings"] = instance.Flatten();                            
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             if (_ != null)
                                 ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
@@ -1240,14 +1247,15 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                            buffer["attributebindings"] = instance.Flatten();                            
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             if (_ != null)
                                 ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
@@ -1344,13 +1352,14 @@ namespace S100Framework.Applications
                                         buffer["code"] = instance.GetType().Name;
                                         buffer["sourceIdentifier"] = instance.sourceIdentifier;
                                         buffer["attributebindings"] = instance.Flatten();
-                                        buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
 
                                         SetShape(buffer, current.SHAPE);
                                         SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                                         using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                                         var name = featureN.UID();
+
+                                        instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                                         if (_ != null)
                                             ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
@@ -1465,14 +1474,15 @@ namespace S100Framework.Applications
                                 buffer["ps"] = ps101;
                                 buffer["code"] = instance.GetType().Name;
                                 buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                                buffer["attributebindings"] = instance.Flatten();
-                                buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                                buffer["attributebindings"] = instance.Flatten();                                
 
                                 SetShape(buffer, current.SHAPE);
                                 SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                                 using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                                 var name = featureN.UID();
+
+                                instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                                 if (_ != null)
                                     ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
@@ -1490,8 +1500,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                            buffer["attributebindings"] = instance.Flatten();                            
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -1499,8 +1508,9 @@ namespace S100Framework.Applications
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
-                            ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
+                            ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
                         }
                         break;
@@ -1515,13 +1525,14 @@ namespace S100Framework.Applications
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
                             buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -1549,13 +1560,14 @@ namespace S100Framework.Applications
                                 buffer["code"] = instance.GetType().Name;
                                 buffer["sourceIdentifier"] = instance.sourceIdentifier;
                                 buffer["attributebindings"] = instance.Flatten();
-                                buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
 
                                 SetShape(buffer, current.SHAPE);
                                 SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                                 using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                                 var structureName = featureN.UID();
+
+                                instance.AddInformationBindings(structureName, instance.GetInformationBindings());
 
                                 ConversionAnalytics.Instance.AddConverted(tableName, current.GLOBALID, structureName ?? "Unknown structure name");
                                 Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -1565,13 +1577,14 @@ namespace S100Framework.Applications
                                 buffer["code"] = instance.GetType().Name;
                                 buffer["sourceIdentifier"] = instance.sourceIdentifier;
                                 buffer["attributebindings"] = instance.Flatten();
-                                buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
 
                                 SetShape(buffer, current.SHAPE);
                                 SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                                 using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                                 var structureName = featureN.UID();
+
+                                instance.AddInformationBindings(structureName, instance.GetInformationBindings());
 
                                 ConversionAnalytics.Instance.AddConverted(tableName, current.GLOBALID, structureName ?? "Unknown structure name");
                                 Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -1580,14 +1593,15 @@ namespace S100Framework.Applications
                                 buffer["ps"] = ps101;
                                 buffer["code"] = instance.GetType().Name;
                                 buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                                buffer["attributebindings"] = instance.Flatten();
-                                buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                                buffer["attributebindings"] = instance.Flatten();                                
 
                                 SetShape(buffer, current.SHAPE);
                                 SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                                 using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                                 var structureName = featureN.UID();
+
+                                instance.AddInformationBindings(structureName, instance.GetInformationBindings());
 
                                 ConversionAnalytics.Instance.AddConverted(tableName, current.GLOBALID, structureName ?? "Unknown structure name");
                                 Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -1688,14 +1702,15 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                            buffer["attributebindings"] = instance.Flatten();                            
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             if (_ != null)
                                 ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
@@ -1791,14 +1806,15 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                            buffer["attributebindings"] = instance.Flatten();                            
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -1850,14 +1866,15 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
+                            buffer["attributebindings"] = instance.Flatten();                            
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -1873,13 +1890,14 @@ namespace S100Framework.Applications
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
                             buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -1893,13 +1911,14 @@ namespace S100Framework.Applications
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
                             buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -1914,13 +1933,14 @@ namespace S100Framework.Applications
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
                             buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
-
+                            
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             ConversionAnalytics.Instance.AddConverted(tableName, globalid, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -1934,13 +1954,14 @@ namespace S100Framework.Applications
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
                             buffer["attributebindings"] = instance.Flatten();
-                            buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
+
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -2058,16 +2079,14 @@ namespace S100Framework.Applications
                         buffer["code"] = instance.GetType().Name;
                         buffer["sourceIdentifier"] = instance.sourceIdentifier;
                         buffer["attributebindings"] = instance.Flatten();
-                        buffer["informationbindings"] = instance.GetInformationBindings()?.Flatten();
 
                         SetShape(buffer, f.GetShape());
                         SetCompilationScale(buffer, f.PLTS_COMP_SCALE()!.Value);
 
                         using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                         var structureName = featureN.UID();
-                        if (structureName == null) {
-                            throw new NotSupportedException("empty structure name");
-                        }
+
+                        instance.AddInformationBindings(structureName, instance.GetInformationBindings());
 
                         //if (lights.Count() > 1)
                         //    Logger.Current.Debug("LightSectored: s101:{uuid}|s57:{globalid}, #{lights}", structureName, _, lights.Count());

@@ -12,18 +12,14 @@ using S100FC.S101.FeatureAssociation;
 using S100FC.S101.FeatureTypes;
 using S100FC.S101.InformationAssociation;
 using S100FC.S101.SimpleAttributes;
-using S100FC.S128.SimpleAttributes;
 using S100Framework.Applications.S57.esri;
 using S100Framework.Applications.Singletons;
 using System.Buffers;
 using System.Data;
-using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices.Marshalling;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using VortexLoader.Singletons;
-using YamlDotNet.Core;
 
 [assembly: InternalsVisibleTo("TestNisImporter")]
 namespace S100Framework.Applications
@@ -2349,17 +2345,10 @@ namespace S100Framework.Applications
                 }, destination);
             }
 
-
-            using (Geodatabase source = createGeodatabase()) {
-                using (var destination = createTargetGeodatabase()) {
-                    Store((d) => {
-                        Logger.Current.Information($"Converting Sounding Datums");
-                        ImporterNIS.QueryFilter.WhereClause = $"PLTS_COMP_SCALE >= {maximumDisplayScale} AND PLTS_COMP_SCALE < {minimumDisplayScale}";
-                        S101_SoundingDatum(source, destination, QueryFilter, s101ProductCoverages);
-                    }, destination);
-                }
+            //  Build information bindings
+            using (var destination = createTargetGeodatabase()) {
+                destination.StoreInformationBindings();
             }
-
 
             //  Codes
             using (var destination = createTargetGeodatabase()) {
@@ -2404,6 +2393,7 @@ namespace S100Framework.Applications
                 }
             }
 
+            //  Schema
             Logger.Current.Information("Cleanup schema...");
             using (var destination = createTargetGeodatabase()) {
                 var tableDefinitions = destination.GetDefinitions<TableDefinition>();
@@ -2431,22 +2421,22 @@ namespace S100Framework.Applications
                             schemaBuilder.Build();
                         }
 
-                        ////field = fields.SingleOrDefault(e => e.Name.Equals("informationbindings", StringComparison.InvariantCultureIgnoreCase));
-                        ////if (field is not null) {
-                        ////    var originalDescription = new FeatureClassDescription(fcDefinition);
+                        field = fields.SingleOrDefault(e => e.Name.Equals("informationbindings", StringComparison.InvariantCultureIgnoreCase));
+                        if (field is not null) {
+                            var originalDescription = new FeatureClassDescription(fcDefinition);
 
-                        ////    var _ = originalDescription.FieldDescriptions
-                        ////        .Where(f => !string.Equals(f.Name, "informationbindings", StringComparison.InvariantCultureIgnoreCase))
-                        ////        .ToList();
+                            var _ = originalDescription.FieldDescriptions
+                                .Where(f => !string.Equals(f.Name, "informationbindings", StringComparison.InvariantCultureIgnoreCase))
+                                .ToList();
 
-                        ////    var modifiedDescription = new FeatureClassDescription(
-                        ////        originalDescription.Name,
-                        ////        _,
-                        ////        originalDescription.ShapeDescription);
+                            var modifiedDescription = new FeatureClassDescription(
+                                originalDescription.Name,
+                                _,
+                                originalDescription.ShapeDescription);
 
-                        ////    schemaBuilder.Modify(modifiedDescription);
-                        ////    schemaBuilder.Build();
-                        ////}                        
+                            schemaBuilder.Modify(modifiedDescription);
+                            schemaBuilder.Build();
+                        }
                     }
 
                     foreach (var tableDefinition in tableDefinitions) {
@@ -2475,21 +2465,21 @@ namespace S100Framework.Applications
                             schemaBuilder.Build();
                         }
 
-                        ////field = fields.SingleOrDefault(e => e.Name.Equals("informationbindings", StringComparison.InvariantCultureIgnoreCase));
-                        ////if (field is not null) {
-                        ////    var originalDescription = new TableDescription(tableDefinition);
+                        field = fields.SingleOrDefault(e => e.Name.Equals("informationbindings", StringComparison.InvariantCultureIgnoreCase));
+                        if (field is not null) {
+                            var originalDescription = new TableDescription(tableDefinition);
 
-                        ////    var _ = originalDescription.FieldDescriptions
-                        ////        .Where(f => !string.Equals(f.Name, "informationbindings", StringComparison.InvariantCultureIgnoreCase))
-                        ////        .ToList();
+                            var _ = originalDescription.FieldDescriptions
+                                .Where(f => !string.Equals(f.Name, "informationbindings", StringComparison.InvariantCultureIgnoreCase))
+                                .ToList();
 
-                        ////    var modifiedDescription = new TableDescription(
-                        ////        originalDescription.Name,
-                        ////        _);
+                            var modifiedDescription = new TableDescription(
+                                originalDescription.Name,
+                                _);
 
-                        ////    schemaBuilder.Modify(modifiedDescription);
-                        ////    schemaBuilder.Build();
-                        ////}                        
+                            schemaBuilder.Modify(modifiedDescription);
+                            schemaBuilder.Build();
+                        }
                     }
                 }
             }

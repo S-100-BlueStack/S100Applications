@@ -131,7 +131,6 @@ namespace S100Framework.Applications
                                 buffer["code"] = instance.GetType().Name;
                                 buffer["sourceIdentifier"] = instance.sourceIdentifier;
                                 buffer["attributebindings"] = instance.Flatten();
-                                buffer["informationbindings"] = instance.GetInformationBindings().Flatten();
 
                                 SetShape(buffer, current.SHAPE);
                                 SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -139,11 +138,10 @@ namespace S100Framework.Applications
                                 using var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                                 var name = featureN.UID();
 
+                                instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                                 ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
-
                                 Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
-
                                 #endregion aidstonavigation
                             }
                             break;
