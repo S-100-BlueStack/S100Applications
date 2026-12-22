@@ -38,7 +38,7 @@ namespace S100Framework.Applications
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
 
                             SetShape(buffer, current.SHAPE());
@@ -58,7 +58,7 @@ namespace S100Framework.Applications
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
 
                             SetShape(buffer, current.SHAPE());
@@ -78,7 +78,7 @@ namespace S100Framework.Applications
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
 
                             SetShape(buffer, current.SHAPE());
@@ -99,7 +99,7 @@ namespace S100Framework.Applications
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
 
                             SetShape(buffer, current.SHAPE());
@@ -119,7 +119,7 @@ namespace S100Framework.Applications
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
 
                             SetShape(buffer, current.SHAPE());
@@ -343,8 +343,6 @@ namespace S100Framework.Applications
                         System.Diagnostics.Debugger.Break();
                         break;
                 }
-
-
 
             }
             Logger.Current.DataTotalCount(tableName, recordCount, ConversionAnalytics.Instance.GetConvertedCount(tableName));

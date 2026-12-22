@@ -37,7 +37,7 @@ namespace S100Framework.Applications
                 instance.fixedDateRange = dateRange;
             }
 
-            // flareBearing is not populated. New field.                            
+            // flareBearing is not populated. New field.
             if (current.HEIGHT.HasValue) {
                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
             }
@@ -47,9 +47,9 @@ namespace S100Framework.Applications
             if (current.LITVIS != null) {
                 var litvis = EnumHelper.GetEnumValue(current.LITVIS);
                 int[] permitedValues = instance.attributeBindingsCatalogue.Single(e => e.attribute.Equals("lightVisibility")).permitedValues!;
-                
-                if(!litvis.HasValue || permitedValues.Contains(litvis.Value))   //  UNKNOWN or permitted value
-                    instance.lightVisibility = litvis;                
+
+                if (!litvis.HasValue || permitedValues.Contains(litvis.Value))   //  UNKNOWN or permitted value
+                    instance.lightVisibility = litvis;
             }
 
             /*
@@ -108,7 +108,6 @@ namespace S100Framework.Applications
                     instance.verticalDatum = verticalDatum.value;
             }
 
-
             //if (plts_comp_scale != default) {
             //  instance.scaleMinimum = plts_comp_scale;
             //}
@@ -133,7 +132,6 @@ namespace S100Framework.Applications
 
             return instance;
         }
-
 
     }
 }

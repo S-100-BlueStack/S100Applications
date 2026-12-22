@@ -15,7 +15,6 @@ namespace S100Framework.Applications
 
             using var featureClass = target.OpenDataset<FeatureClass>(target.GetName("point"));
 
-
             using var buffer = featureClass.CreateRowBuffer();
 
             using var cursor = militaryFeaturesP.Search(filter, true);
@@ -68,7 +67,6 @@ namespace S100Framework.Applications
             }
             Logger.Current.DataTotalCount(tableName, recordCount, ConversionAnalytics.Instance.GetConvertedCount(tableName));
         }
-
 
     }
 }

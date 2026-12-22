@@ -1,7 +1,6 @@
 ﻿using ArcGIS.Core.Data;
 using ArcGIS.Core.Geometry;
 
-
 namespace S100Framework.Applications.Singletons
 {
     internal class ProductCoverages
@@ -10,8 +9,6 @@ namespace S100Framework.Applications.Singletons
         private static readonly object _lock = new object();
 
         private static Geodatabase? _source;
-
-
 
         private readonly List<ProductRecord> _products = [];
 
@@ -66,7 +63,6 @@ namespace S100Framework.Applications.Singletons
             }
         }
 
-
         public static ProductCoverages Instance {
             get {
                 if (_instance == null) {
@@ -104,6 +100,3 @@ namespace S100Framework.Applications.Singletons
 
     }
 }
-
-
-

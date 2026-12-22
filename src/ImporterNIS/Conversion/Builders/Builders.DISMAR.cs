@@ -17,7 +17,7 @@ namespace S100Framework.Applications
                 distance mark visible. Where CATDIS has not been populated, or has been populated with value
                 1 (distance mark not physically installed) or an empty (null) value, distance mark visible will be set
                 to False. Where CATDIS has been populated with a value other than 1, distance mark visible will
-                be set to True.                             
+                be set to True.
             */
             if (!current.CATDIS_HasValue() || (current.CATDIS() == 1)) {
                 instance.distanceMarkVisible = false;
@@ -77,4 +77,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

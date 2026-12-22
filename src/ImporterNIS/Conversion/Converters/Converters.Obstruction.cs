@@ -164,13 +164,11 @@ namespace S100Framework.Applications
                 instance.status = ImporterNIS.GetStatus(current.STATUS);
             }
 
-
             if (current.TECSOU != null) {
                 var techniqueOfVerticalMeasurement = EnumHelper.GetEnumValues(current.TECSOU, instance.attributeBindingDefinition("techniqueOfVerticalMeasurement")!.permitedValues!);
                 if (techniqueOfVerticalMeasurement is not null && techniqueOfVerticalMeasurement.Any())
                     instance.techniqueOfVerticalMeasurement = techniqueOfVerticalMeasurement;
             }
-
 
             if (current.VALSOU.HasValue) {
                 instance.valueOfSounding = current.VALSOU.Value != -32767m ? current.VALSOU.Value : null;
@@ -200,7 +198,6 @@ namespace S100Framework.Applications
                 if (scamin.HasValue)
                     instance.scaleMinimum = scamin.Value;
             }
-
 
             foreach (DepthsA depthArea in SpatialRelationResolver.Instance.GetSpatialRelatedValueFrom<DepthsA>(current.SHAPE!)) {
                 var drval1 = depthArea.DRVAL1 ?? default;
@@ -275,13 +272,11 @@ namespace S100Framework.Applications
                 instance.status = ImporterNIS.GetStatus(current.STATUS);
             }
 
-
             if (current.TECSOU != null) {
                 var techniqueOfVerticalMeasurement = EnumHelper.GetEnumValues(current.TECSOU, instance.attributeBindingDefinition("techniqueOfVerticalMeasurement")!.permitedValues!);
                 if (techniqueOfVerticalMeasurement is not null && techniqueOfVerticalMeasurement.Any())
                     instance.techniqueOfVerticalMeasurement = techniqueOfVerticalMeasurement;
             }
-
 
             if (current.VALSOU.HasValue) {
                 instance.valueOfSounding = current.VALSOU.Value != -32767m ? current.VALSOU.Value : null;
@@ -324,7 +319,6 @@ namespace S100Framework.Applications
 
             return instance;
         }
-
 
     }
 }

@@ -55,7 +55,7 @@ namespace S100Framework.Applications
                 var fcSubtype = current.FCSUBTYPE ?? default;
                 var plts_comp_scale = current.PLTS_COMP_SCALE ?? default;
                 var longname = current.LNAM ?? Strings.UNKNOWN;
-                var status = current.STATUS ?? default;                
+                var status = current.STATUS ?? default;
 
                 switch (fcSubtype) {
                     case 1: { // BRIDGE_Bridge
@@ -150,7 +150,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -170,7 +170,7 @@ namespace S100Framework.Applications
 
                             if (current.CATCBL.HasValue) {
 
-                                /*      
+                                /*
                                         if CATCBL is 4 telephone or 5 telegraph it will convert into S-101 value 10 telecommunications cable
                                  */
                                 if (current.CATCBL is 4 || current.CATCBL is 5) {
@@ -209,9 +209,6 @@ namespace S100Framework.Applications
                             if (current.STATUS != default) {
                                 instance.status = GetStatus(current.STATUS);
                             }
-
-
-
 
                             var verticalDatum = ImporterNIS.GetVerticalDatum(current.VERDAT, current.SHAPE!);
                             if (verticalDatum != null) {
@@ -288,7 +285,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (current.LIFCAP.HasValue) {
                                 instance.liftingCapacity = current.LIFCAP.Value;
@@ -317,7 +314,6 @@ namespace S100Framework.Applications
                             if (current.STATUS != default) {
                                 instance.status = GetStatus(current.STATUS);
                             }
-
 
                             instance.verticalClearanceFixed = new() {
                                 verticalUncertainty = new() {
@@ -422,7 +418,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -438,7 +434,6 @@ namespace S100Framework.Applications
                                 instance.status = GetStatus(current.STATUS);
                             }
 
-
                             if (current.VERLEN.HasValue) {
                                 instance.verticalLength = current.VERLEN.Value != -32767m ? current.VERLEN.Value : null;
                             }
@@ -449,7 +444,6 @@ namespace S100Framework.Applications
                             if (current.CONVIS.HasValue /*&& current.CONVIS.Value != -32767*/) {
                                 instance.visualProminence = EnumHelper.GetEnumValue(current.CONVIS.Value);
                             }
-
 
                             if (current.PLTS_COMP_SCALE.HasValue && current.SHAPE != null) {
                                 string subtype = "";
@@ -520,7 +514,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -607,7 +601,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -662,8 +656,6 @@ namespace S100Framework.Applications
                             instance.inTheWater = pontoons is not null ? GeometryEngine.Instance.Within(current!.SHAPE!, pontoons) : false;
                             //instance.inTheWater = !LandAreas.Instance.Touch(current!.SHAPE!).Any();
 
-
-
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
@@ -706,7 +698,7 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             // TODO: multiplicityOfFeatures
 
@@ -797,7 +789,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
                             if (!string.IsNullOrEmpty(current.SORDAT)) {
                                 if (DateHelper.TryConvertSordat(current.SORDAT, out var reportedDate)) {
                                     instance.reportedDate = reportedDate;
@@ -833,6 +825,22 @@ namespace S100Framework.Applications
                                 }
                                 else
                                     geometries = [polyline];
+
+                                //var points = polyline.Points.Select(e => $"{e.X}, {e.Y}").ToArray();
+
+                                //MapPoint[] parts = [polyline.Points[0]];
+                                //int i = 1;
+                                //for (; i < points.Length; i++) {
+                                //    parts = [.. parts, polyline.Points[i]];
+
+                                //    var p = $"{polyline.Points[i].X}, {polyline.Points[i].Y}";
+                                //    if (i != Array.LastIndexOf(points, p)) {
+                                //        geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
+                                //        parts = [polyline.Points[i]];
+                                //    }
+                                //}
+                                //if (parts.Any())
+                                //    geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
                             }
                             else
                                 geometries = [current.SHAPE!];
@@ -876,7 +884,7 @@ namespace S100Framework.Applications
                             if (featureName is not null)
                                 instance.featureName = featureName;
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -919,6 +927,27 @@ namespace S100Framework.Applications
                                 }
                                 else
                                     geometries = [polyline];
+
+                                //var points = polyline.Points.Select(e => $"{e.X}, {e.Y}").ToArray();
+
+                                //MapPoint[] parts = [polyline.Points[0]];
+                                //int i = 1;
+                                //for (; i < points.Length; i++) {
+                                //    parts = [.. parts, polyline.Points[i]];
+
+                                //    var p = $"{polyline.Points[i].X}, {polyline.Points[i].Y}";
+                                //    if (i != Array.LastIndexOf(points, p)) {
+                                //        geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
+                                //        parts = [polyline.Points[i]];
+                                //    }
+                                //}
+                                //if (parts.Any())
+                                //    geometries = [.. geometries, PolylineBuilderEx.CreatePolyline(parts)];
+
+                                //if (geometries.Length > 1) {
+                                //    var linestring = polyline.ToNetTopologySuite();
+                                //}
+
                             }
                             else
                                 geometries = [current.SHAPE!];
@@ -926,7 +955,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
@@ -936,7 +965,7 @@ namespace S100Framework.Applications
 
                                 using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                                 var n = featureN.UID();
-                                
+
                                 instance.AddInformationBindings(n, instance.GetInformationBindings());
 
                                 name += $"{n},";
@@ -957,7 +986,7 @@ namespace S100Framework.Applications
                             if (featureName is not null)
                                 instance.featureName = featureName;
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -998,7 +1027,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -1028,7 +1057,7 @@ namespace S100Framework.Applications
                                 horizontalDistanceUncertainty = current.HORACC.HasValue && current.HORACC.Value != -32767m ? current.HORACC!.Value : default(decimal?),
                             };
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (!string.IsNullOrEmpty(current.SORDAT)) {
                                 if (DateHelper.TryConvertSordat(current.SORDAT, out var reportedDate)) {
@@ -1053,7 +1082,6 @@ namespace S100Framework.Applications
                                 //verticalClearanceValue = current.VERCLR.HasValue && current.VERCLR.Value != -32767m ? current.VERCLR.Value : default(decimal?),
                                 verticalClearanceValue = current.VERCCL.HasValue && current.VERCCL.Value != -32767m ? current.VERCCL.Value : default(decimal?),
                             };
-
 
                             var verticalDatum = ImporterNIS.GetVerticalDatum(current.VERDAT, current.SHAPE!);
                             if (verticalDatum != null) {
@@ -1087,7 +1115,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);

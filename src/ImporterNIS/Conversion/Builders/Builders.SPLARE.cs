@@ -17,7 +17,6 @@ namespace S100Framework.Applications
             if (featureName is not null)
                 instance.featureName = featureName;
 
-
             DateHelper.TryGetPeriodicDateRange(current.PERSTA(), current.PEREND(), out var periodicDateRange);
             if (periodicDateRange is not null) {
                 instance.periodicDateRange = periodicDateRange;
@@ -78,4 +77,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

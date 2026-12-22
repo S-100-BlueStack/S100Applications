@@ -5,7 +5,6 @@ using S100FC.S101.FeatureTypes;
 using S100Framework.Applications.S57.esri;
 using S100Framework.Applications.Singletons;
 
-
 namespace S100Framework.Applications
 {
     internal static partial class ImporterNIS
@@ -13,14 +12,12 @@ namespace S100Framework.Applications
         private static void S57_OffshoreInstallationsP(Geodatabase source, Geodatabase target, QueryFilter filter) {
             var tableName = "OffshoreInstallationsP";
 
-
             using var featureClass = target.OpenDataset<FeatureClass>(target.GetName("point"));
 
             using var offshoreinstallations = source.OpenDataset<FeatureClass>(source.GetName(tableName));
             Subtypes.Instance.RegisterSubtypes(offshoreinstallations);
 
             int recordCount = 0;
-
 
             using var buffer = featureClass.CreateRowBuffer();
 
@@ -86,4 +83,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

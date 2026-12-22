@@ -16,7 +16,6 @@ using System.Text.RegularExpressions;
 
 using IO = System.IO;
 
-
 namespace S100Framework.Applications
 {
     internal static partial class ImporterNIS
@@ -28,7 +27,6 @@ namespace S100Framework.Applications
 
             table.DeleteRows(queryFilter);
             return;
-
 
             using (var rowCursor = table.CreateUpdateCursor(queryFilter, true)) {
                 while (rowCursor.MoveNext()) {
@@ -101,7 +99,7 @@ namespace S100Framework.Applications
         }
 
         ////internal static bool IsCoveredByUNSARE_UnsurveyedArea(ArcGIS.Core.Geometry.Geometry shape) {
-        ////    foreach (DepthsA depthArea in SpatialRelationResolver.Instance.GetSpatialRelatedValueFrom<DepthsA>(shape, SpatialRelationship.Contains)) {                
+        ////    foreach (DepthsA depthArea in SpatialRelationResolver.Instance.GetSpatialRelatedValueFrom<DepthsA>(shape, SpatialRelationship.Contains)) {
         ////        if (depthArea.FcSubtype is 15) {  // UNSARE
         ////            return true;
         ////        }
@@ -114,10 +112,10 @@ namespace S100Framework.Applications
                     ("dangersp", SpatialRelationship.Contains, "FCSubtype IN(35,45,20)"),    //UWTROC,WRECKS,OBSTRN
                     ("dangersl", SpatialRelationship.Contains, "FCSubtype IN(5)"),           //OBSTRN
                     ("dangersa", SpatialRelationship.Contains, "FCSubtype IN(15,25)"),       //OBSTRN,WRECKS
-                    ("depthsl", SpatialRelationship.Contains, "FCSubtype IN(5)"),           //DEPCNT                    
-                    ("regulatedareasandlimitsp", SpatialRelationship.Contains, "FCSubtype IN(35)"),           //MARCUL                    
-                    ("regulatedareasandlimitsl", SpatialRelationship.Contains, "FCSubtype IN(25)"),           //MARCUL                    
-                    ("regulatedareasandlimitsa", SpatialRelationship.Contains, "FCSubtype IN(95)"),           //MARCUL                                        
+                    ("depthsl", SpatialRelationship.Contains, "FCSubtype IN(5)"),           //DEPCNT
+                    ("regulatedareasandlimitsp", SpatialRelationship.Contains, "FCSubtype IN(35)"),           //MARCUL
+                    ("regulatedareasandlimitsl", SpatialRelationship.Contains, "FCSubtype IN(25)"),           //MARCUL
+                    ("regulatedareasandlimitsa", SpatialRelationship.Contains, "FCSubtype IN(95)"),           //MARCUL
                 ];
             var definitions = geodatabase.GetDefinitions<FeatureClassDefinition>().Select(e => e.GetName().ToLowerInvariant());
             foreach (var e in dictionary) {
@@ -184,7 +182,6 @@ namespace S100Framework.Applications
             bool heightIsUnknown = height is -32767m;
             bool expositionOfSoundingIs1Or3 = expsou is 1 || expsou is 3; // || expsou == -32767;
             bool expositionOfSoundingIsUnknown = expsou is -32767;
-
 
             if (allCoveringDepthRangeMinimumValuesAreKnown) {
                 if ((catwrk is 4 || catwrk is 5) &&
@@ -314,7 +311,6 @@ namespace S100Framework.Applications
             bool heightIsKnown = height.HasValue && height.Value != -32767m;
             bool heightIsUnknown = height.HasValue && height.Value == -32767m;
             bool expositionOfSoundingIs1Or3 = expsou is 1 || expsou is 3;
-
 
             if (allCoveringDepthRangeMinimumValuesAreKnown) {
                 if (heightIsKnown &&
@@ -514,7 +510,6 @@ namespace S100Framework.Applications
         //    return EnumHelper.GetEnumValue(value);
         //}
 
-
         internal static signalSequence[] GetSignalSequences(string? sigseq) {
             var signalSequences = new List<signalSequence>();
 
@@ -619,7 +614,6 @@ namespace S100Framework.Applications
         private static status GetSingleStatus(string status) {
             return GetStatus(status)[0];
 
-
         }
 
         internal static int?[] GetStatus(string statuses) {
@@ -632,7 +626,7 @@ namespace S100Framework.Applications
             alias	STATUS
             _s101name	Status
             definition	The condition of an object at a given instant in time.
-            valueType	enumeration  listedValues	
+            valueType	enumeration  listedValues
 
             Permanent	            1	IHOREG	Intended to last or function indefinitely.
             Occasional	            2	IHOREG	Acting on special occasions; happening irregularly.
@@ -654,7 +648,6 @@ namespace S100Framework.Applications
             Buoyed	                28	IHOREG	Marked by buoys.
 
             */
-
 
             if (!string.IsNullOrEmpty(featureStatus)) {
                 /* See S-101 DCEG clause 5.4 for the listing of allowable values. Values populated in S-57 for this attribute
@@ -692,15 +685,13 @@ namespace S100Framework.Applications
             return statusList.ToArray();
         }
 
-
-
         /*
                 code	condition
                 alias	CONDTN
                 _s101name	Condition
                 definition	The various conditions of buildings and other constructions.
                 valueType	enumeration
-                listedValues	
+                listedValues
                 Under Construction	    1	IHOREG	Being built but not yet capable of function.
                 Ruined	                2	IHOREG	A structure in a decayed or deteriorated condition resulting from neglect or disuse, or a damaged structure in need of repair.
                 Under Reclamation	    3	IHOREG	An area of the sea, a lake or the navigable part of a river that is being reclaimed as land, usually by the dumping of earth and other material.
@@ -720,8 +711,6 @@ namespace S100Framework.Applications
         //    };
         //}
 
-
-
         public static condition? GetCondition(int conditionValue) {
             return conditionValue switch {
                 1 => 1,         // under construction
@@ -732,7 +721,6 @@ namespace S100Framework.Applications
                 _ => throw new IndexOutOfRangeException("Invalid condition value.")
             };
         }
-
 
         internal static featureName[]? GetFeatureName(string? objname, string? nobjnme) {
             List<featureName> featureName = [];
@@ -833,7 +821,6 @@ namespace S100Framework.Applications
                     else if (file.Contains("Retired", StringComparison.CurrentCultureIgnoreCase))
                         Logger.Current.Warning("{tablename}::{objectid} txtdsc {file}", sourceTableName, sourceObjectid, file);
 
-
                     string fileReference = txtdsc;
                     string language = "eng";
 
@@ -900,7 +887,6 @@ namespace S100Framework.Applications
                                 Logger.Current.Error($"{sourceTableName}::{sourceObjectid} [ninform] {ninform}");
                             else if (file.Contains("Retired", StringComparison.CurrentCultureIgnoreCase))
                                 Logger.Current.Warning("{tablename}::{objectid} ninfoms {file}", sourceTableName, sourceObjectid, file);
-
 
                             string fileReference = value;
                             string language = "dan";
@@ -978,7 +964,6 @@ namespace S100Framework.Applications
     }
 }
 
-
 namespace ArcGIS.Core.Geometry
 {
     public static class Extension
@@ -1023,4 +1008,3 @@ namespace ArcGIS.Core.Geometry
         }
     }
 }
-

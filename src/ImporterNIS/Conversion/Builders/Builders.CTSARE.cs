@@ -17,7 +17,6 @@ namespace S100Framework.Applications
             if (featureName is not null)
                 instance.featureName = featureName;
 
-
             DateHelper.TryGetFixedDateRange(current.DATSTA(), current.DATEND(), out var dateRange);
             if (dateRange is not null) {
                 instance.fixedDateRange = dateRange;
@@ -83,4 +82,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

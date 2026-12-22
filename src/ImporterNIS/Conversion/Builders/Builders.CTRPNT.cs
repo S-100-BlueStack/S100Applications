@@ -12,8 +12,8 @@ namespace S100Framework.Applications
         private static Landmark CTRPNT(Feature current) {
             var instance = new Landmark {
                 /*
-When converting the S-57 CTRPNT Object class the S-101 mandatory attribute visual prominence on the 
-converted Landmark feature will be populated during the automated conversion process 
+When converting the S-57 CTRPNT Object class the S-101 mandatory attribute visual prominence on the
+converted Landmark feature will be populated during the automated conversion process
 with value 2 (not visually conspicuous). Data Producers will be required to amend this value as appropriate.
 */
                 visualProminence = 2
@@ -44,4 +44,3 @@ with value 2 (not visually conspicuous). Data Producers will be required to amen
         }
     }
 }
-

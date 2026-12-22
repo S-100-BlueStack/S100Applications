@@ -81,7 +81,7 @@ namespace S100Framework.Applications
 
                                     if (difference is Polyline polyline) {
                                         geometry = [.. geometry, ((Polyline)polyline.Clone(), (FeatureType feature, string UID) => {
-                                                // Add segment-specific spatial quality without discarding the feature's existing associations.                                                
+                                                // Add segment-specific spatial quality without discarding the feature's existing associations.
                                                 feature.AddInformationBindings(UID, informationBindings?.Concat(spatialQuality).ToArray());
                                             })];
                                     }
@@ -165,7 +165,7 @@ namespace S100Framework.Applications
 
                                     if (difference is Polyline polyline) {
                                         geometry = [.. geometry, ((Polyline)polyline.Clone(), (FeatureType feature, string UID) => {
-                                                // Add segment-specific spatial quality without discarding the feature's existing associations.                                                
+                                                // Add segment-specific spatial quality without discarding the feature's existing associations.
                                                 feature.AddInformationBindings(UID, informationBindings?.Concat(spatialQuality).ToArray());
                                             })];
                                     }
@@ -206,12 +206,9 @@ namespace S100Framework.Applications
                         break;
                 }
 
-
-
             }
             Logger.Current.DataTotalCount(tableName, recordCount, ConversionAnalytics.Instance.GetConvertedCount(tableName));
         }
-
 
     }
 }

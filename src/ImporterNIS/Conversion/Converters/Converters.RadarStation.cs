@@ -3,7 +3,6 @@ using S100FC.S101.FeatureTypes;
 using S100Framework.Applications.S57.esri;
 using S100Framework.Applications.Singletons;
 
-
 namespace S100Framework.Applications
 {
     internal static partial class Converters
@@ -34,7 +33,6 @@ namespace S100Framework.Applications
 
             }
 
-
             // TODO: interoperabilityidentifier
 
             DateHelper.TryGetPeriodicDateRange(current.PERSTA, current.PEREND, out var periodicDateRange);
@@ -49,7 +47,6 @@ namespace S100Framework.Applications
             if (current.VALMXR.HasValue) {
                 instance.valueOfMaximumRange = current.VALMXR.Value;
             }
-
 
             if (current.PLTS_COMP_SCALE.HasValue && current.SHAPE != null) {
                 string subtype = "";
@@ -66,8 +63,6 @@ namespace S100Framework.Applications
 
             return instance;
         }
-
-
 
     }
 }

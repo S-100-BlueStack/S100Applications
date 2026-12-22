@@ -139,5 +139,4 @@ namespace S100Framework.Applications.Singletons
         }
     }
 
-
 }

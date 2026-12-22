@@ -5,7 +5,6 @@ using S100Framework.Applications.S57.esri;
 namespace S100Framework.Applications.Singletons
 {
 
-
     public class SpatialRelationResolver
     {
         private static SpatialRelationResolver? _instance;
@@ -111,7 +110,6 @@ namespace S100Framework.Applications.Singletons
             }
         }
 
-
         private static IEnumerable<T> SelectIn<T>(Geometry geometry, FeatureClass in_featureclass, SpatialRelationship spatialRelationship, QueryFilter queryFilter) where T : class {
             var spatialQueryFilter = new SpatialQueryFilter {
                 FilterGeometry = geometry,
@@ -161,6 +159,5 @@ namespace S100Framework.Applications.Singletons
             }
         }
     }
-
 
 }

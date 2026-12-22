@@ -82,8 +82,6 @@ namespace S100Framework.Applications
             return FeatureRelations.Instance.GetRelatedCount(globalid) > 0;
         }
 
-
-
         //internal Daymark? GetDayMark<TType>(AidsToNavigationP structure) where TType : DomainModel.FeatureNode {
         //    var daymarks = FeatureRelations.Instance.GetRelated<AidsToNavigationP>(typeof(Daymark), structure.GLOBALID);
 
@@ -148,7 +146,6 @@ namespace S100Framework.Applications
             //throw new NotImplementedException();
         }
 
-
         internal void CreateRelatedAreaEquipment(S57Object s57master, FeatureType s101master, Feature s101MasterFeature, int? scaleMinimum) {
             this.CreateRelatedAreaEquipment(s57master.GlobalId, s57master.PLTS_COMP_SCALE!.Value, s101master, s101MasterFeature, scaleMinimum);
         }
@@ -194,7 +191,7 @@ namespace S100Framework.Applications
                     ImporterNIS.SetShape(buffer, shape);
                     ImporterNIS.SetCompilationScale(buffer, PLTS_COMP_SCALE);
 
-                    using var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                    using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                     var equipmentName = featureN.UID();
 
                     if (equipmentName == null || string.IsNullOrEmpty(equipmentName)) {
@@ -212,14 +209,13 @@ namespace S100Framework.Applications
 
                     // Add relation between s57master polygon and slave equipment
 
-                    // TODO: ENABLE THIS 
+                    // TODO: ENABLE THIS
                     FeatureRelations.Instance.AddRelation(new(s101master.GetType(), s101MasterFeature.UID()), new(lightSectored.GetType(), equipmentName!), featureN, s101MasterFeature);
                 }
-                // 
+                //
                 foreach (var relatedObject in relatedNonSectoredEquipment) {
                     if (relatedObject.S101Type == typeof(topmark))
                         continue;
-
 
                     if (relatedObject.S57Object != null && relatedObject.S101Type != null) {
                         var instance = ImporterNIS._converterRegistry.Convert(relatedObject.S57Object, relatedObject.S101Type, scaleMinimum);
@@ -241,7 +237,7 @@ namespace S100Framework.Applications
                         ImporterNIS.SetShape(buffer, shape);
                         ImporterNIS.SetCompilationScale(buffer, relatedObject.S57Object!.PLTS_COMP_SCALE!.Value);
 
-                        using var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                        using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                         var equipmentName = featureN.UID();
                         if (equipmentName == null) {
                             throw new NotSupportedException("empty equipment name");
@@ -257,7 +253,7 @@ namespace S100Framework.Applications
                             throw new NotSupportedException("empty equipment name");
                         }
 
-                        // TODO: ENABLE THIS 
+                        // TODO: ENABLE THIS
                         //FeatureRelations.Instance.AddRelation(new(s101master.GetType(), equipmentName), new(instance.GetType(), name));
 
                         Logger.Current.DataObject((int)featureN.GetObjectID(), relatedObject.S57Object.TableName ?? "Uknown table name", equipmentName ?? "Unknown equipment name", System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -290,7 +286,6 @@ namespace S100Framework.Applications
             using var featureClass = this._target.OpenDataset<FeatureClass>(tableName);
             using var buffer = featureClass.CreateRowBuffer();
 
-
             // IF SECTORED LIGHTS
             var related = FeatureRelations.Instance.GetRelated<AidsToNavigationP>(typeof(LightSectored), s57master.GlobalId);
             if (related.Count > 0) {
@@ -307,11 +302,10 @@ namespace S100Framework.Applications
                     else {
                     }
 
-
                     ImporterNIS.SetShape(buffer, s57master.Shape);
                     ImporterNIS.SetCompilationScale(buffer, s57master!.PLTS_COMP_SCALE!.Value);
 
-                    using var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                    using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                     var equipmentName = featureN.UID();
                     if (equipmentName == null) {
                         throw new NotSupportedException("empty equipment name");
@@ -339,8 +333,8 @@ namespace S100Framework.Applications
                     continue;
                 }
 
-                //if (ConversionAnalytics.Instance.IsConverted(relatedObject.GlobalId)) { 
-                //    continue; 
+                //if (ConversionAnalytics.Instance.IsConverted(relatedObject.GlobalId)) {
+                //    continue;
                 //}
 
                 if (relatedObject.S57Object != null && relatedObject.S101Type != null) {
@@ -365,7 +359,7 @@ namespace S100Framework.Applications
                     ImporterNIS.SetShape(buffer, relatedObject.S57Object.Shape);
                     ImporterNIS.SetCompilationScale(buffer, relatedObject.S57Object.PLTS_COMP_SCALE!.Value);
 
-                    using var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                    using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                     var equipmentName = featureN.UID();
                     if (equipmentName == null) {
                         throw new NotSupportedException("empty equipment name");
@@ -425,7 +419,7 @@ namespace S100Framework.Applications
             //        buffer["ps"] = ImporterNIS.ps101;
             //
             //                    buffer["code"] = instance.GetType().Name;
-            //                   
+            //
             //        //buffer["__json__"] = System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions);
             //        SetShape(buffer, s57master.SHAPE);
 
@@ -461,11 +455,10 @@ namespace S100Framework.Applications
             //                instance.scaleMinimum = Scamin.Instance.GetMinimumScale(s57master.SHAPE, "LIGHTS_Light", PrimitiveType.Point, s57master.PLTS_COMP_SCALE.Value);
             //            }
 
-
             //            buffer["ps"] = ImporterNIS.ps101;
             //
             //                    buffer["code"] = instance.GetType().Name;
-            //                    
+            //
             //            //buffer["__json__"] = System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions);
             //            SetShape(buffer, light.SHAPE);
 
@@ -527,7 +520,7 @@ namespace S100Framework.Applications
             //        buffer["ps"] = ImporterNIS.ps101;
             //
             //                    buffer["code"] = instance.GetType().Name;
-            //                    
+            //
             //        //buffer["__json__"] = System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions);
             //        SetShape(buffer, s57master.SHAPE);
 
@@ -560,7 +553,7 @@ namespace S100Framework.Applications
             //            buffer["ps"] = ImporterNIS.ps101;
             //
             //                    buffer["code"] = instance.GetType().Name;
-            //                    
+            //
             //            //buffer["__json__"] = System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions);
             //            SetShape(buffer, light.SHAPE);
 
@@ -575,9 +568,7 @@ namespace S100Framework.Applications
 
             //            FeatureRelations.Instance.AddRelation(new(slave.GetType(), equipmentName), new(instance.GetType(), name));
 
-
             //            ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", light.GLOBALID, equipmentName);
-
 
             //            Logger.Current.DataObject((int)featureN.GetObjectID(), tableName ?? "Uknown table name", equipmentName ?? "Unknown equipment name", System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
             //        }
@@ -598,7 +589,7 @@ namespace S100Framework.Applications
             //            buffer["ps"] = ImporterNIS.ps101;
             //
             // buffer["code"] = instance.GetType().Name;
-            //                    
+            //
             //            //buffer["__json__"] = System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions);
             //            SetShape(buffer, light.SHAPE);
 
@@ -613,9 +604,7 @@ namespace S100Framework.Applications
 
             //            FeatureRelations.Instance.AddRelation(new(slave.GetType(), equipmentName), new(instance.GetType(), name));
 
-
             //            ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", light.GLOBALID, equipmentName);
-
 
             //            Logger.Current.DataObject((int)featureN.GetObjectID(), tableName ?? "Uknown table name", equipmentName ?? "Unknown equipment name", System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
             //        }
@@ -635,7 +624,7 @@ namespace S100Framework.Applications
             //            buffer["ps"] = ImporterNIS.ps101;
             //
             //                    buffer["code"] = instance.GetType().Name;
-            //                    
+            //
             //            //buffer["__json__"] = System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions);
             //            SetShape(buffer, radarTransponder.SHAPE);
 
@@ -671,7 +660,7 @@ namespace S100Framework.Applications
             //            buffer["ps"] = ImporterNIS.ps101;
             //
             //                    buffer["code"] = instance.GetType().Name;
-            //                    
+            //
             //            //buffer["__json__"] = System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions);
             //            SetShape(buffer, daymark.SHAPE);
 
@@ -693,7 +682,6 @@ namespace S100Framework.Applications
             //            ;
             //        }
             //    }
-
 
             //    var relatedLandmarks = FeatureRelations.Instance.GetRelated<CulturalFeaturesP>(typeof(Landmark), s57master.GLOBALID);
             //    var hasRelatedLandmarks = relatedLandmarks.Any();
@@ -723,8 +711,6 @@ namespace S100Framework.Applications
                     ;
                 }
             }
-
-
 
         }
     }

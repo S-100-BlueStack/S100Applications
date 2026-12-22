@@ -100,8 +100,7 @@ namespace S100Framework.Applications.Singletons
                 _scaminFiles.Add(Path.GetFileName(fileName), new ScaminFile(Path.Combine(pathToScaminFiles, fileName)));
             }
 
-
-            {/*                
+            {/*
                 using (var geodatabase = new Geodatabase(new FileGeodatabaseConnectionPath(new Uri(System.IO.Path.Combine(AppContext.BaseDirectory, "scamin.gdb"))))) {
                     using var fc = geodatabase.OpenDataset<FeatureClass>("polygons");
 

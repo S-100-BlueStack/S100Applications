@@ -1,6 +1,5 @@
 ﻿using ArcGIS.Core.Data;
 
-
 namespace S100Framework.Applications
 {
     internal static partial class ImporterNIS

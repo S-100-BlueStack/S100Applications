@@ -19,7 +19,6 @@ namespace S100Framework.Applications
 
             using var featureClass = target.OpenDataset<FeatureClass>(target.GetName("curve"));
 
-
             using var buffer = featureClass.CreateRowBuffer();
 
             using var cursor = dangersl.Search(filter, true);
@@ -45,9 +44,6 @@ namespace S100Framework.Applications
                 if (ConversionAnalytics.Instance.IsConverted(globalid)) {
                     throw new Exception("Ups. Not supported");
                 }
-
-
-
 
                 var fcSubtype = current.FCSUBTYPE ?? default;
                 var longname = current.LNAM ?? Strings.UNKNOWN;
@@ -118,7 +114,6 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
 
-
                             buffer["attributebindings"] = instance.Flatten();
                             buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
 
@@ -133,7 +128,6 @@ namespace S100Framework.Applications
                             }
 
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GLOBALID, name);
-
 
                             Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
 
@@ -176,7 +170,6 @@ namespace S100Framework.Applications
                                         instance.techniqueOfVerticalMeasurement = techniqueOfVerticalMeasurement;
                                 }
 
-
                                 if (current.VALSOU.HasValue) {
                                     instance.valueOfSounding = current.VALSOU.Value != -32767m ? current.VALSOU.Value : null;
                                 }
@@ -208,7 +201,6 @@ namespace S100Framework.Applications
                                 buffer["ps"] = ps101;
                                 buffer["code"] = instance.GetType().Name;
 
-
                                 buffer["attributebindings"] = instance.Flatten();
                                 buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
 
@@ -234,7 +226,6 @@ namespace S100Framework.Applications
 
                                 buffer["ps"] = ps101;
                                 buffer["code"] = instance.GetType().Name;
-
 
                                 buffer["attributebindings"] = instance.Flatten();
                                 buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
@@ -307,7 +298,6 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
 
-
                             buffer["attributebindings"] = instance.Flatten();
                             buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
 
@@ -335,8 +325,6 @@ namespace S100Framework.Applications
                         System.Diagnostics.Debugger.Break();
                         break;
                 }
-
-
 
             }
             Logger.Current.DataTotalCount(tableName, recordCount, ConversionAnalytics.Instance.GetConvertedCount(tableName));

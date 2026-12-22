@@ -39,8 +39,6 @@ namespace S100Framework.Applications
                     throw new Exception("Ups. Not supported");
                 }
 
-
-
                 var fcSubtype = current.FCSUBTYPE ?? default;
                 var plts_comp_scale = current.PLTS_COMP_SCALE ?? default;
                 var longname = current.LNAM ?? Strings.UNKNOWN;
@@ -119,7 +117,6 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
 
-
                             buffer["attributebindings"] = instance.Flatten();
                             buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
 
@@ -175,13 +172,12 @@ namespace S100Framework.Applications
                     case 25: { // ICNARE_IncinerationArea
                             throw new NotImplementedException($"No ICNARE_IncinerationArea in DK or GL. {tableName}");
 
-                            //The S-57 Object class ICNARE will not be converted. 
+                            //The S-57 Object class ICNARE will not be converted.
                             //https://iho.int/uploads/user/pubs/standards/s-65/S-65%20Annex%20B_Ed%201.2.0_Final.pdf
 
                         }
                     case 30: { // LOGPON_LogPond
                             throw new NotImplementedException($"No LOGPON_LogPond in DK or GL. {tableName}");
-
 
                         }
                     case 35: { // MARCUL_MarineFarmCulture
@@ -220,7 +216,3 @@ namespace S100Framework.Applications
         }
     }
 }
-
-
-
-

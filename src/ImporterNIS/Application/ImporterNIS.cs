@@ -149,7 +149,7 @@ namespace S100Framework.Applications
             long[] scalesCompilation = [];
 
             S101ProductCoverage[] s101ProductCoverages = [];
-            //using (var destination = createTargetGeodatabase()) 
+            //using (var destination = createTargetGeodatabase())
             {
                 QueryFilter.WhereClause = $"(PLTS_COMP_SCALE >= {maximumDisplayScale} AND PLTS_COMP_SCALE < {minimumDisplayScale}) AND (Shape IS NOT NULL)";
 
@@ -658,7 +658,6 @@ namespace S100Framework.Applications
                                 destination,
                                 (buffer, shape) => SetShape(buffer, shape)), destination);
 
-
                             Logger.Current.Debug($"Converting Areas And Limits");
                             Store((destination) => S57_RegulatedAreasAndLimits(
                                 "RegulatedAreasAndLimitsA",
@@ -678,7 +677,6 @@ namespace S100Framework.Applications
                                 QueryFilter,
                                 () => destination.OpenDataset<FeatureClass>(destination.GetName("point")),
                                 (buffer, shape) => SetShape(buffer, shape)), destination);
-
 
                             Logger.Current.Debug($"Converting Dangers");
                             Store((destination) => S57_Dangers(
@@ -700,8 +698,6 @@ namespace S100Framework.Applications
                                 () => destination.OpenDataset<FeatureClass>(destination.GetName("point")),
                                 (buffer, shape) => SetShape(buffer, shape)), destination);
 
-
-
                             Logger.Current.Debug($"Converting Natural Features");
                             Store((destination) => S57_NaturalFeatures(
                                 "NaturalFeaturesA",
@@ -722,7 +718,6 @@ namespace S100Framework.Applications
                                 () => destination.OpenDataset<FeatureClass>(destination.GetName("point")),
                                 (buffer, shape) => SetShape(buffer, shape)), destination);
 
-
                             Logger.Current.Debug($"Converting Cultural Features");
                             Store((destination) => S57_CulturalFeaturesA(source, destination, QueryFilter), destination);
                             Store((destination) => S57_CulturalFeaturesL(source, destination, QueryFilter), destination);
@@ -741,11 +736,8 @@ namespace S100Framework.Applications
                                 () => destination.OpenDataset<FeatureClass>(destination.GetName("curve")),
                                 (buffer, shape) => SetShape(buffer, shape), spatialQuality), destination);
 
-
                             //Logger.Current.Information($"Converting S101_RecommendedTracksAndRoutes");
                             //Store(() => S101_RecommendedTracksAndRoutes(source, destination, QueryFilter));
-
-
 
                             Logger.Current.Debug($"Converting PortsAndServices");
                             Store((destination) => S57_PortsAndServicesA(source, destination, QueryFilter), destination);
@@ -823,7 +815,6 @@ namespace S100Framework.Applications
                                 () => destination.OpenDataset<FeatureClass>(destination.GetName("surface")),
                                 (buffer, shape) => SetShape(buffer, shape), []), destination);
 
-
                             Logger.Current.Debug($"Converting Ice features");
                             Store((destination) => S57_IcefeaturesA(source, destination, QueryFilter), destination);
 
@@ -840,8 +831,6 @@ namespace S100Framework.Applications
                                 QueryFilter,
                                 () => destination.OpenDataset<FeatureClass>(destination.GetName("point")),
                                 (buffer, shape) => SetShape(buffer, shape)), destination);
-
-
 
                             Logger.Current.Debug($"Converting Offshore Installations");
                             Store((destination) => S57_OffshoreInstallations(
@@ -889,11 +878,8 @@ namespace S100Framework.Applications
                             Logger.Current.Debug($"Converting User Defined Features");
                             Store((destination) => S57_UserDefinedFeaturesP(source, destination, QueryFilter), destination);
 
-
-
                             Logger.Current.Debug($"Converting Note files");
                             Store((destination) => NauticalInformations.Instance.Flush(destination), destination);
-
 
                             //Store(() => FeatureRelations.Instance.CreateRelations(destination));
                         }
@@ -961,7 +947,7 @@ namespace S100Framework.Applications
 
                             if (exclusing.Contains(dest_sub.ToUpperInvariant())) continue;
 
-                            if (rind == 2) {    //  Slave                                
+                            if (rind == 2) {    //  Slave
                                 if (!dictionary.ContainsKey(new(src_uid, src_fc)))
                                     dictionary.Add(new(src_uid, src_fc), []);
                                 dictionary[new(src_uid, src_fc)] = [.. dictionary[new(src_uid, src_fc)], (dest_uid, dest_fc, dest_sub)];
@@ -970,7 +956,7 @@ namespace S100Framework.Applications
                     }
                 }
 
-                //System.Diagnostics.Debugger.Break();                
+                //System.Diagnostics.Debugger.Break();
                 Store((d) => {
                     foreach (var e in dictionary) {
                         var src_uid = e.Key.SRC_UID;
@@ -1206,7 +1192,6 @@ namespace S100Framework.Applications
             var regexTSS = new Regex(@"(^TSS )|(^Traffic Separation Scheme)", RegexOptions.IgnoreCase | RegexOptions.Singleline);
             var regexDW = new Regex(@"(^DW )|(^Deep Water Route)", RegexOptions.IgnoreCase | RegexOptions.Singleline);
 
-
             //  Aggregations
             using (var destination = createTargetGeodatabase()) {
                 Logger.Current.Information($"Building aggregations...");
@@ -1302,7 +1287,6 @@ namespace S100Framework.Applications
 
                         //if (key.Equals("{AFFC90E6-BDCC-491F-8721-F70414504479}", StringComparison.CurrentCultureIgnoreCase)) System.Diagnostics.Debugger.Break();
                         //if (key.Equals("{2D5A8135-5E3F-4586-80E0-A8530BCF8243}", StringComparison.CurrentCultureIgnoreCase)) System.Diagnostics.Debugger.Break();
-
 
                         string[] mergedFeatureTypes = [
                             ..aggregationTrafficSeparationScheme.featureTypes,
@@ -1771,10 +1755,12 @@ namespace S100Framework.Applications
                         Func<string, string?> reges = instance switch {
                             TrafficSeparationScheme => (value) => {
                                 return regexTSS.Replace(value, string.Empty)?.Trim();
-                            },
+                            }
+                            ,
                             DeepWaterRoute => (value) => {
                                 return regexDW.Replace(value, string.Empty)?.Trim();
-                            },
+                            }
+                            ,
                             _ => (value) => {
                                 return value.Trim();
                             }
@@ -1961,8 +1947,8 @@ namespace S100Framework.Applications
 
                 Dictionary<int, NetTopologySuite.Geometries.MultiPolygon> landCoverage = new Dictionary<int, NetTopologySuite.Geometries.MultiPolygon>();
 
-                foreach(var g in landareas.GroupBy(e => e.CompilationScale)) {
-                    landCoverage.Add(g.Key, GeometryUnion.UnionPolygon([..g.Select(e=>e.Polygon.ToNetTopologySuite())]));
+                foreach (var g in landareas.GroupBy(e => e.CompilationScale)) {
+                    landCoverage.Add(g.Key, GeometryUnion.UnionPolygon([.. g.Select(e => e.Polygon.ToNetTopologySuite())]));
                 }
 
                 var featuretypes = Bridge.featureBindingsDefinitions.Single(e => e.roleType.Equals("association") && e.association.Equals("BridgeAggregation")).featureTypes.Select(e => $"'{e}'");
@@ -2117,7 +2103,7 @@ namespace S100Framework.Applications
                                     instance.condition = c.First() switch {
                                         1 => 1, //  under construction
                                         2 => 2, //  ruined
-                                        5 => 5, //  planned construction                                     
+                                        5 => 5, //  planned construction
                                         -32767 => null,
                                         _ => throw new NotImplementedException(),
                                     };
@@ -2203,7 +2189,7 @@ namespace S100Framework.Applications
                             if (isCompletyCoveredByLand)
                                 Logger.Current.Debug("{uuid} isCompletyCoveredByLand", name);
 
-                            string[] aggregation = [nameof(SpanFixed), nameof(SpanOpening), nameof(Pontoon), nameof(PylonBridgeSupport)];                            
+                            string[] aggregation = [nameof(SpanFixed), nameof(SpanOpening), nameof(Pontoon), nameof(PylonBridgeSupport)];
 
                             featureBinding[] bridgeFeatureBindings = [];
 
@@ -2279,7 +2265,6 @@ namespace S100Framework.Applications
                             }
 
                             var length = bridgeFeatureBindings.Flatten().Length;
-
 
                             foreach (var e in bridgeFeatureBindings) {
                                 AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
@@ -2359,7 +2344,6 @@ namespace S100Framework.Applications
                                 var localDirectionOfBuoyage = AttributeFlattenExtensions.UnflattenFeatureType<LocalDirectionOfBuoyage>(json);
 
                                 foreach (var e in navigationalSystemOfMarks) {
-
 
                                     if (GeometryEngine.Instance.Disjoint(current.GetShape(), e.shape)) continue;
 
@@ -2543,7 +2527,7 @@ namespace S100Framework.Applications
                                 result.ErrorLocation?.ToString());
                         }
 
-                        ////var hits = polygon.FindSelfIntersections();                        
+                        ////var hits = polygon.FindSelfIntersections();
                         ////foreach(var hit in hits) {
                         ////    Logger.Current.Debug("IntersectionHit({FirstRing}, {FirstSegment}, {SecondRing}, {SecondSegment}, {Location})",
                         ////        hit.FirstRing, hit.FirstSegment,hit.SecondRing, hit.SecondSegment, hit.Location.ToString());
@@ -2551,7 +2535,6 @@ namespace S100Framework.Applications
                     }
                 }
             }
-
 
 #if CREATE_SUBTYPES
             Logger.Current.Information("Creating subtypes...");

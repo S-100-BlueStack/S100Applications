@@ -95,9 +95,9 @@ namespace S100Framework.Applications
                             if (FeatureRelations.Instance.HasSlaves(globalid)) {
                                 if (instance is Dam dam)
                                     relatedEquipment!.CreateRelatedAreaEquipment(current, dam, featureN, dam.scaleMinimum);
-                                if(instance is FoulGround foulGround)
+                                if (instance is FoulGround foulGround)
                                     relatedEquipment!.CreateRelatedAreaEquipment(current, foulGround, featureN, foulGround.scaleMinimum);
-                                if(instance is Obstruction obstruction)
+                                if (instance is Obstruction obstruction)
                                     relatedEquipment!.CreateRelatedAreaEquipment(current, obstruction, featureN, obstruction.scaleMinimum);
                             }
                             ConversionAnalytics.Instance.AddConverted(tableName, globalid, name);
@@ -135,8 +135,6 @@ namespace S100Framework.Applications
                         System.Diagnostics.Debugger.Break();
                         break;
                 }
-
-
 
             }
             Logger.Current.DataTotalCount(tableName, recordCount, ConversionAnalytics.Instance.GetConvertedCount(tableName));

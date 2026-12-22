@@ -4,7 +4,6 @@ using S100FC;
 using S100FC.S101.FeatureTypes;
 using S100Framework.Applications.S57.esri;
 
-
 namespace S100Framework.Applications
 {
     internal static partial class ImporterNIS
@@ -33,8 +32,6 @@ namespace S100Framework.Applications
 
                 sdat = [.. sdat, (instance!, m_sdat.PLTS_COMP_SCALE!.Value, (Polygon)m_sdat.SHAPE!)];
             }
-
-
 
             if (sdat.Any()) {
                 Logger.Current.Warning($"sdat.Count() = #{sdat.Count()}");
@@ -97,7 +94,6 @@ namespace S100Framework.Applications
                 }
             }
 
-
             //  Create SoundingDatum's
             using var featureClass = target.OpenDataset<FeatureClass>(target.GetName("surface"));
 
@@ -109,7 +105,7 @@ namespace S100Framework.Applications
                 buffer["attributebindings"] = e.SoundingDatum.Flatten();
                 SetShape(buffer, e.Coverage);
                 SetCompilationScale(buffer, e.PLTS_COMP_SCALE); buffer["sourceIdentifier"] = e.SoundingDatum.sourceIdentifier;
-                using var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                 var name = featureN.UID();
             }
         }

@@ -16,8 +16,6 @@ namespace S100Framework.Applications
         [Option('c', "clipping", Required = false, HelpText = "Clip features.", Default = false)]
         public bool Clipping { get; set; }
 
-
-
         [Option('v', "verbose", Required = false, HelpText = "Set output to verbose messages.")]
         public bool Verbose { get; set; }
 
@@ -35,7 +33,6 @@ namespace S100Framework.Applications
 
         [Option("scaminfiles", Required = false, HelpText = "Path to folder with scamin files. Supports only Grønland and Denmark scamin files.")]
         public string? ScaminFilesPath { get; set; }
-
 
         [Option('l', "minimumDisplayScale", Default = int.MaxValue, Required = false)]
         public int? MinimumDisplayScale { get; set; }

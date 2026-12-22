@@ -11,8 +11,6 @@ namespace S100Framework.Applications
     internal static partial class ImporterNIS
     {
 
-
-
         private static FeatureType PIPSOL(Feature current, SurroundingDepthArea[] depthareas) {
             var shape = current.GetShape();
 
@@ -78,13 +76,13 @@ namespace S100Framework.Applications
                 }
 
                 /*      30.1 default clearance depth
-                        The attribute default clearance depth must be populated with a value, which must not be an empty (null) value, 
-                        only if the attribute value of sounding for the feature instance is populated with an empty (null) value and 
+                        The attribute default clearance depth must be populated with a value, which must not be an empty (null) value,
+                        only if the attribute value of sounding for the feature instance is populated with an empty (null) value and
                         the attribute height, if an allowable attribute for the feature, is not populated.
 
-                        The value for default clearance depth is determined from the attribute depth range minimum value for the surrounding 
-                        encoded Depth Area(s) or Dredged Area (see clauses 11.4 and 11.7) in accordance with the Tables below. 
-                        For an area feature covered by more than one depth area, the default clearance depth is determined based on the depth 
+                        The value for default clearance depth is determined from the attribute depth range minimum value for the surrounding
+                        encoded Depth Area(s) or Dredged Area (see clauses 11.4 and 11.7) in accordance with the Tables below.
+                        For an area feature covered by more than one depth area, the default clearance depth is determined based on the depth
                         range minimum value of the shoalest of the depth areas covering the feature.
                 */
                 if (!instance.height.HasValue && !instance.valueOfSounding.HasValue) {
@@ -190,4 +188,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

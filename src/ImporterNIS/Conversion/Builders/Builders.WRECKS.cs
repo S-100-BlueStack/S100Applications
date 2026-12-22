@@ -94,7 +94,7 @@ namespace S100Framework.Applications
             var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, depthareas);
             if (surroundingDepths.Any()) {
                 /// <remarks>
-                /// Remarks: 
+                /// Remarks:
                 /// • The value for surrounding depth is determined from the attribute depth range minimum value for the
                 /// surrounding encoded Depth Area(s) or Dredged Area(see clauses 11.4 and 11.7).For an area feature
                 /// covered by more than one depth area, the surrounding depth is determined as the depth range minimum
@@ -292,4 +292,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

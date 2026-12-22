@@ -13,7 +13,6 @@ namespace S100Framework.Applications
         // File references
         internal List<NauticalInformation> NauticalInformation { get; set; } = [];
 
-
         internal List<informationBinding> InformationBindings { get; set; } = [];
     }
 }

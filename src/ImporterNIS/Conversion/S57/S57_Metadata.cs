@@ -12,7 +12,7 @@ using S100Framework.Catalogues.Extensions;
 namespace S100Framework.Applications
 {
     internal static partial class ImporterNIS
-    {        
+    {
         private static void S57_Metadata(string tableName, Func<string, FeatureClass> source, QueryFilter filter, Func<FeatureClass> target, Geodatabase geodatabase, Action<RowBuffer, Geometry> setShape) {
             using var dataset = source(tableName);
             Subtypes.Instance.RegisterSubtypes(dataset);
@@ -85,7 +85,7 @@ namespace S100Framework.Applications
                             Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
                         }
                         break;
-                    case "metadataa::30": { // M_NPUB_NauticalPublicationInformation                            
+                    case "metadataa::30": { // M_NPUB_NauticalPublicationInformation
                             //var instance = (InformationArea)ImporterNIS.Build("M_NPUB", feature);
 
                             int? scaleMinimum = null;
@@ -154,7 +154,7 @@ namespace S100Framework.Applications
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
                             buffer["attributebindings"] = instance.Flatten();
-                            
+
                             SetShape(buffer, current.SHAPE());
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE()!.Value);
 
@@ -202,8 +202,6 @@ namespace S100Framework.Applications
                 }
             }
 
-
-
             ;
             //var group = informationAreas.GroupBy(e => (e.SORDAT, e.PICREP, e.OBJNAM, e.NOBJNM, e.PLTS_COMP_SCALE, e.Shape.ToJson()));
             //var group = informationAreas.GroupBy(e => (e.SORDAT, e.PICREP, e.OBJNAM, e.NOBJNM, e.PLTS_COMP_SCALE));
@@ -238,7 +236,6 @@ namespace S100Framework.Applications
                     instance.information = informations;
                 instance.SetInformationBindings(informationBindings);
 
-
                 buffer["ps"] = ps101;
                 buffer["code"] = instance.GetType().Name;
                 buffer["attributebindings"] = instance.Flatten();
@@ -256,7 +253,6 @@ namespace S100Framework.Applications
             }
             Logger.Current.DataTotalCount(tableName, recordCount, ConversionAnalytics.Instance.GetConvertedCount(tableName));
         }
-
 
     }
 }

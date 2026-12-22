@@ -78,10 +78,9 @@ namespace S100Framework.Applications
                                QUAPOS = 11 (calculated) -> quality of horizontal measurement = 4 (approximate)
                             */
 
-
                             var informationBindings = instance.GetInformationBindings();
 
-                            (Polyline geometry, Action<FeatureType,string>? callback)[] geometry = [((Polyline)current.SHAPE()!, default)];
+                            (Polyline geometry, Action<FeatureType, string>? callback)[] geometry = [((Polyline)current.SHAPE()!, default)];
 
                             var spatialQualityHits = SpatialAssociations.Instance.GetSpatialAttributeL(feature.GetShape());
 
@@ -183,7 +182,6 @@ namespace S100Framework.Applications
 
                             using var featureN = featureClass.CreateRow(buffer);
                             var name = featureN.UID();
-
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
                             ConversionAnalytics.Instance.AddConverted(tableName, globalid, name);

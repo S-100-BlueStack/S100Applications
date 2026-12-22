@@ -38,7 +38,7 @@ namespace S100Framework.Applications
                         switch (current.FCSubtype()) {
                             case 1: {
                                     var instance = ImporterNIS.Build("SOUNDG", current);
-                                    
+
                                     var depth = current.DEPTH()!.Value;
                                     var mappoint = MapPointBuilderEx.CreateMapPoint(shape.X, shape.Y, Convert.ToDouble(depth), shape.SpatialReference);
 

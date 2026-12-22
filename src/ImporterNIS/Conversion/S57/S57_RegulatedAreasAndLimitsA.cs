@@ -11,14 +11,12 @@ namespace S100Framework.Applications
         private static void S57_RegulatedAreasAndLimitsA(Geodatabase source, Geodatabase target, QueryFilter filter) {
             var tableName = "RegulatedAreasAndLimitsA";
 
-
             using var featureClass = target.OpenDataset<FeatureClass>(target.GetName("surface"));
 
             using var regulatedAreasAndLimitsA = source.OpenDataset<FeatureClass>(source.GetName(tableName));
             Subtypes.Instance.RegisterSubtypes(regulatedAreasAndLimitsA);
 
             int recordCount = 0;
-
 
             using var buffer = featureClass.CreateRowBuffer();
 
@@ -44,8 +42,6 @@ namespace S100Framework.Applications
                 if (ConversionAnalytics.Instance.IsConverted(globalid)) {
                     throw new Exception("Ups. Not supported");
                 }
-
-
 
                 var fcSubtype = current.FCSUBTYPE ?? default;
                 var plts_comp_scale = current.PLTS_COMP_SCALE ?? default;
@@ -83,7 +79,7 @@ namespace S100Framework.Applications
                             Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
                         }
                         break;
-                    case 10: { // ADMARE_AdministrationAreaNamed                            
+                    case 10: { // ADMARE_AdministrationAreaNamed
                             var instance = ImporterNIS.Build("ADMARE", feature, buffer);
 
                             using var featureN = featureClass.CreateRow(buffer);
@@ -210,7 +206,7 @@ namespace S100Framework.Applications
                         }
                         break;
                     case 75: { // ICNARE_IncinerationArea
-                            //The S-57 Object class ICNARE will not be converted. 
+                            //The S-57 Object class ICNARE will not be converted.
                         }
                         break;
                     case 85: { // LOGPON_LogPond
@@ -275,15 +271,8 @@ namespace S100Framework.Applications
                         break;
                 }
 
-
-
-
             }
             Logger.Current.DataTotalCount(tableName, recordCount, ConversionAnalytics.Instance.GetConvertedCount(tableName));
         }
     }
 }
-
-
-
-

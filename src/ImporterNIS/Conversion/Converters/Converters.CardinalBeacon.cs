@@ -95,7 +95,6 @@ namespace S100Framework.Applications
                 instance.visualProminence = EnumHelper.GetEnumValue(current.CONVIS.Value);
             }
 
-
             if (current.PICREP != default) {
                 instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP) ?? default;
             }

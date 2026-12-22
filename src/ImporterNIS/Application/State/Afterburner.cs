@@ -123,7 +123,6 @@ namespace S100Framework.Applications.Singletons
             var pt2 = MapPointBuilder.CreateMapPoint(midpoint.X, midpoint.Y + offset, spatialRef);
             var cutter = PolylineBuilder.CreatePolyline(new[] { pt1, pt2 }, spatialRef);
 
-
             var cutResult = GeometryEngine.Instance.Cut(polyline, cutter);
 
             if (cutResult == null || cutResult.Count != 2)

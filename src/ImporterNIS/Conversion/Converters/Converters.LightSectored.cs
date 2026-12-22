@@ -48,14 +48,12 @@ namespace S100Framework.Applications
                 instance.fixedDateRange = dateRange;
             }
 
-
             if (current.HEIGHT.HasValue) {
                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
             }
             else {
                 instance.height = default(decimal?);
             }
-
 
             // TODO: interoperabilityidentifier
 
@@ -87,7 +85,6 @@ namespace S100Framework.Applications
                 instance.status = ImporterNIS.GetStatus(current.STATUS);
             }
 
-
             if (current.PLTS_COMP_SCALE.HasValue && current.SHAPE != null) {
                 string subtype = "";
 
@@ -105,7 +102,6 @@ namespace S100Framework.Applications
 
             return instance;
         }
-
 
         internal static LightSectored CreateLightSectored(S57Object structure, int? scaleMinimum, Geodatabase source) {
             var instance = new LightSectored();
@@ -141,7 +137,6 @@ namespace S100Framework.Applications
             if (dateRange != default) {
                 instance.fixedDateRange = dateRange;
             }
-
 
             if (current.HEIGHT.HasValue) {
                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;

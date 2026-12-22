@@ -19,7 +19,6 @@ namespace S100Framework.Applications
 
             using var featureClass = target.OpenDataset<FeatureClass>(target.GetName("point"));
 
-
             using var buffer = featureClass.CreateRowBuffer();
 
             using var cursor = seabedp.Search(filter, true);
@@ -42,8 +41,6 @@ namespace S100Framework.Applications
                 if (ConversionAnalytics.Instance.IsConverted(globalid)) {
                     throw new Exception("Ups. Not supported");
                 }
-
-
 
                 var fcSubtype = current.FCSUBTYPE ?? default;
                 var watlev = current.WATLEV ?? default;
@@ -101,8 +98,8 @@ namespace S100Framework.Applications
                                 if (i < natsur.Length)
                                     s.natureOfSurface = EnumHelper.GetEnumValue(natsur[i]);
                                 if (i < natqua.Length) {
-                                    if(!string.IsNullOrEmpty(natqua[i]))
-                                    s.natureOfSurfaceQualifyingTerms = [EnumHelper.GetEnumValue(natqua[i])];
+                                    if (!string.IsNullOrEmpty(natqua[i]))
+                                        s.natureOfSurfaceQualifyingTerms = [EnumHelper.GetEnumValue(natqua[i])];
                                 }
 
                                 surfaceCharacteristics = [.. surfaceCharacteristics, s];
@@ -213,7 +210,6 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name; buffer["sourceIdentifier"] = instance.sourceIdentifier;
 
-
                             buffer["attributebindings"] = instance.Flatten();
                             buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
                             SetShape(buffer, current.SHAPE);
@@ -235,7 +231,6 @@ namespace S100Framework.Applications
                         break;
                     case 25: { // SNDWAV_SandWaves
                             var instance = new Sandwave();
-
 
                             // TODO: interoperabilityIdentifier
 
@@ -259,7 +254,6 @@ namespace S100Framework.Applications
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name; buffer["sourceIdentifier"] = instance.sourceIdentifier;
-
 
                             buffer["attributebindings"] = instance.Flatten();
                             buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
@@ -357,7 +351,6 @@ namespace S100Framework.Applications
                                 buffer["ps"] = ps101;
                                 buffer["code"] = instance.GetType().Name; buffer["sourceIdentifier"] = instance.sourceIdentifier;
 
-
                                 buffer["attributebindings"] = instance.Flatten();
                                 buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
 
@@ -386,7 +379,6 @@ namespace S100Framework.Applications
             }
             Logger.Current.DataTotalCount(tableName, recordCount, ConversionAnalytics.Instance.GetConvertedCount(tableName));
         }
-
 
     }
 }

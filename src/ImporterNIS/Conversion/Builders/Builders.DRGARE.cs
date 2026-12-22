@@ -26,7 +26,6 @@ namespace S100Framework.Applications
                 }
             }
 
-
             var featureName = GetFeatureName(current.OBJNAM(), current.NOBJNM());
             if (featureName is not null)
                 instance.featureName = featureName;
@@ -38,7 +37,6 @@ namespace S100Framework.Applications
             }
 
             // TODO: maximumPermittedDraught - From INFORM - No instances in GST - Not converted
-
 
             // The S-57 attribute QUASOU for DEPARE will not be converted. It is considered that this attribute is
             // not relevant for Depth Area in S-101.
@@ -100,4 +98,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

@@ -9,7 +9,6 @@ namespace S100Framework.Applications
     internal static partial class Converters
     {
 
-
         internal static LightAirObstruction CreateLightAirObstruction(AidsToNavigationP current, int? scaleMinimum, Geodatabase source) {
             var instance = new LightAirObstruction();
 
@@ -32,7 +31,7 @@ namespace S100Framework.Applications
 
             // flareBearing is not populated. New field.
 
-            // TODO: Interoperability identifier                            
+            // TODO: Interoperability identifier
             if (current.HEIGHT.HasValue) {
                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
             }
@@ -43,7 +42,7 @@ namespace S100Framework.Applications
 
                 if (litvis != null) {
                     litvis = [.. litvis.Where(e => e.HasValue && permitedValues.Contains(e.Value))];
-                    if(litvis.Any())
+                    if (litvis.Any())
                         instance.lightVisibility = litvis;
                 }
 
@@ -91,7 +90,6 @@ namespace S100Framework.Applications
             //    System.Diagnostics.Debugger.Break();
             //}
 
-
             if (current.PLTS_COMP_SCALE.HasValue && current.SHAPE != null) {
                 string subtype = "";
                 if (current.TableName != default && current.FCSUBTYPE.HasValue && !Subtypes.Instance.TryGetSubtype(current.TableName, current.FCSUBTYPE.Value, out subtype))
@@ -100,7 +98,6 @@ namespace S100Framework.Applications
                 if (scamin.HasValue)
                     instance.scaleMinimum = scamin.Value;
             }
-
 
             var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
             instance.information = result.information.ToArray();

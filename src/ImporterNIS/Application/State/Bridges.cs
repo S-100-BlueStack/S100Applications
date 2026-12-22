@@ -5,7 +5,6 @@ using S100FC.S101.FeatureAssociation;
 using S100FC.S101.FeatureTypes;
 using System.Diagnostics;
 
-
 namespace S100Framework.Applications.Singletons
 {
 
@@ -128,8 +127,6 @@ namespace S100Framework.Applications.Singletons
                 var geoms = group.Select(oid => features.Single(f => f.ObjectID == oid).Geometry).ToList();
                 var cats = group.Select(oid => bridgeCategories.Single(f => f.ObjectID == oid).catbrg).ToList();
 
-
-                
                 var PLTS_COMP_SCALE = group.Select(oid => features.Single(f => f.ObjectID == oid).PLTS_COMP_SCALE);
                 if (PLTS_COMP_SCALE.Distinct().Count() > 1)
                     System.Diagnostics.Debugger.Break();
@@ -161,8 +158,6 @@ namespace S100Framework.Applications.Singletons
         public string? NationalChildDisplayName { get; set; }
     }
 
-
-
     public class Bridges
     {
 
@@ -175,12 +170,10 @@ namespace S100Framework.Applications.Singletons
 
         private readonly QueryFilter _whereClause;
 
-
         internal List<BridgeRelation> GetBindings(string bridgeName) {
             if (!this._bindings.ContainsKey(bridgeName)) {
                 return [];
             }
-
 
             return this._bindings[bridgeName];
         }
@@ -227,7 +220,6 @@ namespace S100Framework.Applications.Singletons
             _source = source ?? throw new ArgumentNullException(nameof(source));
             _destination = destination ?? throw new ArgumentNullException(nameof(destination));
             this._whereClause = whereClause;
-
 
             var culturalFeaturesATableName = "CulturalFeaturesA";
             var portsAndServicesTableName = "PortsAndServicesA";
@@ -300,8 +292,6 @@ namespace S100Framework.Applications.Singletons
                         return obj.childTypeS101 == typeof(SpanOpening);
                     });
 
-
-
                     var displayName = bindings.FirstOrDefault(obj => obj.ChildDisplayName != default)?.ChildDisplayName;
                     var ndisplayName = bindings.FirstOrDefault(obj => obj.NationalChildDisplayName != default)?.NationalChildDisplayName;
 
@@ -340,14 +330,12 @@ namespace S100Framework.Applications.Singletons
                                 Logger.Current.Error($"Bridge (opening) has elements with multiple categoryOfBridge this cannot be converted [{displayName}].");
                             }
 
-
-
                             var categoryOfBridge = c.First();
 
                             //if (categoryOfBridge == 2) { //(opening bridge)
                             //    bridge.categoryOfOpeningBridge = 2;   2 IS NOT ALLOWED!!!
                             //}
-                            //else 
+                            //else
                             if (categoryOfBridge == 3) { //(swing bridge)
                                 bridge.categoryOfOpeningBridge = 3;
                             }
@@ -365,7 +353,6 @@ namespace S100Framework.Applications.Singletons
                                 System.Diagnostics.Debugger.Break();
                         }
                     }
-
 
                     bridge.featureName = ImporterNIS.GetFeatureName(displayName, ndisplayName);
 

@@ -7,7 +7,6 @@
         readonly IDictionary<string, IDictionary<Guid, List<string>>> _tableNameToConvertedS57Objects;
         private readonly object _lock = new object();
 
-
         private static ConversionAnalytics? _instance;
 
         private ConversionAnalytics() {
@@ -30,7 +29,7 @@
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param _s101name="tableName"></param>
         /// <param _s101name="guid">S-57 Globalid</param>
@@ -41,7 +40,6 @@
                 if (!this._tableNameToConvertedS57Objects.ContainsKey(tableName.ToLower())) {
                     this._tableNameToConvertedS57Objects.Add(tableName.ToLower(), new Dictionary<Guid, List<string>>());
                 }
-
 
                 //if (_tableNameToConvertedS57Objects[tableName].Keys.Contains(guid)) {
                 //    throw new ArgumentException($"{guid} for {tableName} already converted.");
@@ -94,7 +92,6 @@
 
         }
 
-
         internal int GetConvertedCount(string tableName) {
             if (!this._tableNameToConvertedS57Objects.ContainsKey(tableName.ToLower())) {
                 return 0;
@@ -118,5 +115,3 @@
         }
     }
 }
-
-

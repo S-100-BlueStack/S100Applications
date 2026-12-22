@@ -5,7 +5,6 @@ namespace S100Framework.Applications
     internal static class GeodatabaseExtensions
     {
 
-
         internal static string? GetName(this Geodatabase geodatabase, string name) {
             var _layerDefinitions = geodatabase.GetDefinitions<FeatureClassDefinition>();
             var _tableDefinitions = geodatabase.GetDefinitions<TableDefinition>();
@@ -36,7 +35,6 @@ namespace S100Framework.Applications
             }
             return sortedDict;
         }
-
 
         internal static bool IsTraditionallyVersioned(this Geodatabase geodatabase) {
             if (geodatabase.IsVersioningSupported()) {

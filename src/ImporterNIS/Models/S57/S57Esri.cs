@@ -11233,8 +11233,6 @@ namespace S100Framework.Applications.S57.esri
         public DepthsA(Feature feature) : base(feature) { }
     }
 
-
-
     internal class SoundingsP : S100Framework.Applications.S57.esri.S57Object
     {
 
@@ -19462,7 +19460,6 @@ namespace S100Framework.Applications.S57.esri
         /// </summary>
         [Description("Category of restricted area")]
         internal string? CATREA = default;
-
 
         /// <summary>
         /// Jurisdiction

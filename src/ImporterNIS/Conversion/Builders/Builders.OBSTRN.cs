@@ -414,7 +414,6 @@ namespace S100Framework.Applications
                     //Logger.Current.Error("!instance.valueOfSounding.HasValue && !defaultClearanceDepth (OBSTRN#{objectid})", current.GetObjectID());
                 }
 
-
                 var result = ImporterNIS.AddInformation(current.GetObjectID(), current.TableName(), current.NTXTDS(), current.TXTDSC(), current.INFORM(), current.NINFOM());
                 instance.information = [.. result.information];
                 instance.SetInformationBindings(result.InformationBindings.ToArray());
@@ -424,4 +423,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

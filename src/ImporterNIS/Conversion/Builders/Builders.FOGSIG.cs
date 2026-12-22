@@ -35,6 +35,8 @@ namespace S100Framework.Applications
                 instance.fixedDateRange = dateRange;
             }
 
+            // TODO: interoperabilityidentifier
+
             DateHelper.TryGetPeriodicDateRange(current.PERSTA(), current.PEREND(), out var periodicDateRange);
             if (periodicDateRange != default) {
                 instance.periodicDateRange = periodicDateRange;
@@ -87,4 +89,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

@@ -371,9 +371,6 @@ namespace S100Framework.Applications.Singletons
             }
         }
 
-
-
-
         internal static void Initialize(Geodatabase source) {
             _pltsCollections = [];
             _srcObjectToSlaves = [];
@@ -441,14 +438,11 @@ namespace S100Framework.Applications.Singletons
             var result = new List<PltsSlave>();
             if (_srcObjectToSlaves.ContainsKey(uid)) {
 
-
                 return _srcObjectToSlaves[uid];
             }
 
-
             return result;
         }
-
 
         internal IList<T> GetRelated<T>(Type s101Type, Guid uid) where T : class {
             var result = new List<T>();
@@ -620,9 +614,6 @@ namespace S100Framework.Applications.Singletons
                 .GroupBy(frel => frel.GlobalId)
                 .ToDictionary(group => group.Key, group => group.First());
 
-
-
-
             // foreach featureclass represented in plts_rels, load all destination objects
             var destinationFcToFrels = frels.GroupBy(obj => obj.DEST_FC ?? "Unknown DEST_FC").ToDictionary(group => group.Key, group => group.ToList());
 
@@ -637,7 +628,6 @@ namespace S100Framework.Applications.Singletons
                 if (source == null) {
                     throw new NotSupportedException("source geodatabase");
                 }
-
 
                 if (!source.IsFeatureClass(destinationFeatureClassName)) {
                     continue;
@@ -1139,7 +1129,6 @@ namespace S100Framework.Applications.Singletons
             //var featureBindingsPrimary = AttributeModel.S101.FeatureBindings.featureBindingDefinitions(relation.Master.S101Type!.Name);
             //var featureBindingsForeign = AttributeModel.S101.FeatureBindings.featureBindingDefinitions(relation.Slave.S101Type!.Name);
 
-
             //featureBindingDefinition? bindingDefinitionForeign;
             //featureBindingDefinition? bindingDefinitionPrimary;
 
@@ -1228,7 +1217,7 @@ namespace S100Framework.Applications.Singletons
                 s101SlaveFeature.Store();
             }
             else {
-                List<featureBinding> existingBinding = [..AttributeFlattenExtensions.UnflattenFeatureBindings(Convert.ToString(s101SlaveFeature["featurebindings"])!)!];
+                List<featureBinding> existingBinding = [.. AttributeFlattenExtensions.UnflattenFeatureBindings(Convert.ToString(s101SlaveFeature["featurebindings"])!)!];
                 existingBinding.AddRange(foreignBindings);
                 s101SlaveFeature["featurebindings"] = existingBinding.ToArray().Flatten();
                 s101SlaveFeature.Store();
@@ -1239,7 +1228,7 @@ namespace S100Framework.Applications.Singletons
                 s101MasterFeature.Store();
             }
             else {
-                List<featureBinding> existingBinding = [..AttributeFlattenExtensions.UnflattenFeatureBindings(Convert.ToString(s101MasterFeature["featurebindings"])!)!];
+                List<featureBinding> existingBinding = [.. AttributeFlattenExtensions.UnflattenFeatureBindings(Convert.ToString(s101MasterFeature["featurebindings"])!)!];
                 existingBinding.AddRange(primaryBindings);
                 s101MasterFeature["featurebindings"] = existingBinding.ToArray().Flatten();
                 s101MasterFeature.Store();
@@ -3368,7 +3357,6 @@ namespace S100Framework.Applications.Singletons
             using var featureAssociationBuffer = featureAssociation.CreateRowBuffer();
 
             using var associationBindingBuffer = associationBinding.CreateRowBuffer();
-            
 
             var duplicates = _relations
                 .GroupBy(p => new { p = p.Master.Name, s = p.Slave.Name })

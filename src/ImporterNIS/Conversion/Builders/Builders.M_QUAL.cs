@@ -62,7 +62,6 @@ namespace S100Framework.Applications
                 Bathymetric Data will have data assessment populated with value 1 (assessed).
              */
 
-
             SpatialQuality? spatialQuality = default;
 
             if (current.CATZOC_HasValue()) { // A1
@@ -127,7 +126,7 @@ namespace S100Framework.Applications
                     };
                     instance.fullSeafloorCoverageAchieved = false;
                     instance.zoneOfConfidence = [new zoneOfConfidence() {
-                                        categoryOfZoneOfConfidenceInData = 3,   //categoryOfZoneOfConfidenceInData.ZoneOfConfidenceB,                                        
+                                        categoryOfZoneOfConfidenceInData = 3,   //categoryOfZoneOfConfidenceInData.ZoneOfConfidenceB,
                                     }];
 
                     spatialQuality = new SpatialQuality {
@@ -151,7 +150,7 @@ namespace S100Framework.Applications
                     };
                     instance.fullSeafloorCoverageAchieved = false;
                     instance.zoneOfConfidence = [new zoneOfConfidence() {
-                                        categoryOfZoneOfConfidenceInData = 4,   //categoryOfZoneOfConfidenceInData.ZoneOfConfidenceC,                                        
+                                        categoryOfZoneOfConfidenceInData = 4,   //categoryOfZoneOfConfidenceInData.ZoneOfConfidenceC,
                                     }];
 
                     spatialQuality = new SpatialQuality {
@@ -176,7 +175,7 @@ namespace S100Framework.Applications
                     };
                     instance.fullSeafloorCoverageAchieved = false;
                     instance.zoneOfConfidence = [new zoneOfConfidence() {
-                                        categoryOfZoneOfConfidenceInData = 5,   //categoryOfZoneOfConfidenceInData.ZoneOfConfidenceD,                                        
+                                        categoryOfZoneOfConfidenceInData = 5,   //categoryOfZoneOfConfidenceInData.ZoneOfConfidenceD,
                                     }];
 
                     spatialQuality = new SpatialQuality {
@@ -200,7 +199,7 @@ namespace S100Framework.Applications
                     };
                     instance.fullSeafloorCoverageAchieved = false;
                     instance.zoneOfConfidence = [new zoneOfConfidence() {
-                                        categoryOfZoneOfConfidenceInData = 6,   //categoryOfZoneOfConfidenceInData.ZoneOfConfidenceU,                                        
+                                        categoryOfZoneOfConfidenceInData = 6,   //categoryOfZoneOfConfidenceInData.ZoneOfConfidenceU,
                                     }];
 
                     spatialQuality = new SpatialQuality {
@@ -230,7 +229,7 @@ namespace S100Framework.Applications
             if (ImporterNIS.ContainsBarthyFeatures_UnsurveyedArea(current.SHAPE()!, (Geodatabase)current.GetTable().GetDatastore(), filter.WhereClause)) {
                 if (ImporterNIS.IsCoveredByUNSARE_UnsurveyedArea(current.SHAPE()!, depthareas)) {
                     instance.categoryOfTemporalVariation = 6;   //  Unassessed
-                    instance.zoneOfConfidence[0]!.categoryOfZoneOfConfidenceInData = 5;  //categoryOfZoneOfConfidenceInData.ZoneOfConfidenceD,                                        
+                    instance.zoneOfConfidence[0]!.categoryOfZoneOfConfidenceInData = 5;  //categoryOfZoneOfConfidenceInData.ZoneOfConfidenceD,
                 }
             }
 
@@ -252,4 +251,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

@@ -39,8 +39,6 @@ namespace S100Framework.Applications
                     throw new Exception("Ups. Not supported");
                 }
 
-
-
                 var fcSubtype = current.FCSUBTYPE ?? default;
                 var plts_comp_scale = current.PLTS_COMP_SCALE ?? default;
                 var longname = current.LNAM ?? Strings.UNKNOWN;
@@ -78,7 +76,7 @@ namespace S100Framework.Applications
 
                                         ** During the automated conversion process, the value populated in VALLMA will be converted across
                                         to magnetic anomaly value, noting that the value of VALLMA will be converted from minutes to
-                                        decimal degrees for magnetic anomaly value. 
+                                        decimal degrees for magnetic anomaly value.
 
                                         Data Producers will be required to confirm whether
                                         the value populated in VALLMA is intended to indicate both the positive (easterly) and negative
@@ -89,7 +87,6 @@ namespace S100Framework.Applications
                                         anomaly values, remove the associated instance of the complex attribute information (see clause
                                         2.3).
                                         */
-
 
                                 featureName = GetFeatureName(current.OBJNAM, current.NOBJNM)
                             };
@@ -117,7 +114,6 @@ namespace S100Framework.Applications
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
-
 
                             buffer["attributebindings"] = instance.Flatten();
                             buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
@@ -147,7 +143,7 @@ namespace S100Framework.Applications
                                 Unit: Four digit year indication (YYYY)
                                 Format: YYYY----
                                 Example: 2009----
-                                
+
                                 Remarks:
                                 The dashes (----) must be included in all cases.
                             */
@@ -179,7 +175,6 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
 
-
                             buffer["attributebindings"] = instance.Flatten();
                             buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
 
@@ -210,7 +205,6 @@ namespace S100Framework.Applications
 
                     case 30: { // TS_FEB_TidalStreamFloodEbb
                             var instance = new TidalStreamFloodEbb();
-
 
                             if (current.CAT_TS.HasValue) {
                                 instance.categoryOfTidalStream = EnumHelper.GetEnumValue(current.CAT_TS.Value);
@@ -259,7 +253,6 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
 
-
                             buffer["attributebindings"] = instance.Flatten();
                             buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
 
@@ -307,12 +300,10 @@ namespace S100Framework.Applications
                         //System.Diagnostics.Debugger.Break();
                         throw new NotImplementedException("Unhandled subtype");
 
-
                 }
             }
             Logger.Current.DataTotalCount(tableName, recordCount, ConversionAnalytics.Instance.GetConvertedCount(tableName));
         }
-
 
     }
 }

@@ -26,7 +26,7 @@ namespace S100Framework.Applications
 
                 ** During the automated conversion process, the value populated in VALLMA will be converted across
                 to magnetic anomaly value, noting that the value of VALLMA will be converted from minutes to
-                decimal degrees for magnetic anomaly value. 
+                decimal degrees for magnetic anomaly value.
 
                 Data Producers will be required to confirm whether
                 the value populated in VALLMA is intended to indicate both the positive (easterly) and negative
@@ -38,7 +38,6 @@ namespace S100Framework.Applications
                 2.3).
            */
             var instance = new LocalMagneticAnomaly();
-
 
             var featureName = GetFeatureName(current.OBJNAM(), current.NOBJNM());
             if (featureName is not null)
@@ -78,4 +77,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

@@ -16,7 +16,6 @@ namespace S100Framework.Applications
 
             using var featureClass = target.OpenDataset<FeatureClass>(target.GetName("surface"));
 
-
             using var buffer = featureClass.CreateRowBuffer();
 
             using var cursor = tidesAndVariationsA.Search(filter, true);
@@ -42,8 +41,6 @@ namespace S100Framework.Applications
                 if (ConversionAnalytics.Instance.IsConverted(globalid)) {
                     throw new Exception("Ups. Not supported");
                 }
-
-
 
                 var fcSubtype = current.FCSUBTYPE ?? default;
                 var plts_comp_scale = current.PLTS_COMP_SCALE ?? default;
@@ -129,12 +126,10 @@ namespace S100Framework.Applications
                         System.Diagnostics.Debugger.Break();
                         break;
 
-
                 }
             }
             Logger.Current.DataTotalCount(tableName, recordCount, ConversionAnalytics.Instance.GetConvertedCount(tableName));
         }
-
 
     }
 }

@@ -10,7 +10,6 @@ namespace S100Framework.Applications
     internal static partial class ImporterNIS
     {
 
-
         private static FeatureType M_NSYS(Feature current) {
             if (current.ORIENT_HasValue()) {
                 var instance = new LocalDirectionOfBuoyage();
@@ -57,4 +56,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

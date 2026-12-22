@@ -50,7 +50,6 @@ namespace S100Framework.Applications
                 var plts_comp_scale = current.PLTS_COMP_SCALE ?? default;
                 var longname = current.LNAM ?? Strings.UNKNOWN;
 
-
                 switch (fcSubtype) {
                     case 1: { //  LAKARE_Lake
                             var instance = (Lake)ImporterNIS.Build("LAKARE", feature, buffer);

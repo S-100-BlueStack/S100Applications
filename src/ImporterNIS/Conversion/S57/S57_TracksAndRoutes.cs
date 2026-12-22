@@ -169,7 +169,7 @@ namespace S100Framework.Applications
                             var navline = (Polyline)current.SHAPE()!;
 
                             var straightline = navline;
-                            //straightline = PolylineBuilderEx.CreatePolyline([navline.Points[0], navline.Points[^1]]);                            
+                            //straightline = PolylineBuilderEx.CreatePolyline([navline.Points[0], navline.Points[^1]]);
 
                             GeometryEngine.Instance.GeodeticDistanceAndAzimuth(
                                 straightline.Points[0],
@@ -532,7 +532,7 @@ namespace S100Framework.Applications
                     default:
                         // code block
                         throw new Exception("Unhandled subtype");
-                }                
+                }
             }
             Logger.Current.DataTotalCount(tableName, recordCount, ConversionAnalytics.Instance.GetConvertedCount(tableName));
         }

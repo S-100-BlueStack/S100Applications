@@ -13,7 +13,7 @@ namespace S100Framework.Applications
     {
         static readonly PrecisionModel precisionModel = new PrecisionModel(10000000);    //ENC
 
-        static readonly GeometryFactory factory = new GeometryFactory(precisionModel, srid: 4326); // Or PrecisionModels.Floating        
+        static readonly GeometryFactory factory = new GeometryFactory(precisionModel, srid: 4326); // Or PrecisionModels.Floating
 
         internal static Type GetS101CatlitTypeFrom(this AidsToNavigationP aton) {
             if (aton.FCSUBTYPE != 65) {
@@ -60,7 +60,7 @@ namespace S100Framework.Applications
             (Guid SRC_UID, AidsToNavigationP[] topmarks)[] lookup = [];
 
             using var AidsToNavigationP = geodatabase.OpenDataset<FeatureClass>(geodatabase.GetName("AidsToNavigationP"));
-            foreach(var key in dictionary.Keys) {
+            foreach (var key in dictionary.Keys) {
                 AidsToNavigationP[] topmarks = [];
 
                 using (var search = AidsToNavigationP.Search(new QueryFilter {
@@ -78,13 +78,11 @@ namespace S100Framework.Applications
             return lookup;
         }
 
-
         internal static (topmark topmark, Guid relatedId)? GetTopMark<TType>(this AidsToNavigationP structure, (Guid SRC_UID, AidsToNavigationP[] topmarks)[] frel) where TType : S100FC.FeatureType {
-            var e = frel.SingleOrDefault(e => e.SRC_UID.Equals(structure.GlobalId));            
+            var e = frel.SingleOrDefault(e => e.SRC_UID.Equals(structure.GlobalId));
             return GetTopMark<TType>(structure, e.topmarks);
         }
 
-        
         //internal static (topmark topmark, Guid relatedId)? GetTopMark<TType>(this Geodatabase geodatabase, AidsToNavigationP structure) where TType : S100FC.FeatureType {
         //    AidsToNavigationP[] topmarks = [];
 

@@ -7,7 +7,6 @@ using S100FC.S101.InformationTypes;
 using S100Framework.Applications.S57.esri;
 using S100Framework.Applications.Singletons;
 
-
 namespace S100Framework.Applications
 {
     internal static partial class ImporterNIS
@@ -17,7 +16,7 @@ namespace S100Framework.Applications
          *  point
          *  pointset
          *  surface
-         *  
+         *
          */
 
         private static void S57_DepthsL(Geodatabase source, Geodatabase target, QueryFilter filter) {
@@ -34,7 +33,6 @@ namespace S100Framework.Applications
             //using var featureClassTopo = target.OpenDataset<FeatureClass>(target.GetName("topo_curve"));
             using var featureClassTopo = target.OpenDataset<FeatureClass>(target.GetName("curve"));
             using var bufferTopo = featureClassTopo.CreateRowBuffer();
-
 
             using var cursor = depthsl.Search(filter, true);
             int recordCount = 0;
@@ -84,7 +82,6 @@ namespace S100Framework.Applications
                                QUAPOS = 10 (precisely known) -> will not be converted
                                QUAPOS = 11 (calculated) -> quality of horizontal measurement = 4 (approximate)
                             */
-
 
                             (Polyline geometry, Action? callback)[] geometry = [((Polyline)current.SHAPE!, default)];
 
@@ -178,9 +175,5 @@ namespace S100Framework.Applications
             return [_spatialAssociation];
         }
 
-
-
-
     }
 }
-

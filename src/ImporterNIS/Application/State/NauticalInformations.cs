@@ -137,7 +137,7 @@ namespace S100Framework.Applications.Singletons
                     var attributebindings = AttributeFlattenExtensions.UnflattenInformationType<NauticalInformation>(Convert.ToString(search.Current["attributebindings"]));
 
                     return new informationBinding<AdditionalInformation> {
-                        informationId = search.Current.UID(),                        
+                        informationId = search.Current.UID(),
                         informationType = nameof(NauticalInformation),
                         role = "theInformation",
                         roleType = "association",
@@ -156,13 +156,12 @@ namespace S100Framework.Applications.Singletons
 
             // create binding
             return new informationBinding<AdditionalInformation> {
-                informationId = informationName,                
+                informationId = informationName,
                 informationType = nameof(NauticalInformation),
                 role = "theInformation",
                 roleType = "association",
             };
         }
-
 
         /// <summary>
         /// Returns all polygons from the collection that touch the specified geometry.
@@ -239,8 +238,6 @@ namespace S100Framework.Applications.Singletons
                             insertCursor.Insert(rowBuffer);
                             fileCount++;
 
-
-
                         }
                     }
                 }
@@ -249,8 +246,5 @@ namespace S100Framework.Applications.Singletons
             Logger.Current.Information($"Flushed {fileCount} nautical information support file references");
         }
 
-
     }
 }
-
-

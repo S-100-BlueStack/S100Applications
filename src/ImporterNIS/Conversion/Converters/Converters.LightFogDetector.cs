@@ -23,7 +23,7 @@ namespace S100Framework.Applications
                 instance.fixedDateRange = dateRange;
             }
 
-            // flareBearing is not populated. New field.                            
+            // flareBearing is not populated. New field.
             if (current.HEIGHT.HasValue) {
                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
             }

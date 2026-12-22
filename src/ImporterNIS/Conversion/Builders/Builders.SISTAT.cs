@@ -34,7 +34,7 @@ namespace S100Framework.Applications
             DateHelper.TryGetPeriodicDateRange(current.PERSTA(), current.PEREND(), out var periodicDateRange);
             if (periodicDateRange != default) {
                 instance.periodicDateRange = periodicDateRange;
-            }           
+            }
 
             if (current.STATUS_HasValue()) {
                 var status = EnumHelper.GetEnumValues(current.STATUS(), instance.attributeBindingDefinition("status")!.permitedValues!);
@@ -59,4 +59,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

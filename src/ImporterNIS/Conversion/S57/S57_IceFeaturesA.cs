@@ -16,7 +16,6 @@ namespace S100Framework.Applications
 
             using var featureClass = target.OpenDataset<FeatureClass>(target.GetName("surface"));
 
-
             using var buffer = featureClass.CreateRowBuffer();
 
             using var cursor = icefeaturesa.Search(filter, true);
@@ -61,7 +60,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             DateHelper.TryGetPeriodicDateRange(current.PERSTA, current.PEREND, out var periodicDateRange);
                             if (periodicDateRange != default) {
@@ -111,7 +110,7 @@ namespace S100Framework.Applications
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                            using var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                            using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
@@ -126,12 +125,9 @@ namespace S100Framework.Applications
                         break;
                 }
 
-
-
             }
             Logger.Current.DataTotalCount(tableName, recordCount, ConversionAnalytics.Instance.GetConvertedCount(tableName));
         }
-
 
     }
 }

@@ -9,7 +9,6 @@ namespace S100Framework.Applications
     internal static partial class ImporterNIS
     {
 
-
         private static Coastline COALNE(Feature current) {
             var instance = new Coastline();
 
@@ -75,4 +74,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

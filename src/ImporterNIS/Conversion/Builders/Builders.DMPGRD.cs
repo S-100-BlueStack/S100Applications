@@ -31,7 +31,6 @@ namespace S100Framework.Applications
                     instance.restriction = restriction;
             }
 
-
             if (current.STATUS_HasValue()) {
                 var status = EnumHelper.GetEnumValues(current.STATUS(), instance.attributeBindingDefinition("status")!.permitedValues!);
                 if (status is not null && status.Any())
@@ -81,4 +80,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

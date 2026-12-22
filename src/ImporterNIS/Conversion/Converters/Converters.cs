@@ -15,7 +15,6 @@ namespace VortexLoader
 
         public bool Exist<TFrom, TTo>() => this._converters.ContainsKey((typeof(TFrom), typeof(TTo)));
 
-
         public void Register<TFrom, TTo>(Func<TFrom, int?, Geodatabase, TTo> converter) {
             if (converter == null) {
                 throw new ArgumentNullException(nameof(converter));
@@ -48,7 +47,6 @@ namespace VortexLoader
         }
     }
 
-
     //public TOut ConvertList<TOut>(IList<S100Framework.Applications.S57.esri.AidsToNavigationP> related, IList<object> values) {
     //    var fromType = values.First().GetType();
     //    var toType = typeof(TOut);
@@ -72,8 +70,6 @@ namespace VortexLoader
     //    return converter(values);
     //}
 }
-
-
 
 //public class ConverterRegistry
 //{
@@ -101,9 +97,6 @@ namespace VortexLoader
 //        throw new InvalidOperationException($"No converter registered from {fromType.Name} to {toType.Name}");
 //    }
 //}
-
-
-
 
 namespace S100Framework.Applications
 {

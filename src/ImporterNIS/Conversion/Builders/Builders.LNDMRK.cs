@@ -218,8 +218,7 @@ namespace S100Framework.Applications
                     instance.pictorialRepresentation = FixFilename(current.PICREP()!);
                 }
                 return instance;
-            }            
+            }
         }
     }
 }
-

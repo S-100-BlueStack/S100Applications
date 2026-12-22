@@ -16,7 +16,7 @@ namespace S100Framework.Applications
             { "LNDMRK", (current) => { return LNDMRK(current); } },
             { "SISTAT", (current) => { return SISTAT(current); } },
             { "SISTAW", (current) => { return SISTAW(current); } },
-            //{ "LIGHTS", (current) => { return LIGHTS(current); } },           
+            //{ "LIGHTS", (current) => { return LIGHTS(current); } },
 
             { "DISMAR", (current) => { return DISMAR(current); } },
             { "BERTHS", (current) => { return BERTHS(current); } },
@@ -129,4 +129,3 @@ namespace S100Framework.Applications
         private static FeatureType Build(string code, Feature feature) => _builders[code]?.Invoke(feature)!;
     }
 }
-

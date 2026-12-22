@@ -4,7 +4,6 @@ using S100FC.S101.FeatureTypes;
 using S100Framework.Applications.S57.esri;
 using S100Framework.Applications.Singletons;
 
-
 namespace S100Framework.Applications
 {
     internal static partial class Converters
@@ -67,8 +66,6 @@ namespace S100Framework.Applications
                 }
             }
 
-
-
             if (current.STATUS != default) {
                 instance.status = ImporterNIS.GetStatus(current.STATUS);
             }
@@ -106,7 +103,6 @@ namespace S100Framework.Applications
                 }
             }
 
-
             if (current.PLTS_COMP_SCALE.HasValue && current.SHAPE != null) {
                 string subtype = "";
                 if (current.TableName != default && current.FCSUBTYPE.HasValue && !Subtypes.Instance.TryGetSubtype(current.TableName, current.FCSUBTYPE.Value, out subtype))
@@ -115,7 +111,6 @@ namespace S100Framework.Applications
                 if (scamin.HasValue)
                     instance.scaleMinimum = scamin.Value;
             }
-
 
             var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
             instance.information = result.information.ToArray();

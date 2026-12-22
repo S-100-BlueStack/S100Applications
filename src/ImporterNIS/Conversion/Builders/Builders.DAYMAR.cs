@@ -55,6 +55,8 @@ namespace S100Framework.Applications
                 instance.height = current.HEIGHT() != -32767m ? current.HEIGHT() : null;
             }
 
+            // TODO: interoperabilityidentifier
+
             if (current.NATCON_HasValue()) {
                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON());
                 if (natureOfConstruction != null && natureOfConstruction.Any())
@@ -109,4 +111,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

@@ -7,7 +7,6 @@ using System.Text.RegularExpressions;
 namespace S100Framework.Applications.Singletons
 {
 
-
     public class SpatialAssociations
     {
         const int P_QUAPOS_approximate = 4;
@@ -36,7 +35,6 @@ namespace S100Framework.Applications.Singletons
                 var feature = (Feature)cursor.Current;
                 var plts_spatialattributel = new PLTS_SpatialAttributeL(feature);
 
-
                 var shape = feature.GetShape();
 
                 Polyline[] polylines = [];
@@ -47,7 +45,6 @@ namespace S100Framework.Applications.Singletons
                 }
                 else
                     throw new Exception($"Share geometry type not supported ({shape.GeometryType})");
-
 
                 foreach (var p in polylines) {
                     var quapos = plts_spatialattributel.P_QUAPOS.HasValue ? plts_spatialattributel.P_QUAPOS.Value : P_QUAPOS_approximate;
@@ -115,8 +112,6 @@ namespace S100Framework.Applications.Singletons
             }
         }
 
-
     }
-
 
 }

@@ -26,7 +26,6 @@ namespace S100Framework.Applications
                 //        lights.Add(obj);
                 //    }
                 //}
-                
 
                 //var light = lights.First();
                 // TODO: evaluate light sectors based on height. Assume same height for now and take data from first.
@@ -121,13 +120,12 @@ namespace S100Framework.Applications
                 if (featureName is not null)
                     instance.featureName = featureName;
 
-
                 DateHelper.TryGetFixedDateRange(current.DATSTA(), current.DATEND(), out var dateRange);
                 if (dateRange != default) {
                     instance.fixedDateRange = dateRange;
                 }
 
-                // flareBearing is not populated. New field.                     
+                // flareBearing is not populated. New field.
                 if (current.HEIGHT_HasValue()) {
                     instance.height = current.HEIGHT() != -32767m ? current.HEIGHT() : null;
                 }
@@ -172,7 +170,7 @@ namespace S100Framework.Applications
                 }
 
                 var verticalDatum = ImporterNIS.GetVerticalDatum(current.VERDAT(), current.SHAPE()!);
-                if (verticalDatum != null) {                    
+                if (verticalDatum != null) {
                     var update = true;
                     foreach (var elm in VerticalDatums.Instance.Touch(current.SHAPE()!)) {
                         if (elm.Item2.value == verticalDatum.value) {
@@ -243,7 +241,7 @@ namespace S100Framework.Applications
                         instance.verticalDatum = verticalDatum.value;
                 }
 
-                // flareBearing is not populated. New field.    
+                // flareBearing is not populated. New field.
                 if (current.HEIGHT_HasValue()) {
                     instance.height = current.HEIGHT() != -32767m ? current.HEIGHT() : null;
                 }
@@ -291,7 +289,7 @@ namespace S100Framework.Applications
                     instance.fixedDateRange = dateRange;
                 }
 
-                // flareBearing is not populated. New field.                            
+                // flareBearing is not populated. New field.
                 if (current.HEIGHT_HasValue()) {
                     instance.height = current.HEIGHT() != -32767m ? current.HEIGHT() : null;
                 }
@@ -383,4 +381,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

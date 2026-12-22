@@ -23,7 +23,6 @@ namespace S100Framework.Applications
 
             var recordCount = 0;
 
-
             while (cursor.MoveNext()) {
                 recordCount += 1;
 

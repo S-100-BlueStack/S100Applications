@@ -9,7 +9,6 @@ namespace S100Framework.Applications.Singletons
 
         private readonly List<(Geometry, S100FC.S101.SimpleAttributes.verticalDatum)> _polygons = [];
 
-
         internal static void Initialize() {
             //if (_instance != null) {
             //    throw new InvalidOperationException("Subtypes has already been initialized.");
@@ -35,7 +34,6 @@ namespace S100Framework.Applications.Singletons
                 return _instance!;
             }
         }
-
 
         /// <summary>
         /// Adds a polygon geometry to the collection.
@@ -65,5 +63,3 @@ namespace S100Framework.Applications.Singletons
 
     }
 }
-
-

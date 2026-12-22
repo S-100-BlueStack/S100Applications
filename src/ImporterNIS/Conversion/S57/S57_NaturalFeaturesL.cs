@@ -26,9 +26,7 @@ namespace S100Framework.Applications
 
             using var cursor = naturalFeaturesL.Search(filter, true);
 
-
             var recordCount = 0;
-
 
             while (cursor.MoveNext()) {
                 recordCount += 1;
@@ -51,12 +49,9 @@ namespace S100Framework.Applications
                     throw new Exception("Ups. Not supported");
                 }
 
-
-
                 var fcSubtype = current.FCSUBTYPE ?? default;
                 var plts_comp_scale = current.PLTS_COMP_SCALE ?? default;
                 var longname = current.LNAM ?? Strings.UNKNOWN;
-
 
                 switch (fcSubtype) {
                     case 1: { // LNDARE_LandArea
@@ -73,8 +68,6 @@ namespace S100Framework.Applications
                                     instance.scaleMinimum = scamin.Value;
                             }
 
-
-
                             if (current.CONDTN.HasValue) {
                                 instance.condition = GetCondition(current.CONDTN.Value)?.value;
                             }
@@ -90,7 +83,6 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
 
-
                             buffer["attributebindings"] = instance.Flatten();
                             buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
                             SetShape(buffer, current.SHAPE); buffer["sourceIdentifier"] = instance.sourceIdentifier;
@@ -105,9 +97,7 @@ namespace S100Framework.Applications
                                 relatedEquipment?.CreateRelatedLineEquipment(current, instance, featureN);
                             }
 
-
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GLOBALID, name);
-
 
                             Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
 
@@ -128,8 +118,6 @@ namespace S100Framework.Applications
                                     instance.scaleMinimum = scamin.Value;
                             }
 
-
-
                             if (current.ELEVAT != default) {
                                 instance.elevation = current.ELEVAT ?? default;
                             }
@@ -145,7 +133,6 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
 
-
                             buffer["attributebindings"] = instance.Flatten();
                             buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
                             SetShape(buffer, current.SHAPE); buffer["sourceIdentifier"] = instance.sourceIdentifier;
@@ -158,9 +145,7 @@ namespace S100Framework.Applications
                                 relatedEquipment?.CreateRelatedLineEquipment(current, instance, featureN);
                             }
 
-
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GLOBALID, name);
-
 
                             Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
 
@@ -168,7 +153,6 @@ namespace S100Framework.Applications
                         break;
                     case 10: { // RAPIDS_Rapids
                             throw new NotImplementedException($"No RAPIDS_Rapids in DK or GL. {tableName}");
-
 
                         }
                     case 15: { // RIVERS_River
@@ -199,7 +183,6 @@ namespace S100Framework.Applications
 
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
-
 
                             buffer["attributebindings"] = instance.Flatten();
                             buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
@@ -271,7 +254,6 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
 
-
                             buffer["attributebindings"] = instance.Flatten();
                             buffer["informationbindings"] = System.Text.Json.JsonSerializer.Serialize(instance.GetInformationBindings(), jsonSerializerOptions);
                             SetShape(buffer, current.SHAPE); buffer["sourceIdentifier"] = instance.sourceIdentifier;
@@ -296,7 +278,6 @@ namespace S100Framework.Applications
                         }
                     case 30: { // WATFAL_Waterfall
                             throw new NotImplementedException($"No WATFAL_Waterfall in DK or GL. {tableName}");
-
 
                         }
                     default:

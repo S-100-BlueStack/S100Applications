@@ -43,7 +43,6 @@ namespace S100Framework.Applications
             using var cursor = culturalFeaturesA.Search(filter, true);
             int recordCount = 0;
 
-
             while (cursor.MoveNext()) {
                 recordCount += 1;
 
@@ -80,7 +79,7 @@ namespace S100Framework.Applications
                             if (featureName is not null)
                                 instance.featureName = featureName;
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (!string.IsNullOrEmpty(current.SORDAT)) {
                                 if (DateHelper.TryConvertSordat(current.SORDAT, out var reportedDate)) {
@@ -122,7 +121,7 @@ namespace S100Framework.Applications
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                            var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                            var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
@@ -134,7 +133,6 @@ namespace S100Framework.Applications
 
                     case 5: { // BRIDGE_Bridge  // SPANS
                               //var instance = new Bridge();
-
 
                             bool openingBridge = false;
                             List<bridgeFunction> bridgeFunctionValue = [];
@@ -210,7 +208,6 @@ namespace S100Framework.Applications
                                         uncertaintyFixed = current.VERACC.Value != -32767m ? current.VERACC.Value : null,
                                     };
 
-
                                     instance = new SpanOpening() {
                                         verticalClearanceClosed = new verticalClearanceClosed() {
                                             verticalClearanceValue = current.VERCCL.HasValue && current.VERCCL.Value != -32767m ? current.VERCCL!.Value : default(decimal?),
@@ -243,7 +240,6 @@ namespace S100Framework.Applications
                                     horizontalDistanceUncertainty = current.HORACC.HasValue && current.HORACC.Value != -32767m ? current.HORACC!.Value : default(decimal?),
                                 };
 
-
                                 DateHelper.TryGetFixedDateRange(current.DATSTA, current.DATEND, out var dateRange);
                                 if (dateRange != default) {
                                     instance.fixedDateRange = dateRange;
@@ -273,7 +269,7 @@ namespace S100Framework.Applications
                                 SetShape(buffer, current.SHAPE);
                                 SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                                var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                                var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                                 var name = featureN.UID();
 
                                 instance.AddInformationBindings(name, instance.GetInformationBindings());
@@ -342,7 +338,7 @@ namespace S100Framework.Applications
                                 SetShape(buffer, current.SHAPE);
                                 SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                                var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                                var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                                 var name = featureN.UID();
 
                                 instance.AddInformationBindings(name, instance.GetInformationBindings());
@@ -379,7 +375,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (current.CONRAD.HasValue) {
                                 instance.radarConspicuous = current.CONRAD.Value == 2 ? false : true;
@@ -436,7 +432,7 @@ namespace S100Framework.Applications
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                            var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                            var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
@@ -488,7 +484,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             // TODO: multiplicity of features
 
@@ -552,7 +548,7 @@ namespace S100Framework.Applications
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                            var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                            var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
@@ -599,7 +595,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (current.LIFCAP.HasValue) {
                                 instance.liftingCapacity = current.LIFCAP.Value;
@@ -686,7 +682,7 @@ namespace S100Framework.Applications
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                            var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                            var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
@@ -733,7 +729,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -749,7 +745,6 @@ namespace S100Framework.Applications
                                 instance.status = GetStatus(current.STATUS);
                             }
 
-
                             if (current.VERLEN.HasValue) {
                                 instance.verticalLength = current.VERLEN.Value != -32767m ? current.VERLEN.Value : null;
                             }
@@ -760,7 +755,6 @@ namespace S100Framework.Applications
                             if (current.CONVIS.HasValue /*&& current.CONVIS.Value != -32767*/) {
                                 instance.visualProminence = EnumHelper.GetEnumValue(current.CONVIS.Value);
                             }
-
 
                             if (current.PLTS_COMP_SCALE.HasValue && current.SHAPE != null) {
                                 string subtype = "";
@@ -785,7 +779,7 @@ namespace S100Framework.Applications
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                            var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                            var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
@@ -817,7 +811,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -872,8 +866,6 @@ namespace S100Framework.Applications
                             instance.inTheWater = pontoons is not null ? GeometryEngine.Instance.Within(current!.SHAPE!, pontoons) : false;
                             //instance.inTheWater = !LandAreas.Instance.Touch(current!.SHAPE!).Any();
 
-
-
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
@@ -882,7 +874,7 @@ namespace S100Framework.Applications
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                            var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                            var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
@@ -895,7 +887,7 @@ namespace S100Framework.Applications
                     case 35: { // LNDMRK_Landmark
                             var instance = ImporterNIS.Build("LNDMRK", feature);
 
-                            if(instance is WindTurbine windturbine) {
+                            if (instance is WindTurbine windturbine) {
                                 buffer["ps"] = ps101;
                                 buffer["code"] = windturbine.GetType().Name;
                                 buffer["sourceIdentifier"] = windturbine.sourceIdentifier;
@@ -911,7 +903,7 @@ namespace S100Framework.Applications
                                 ConversionAnalytics.Instance.AddConverted(tableName, current.GLOBALID, windturbineFeature.UID() ?? "Unknown structure name");
                                 Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(windturbine, jsonSerializerOptions));
                             }
-                            if(instance is Landmark landmark) {
+                            if (instance is Landmark landmark) {
                                 landmark.inTheWater = pontoons is not null ? GeometryEngine.Instance.Within(current!.SHAPE!, pontoons) : false;
                                 //instance.inTheWater = !LandAreas.Instance.Touch(current!.SHAPE!).Any();
 
@@ -966,7 +958,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (current.PRODCT != null) {
                                 var product = EnumHelper.GetEnumValues(current.PRODCT);
@@ -1026,7 +1018,7 @@ namespace S100Framework.Applications
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                            var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                            var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
@@ -1075,7 +1067,7 @@ namespace S100Framework.Applications
 
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             // TODO: multiplicityOfFeatures
 
@@ -1141,7 +1133,7 @@ namespace S100Framework.Applications
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                            var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                            var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
@@ -1166,7 +1158,7 @@ namespace S100Framework.Applications
                             if (featureName is not null)
                                 instance.featureName = featureName;
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -1207,7 +1199,7 @@ namespace S100Framework.Applications
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                            var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                            var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
@@ -1228,7 +1220,7 @@ namespace S100Framework.Applications
                             if (featureName is not null)
                                 instance.featureName = featureName;
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -1274,7 +1266,7 @@ namespace S100Framework.Applications
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                            var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                            var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
@@ -1322,7 +1314,7 @@ namespace S100Framework.Applications
                                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
                             }
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             // TODO: multiplicityOfFeatures
 
@@ -1392,7 +1384,7 @@ namespace S100Framework.Applications
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                            var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                            var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
@@ -1418,7 +1410,7 @@ namespace S100Framework.Applications
                                 horizontalDistanceUncertainty = current.HORACC.HasValue && current.HORACC.Value != -32767m ? current.HORACC!.Value : default(decimal?),
                             };
 
-                            
+                            // TODO: interoperabilityIdentifier
 
                             if (!string.IsNullOrEmpty(current.SORDAT)) {
                                 if (DateHelper.TryConvertSordat(current.SORDAT, out var reportedDate)) {
@@ -1443,7 +1435,6 @@ namespace S100Framework.Applications
                                 //verticalClearanceValue = current.VERCLR.HasValue && current.VERCLR.Value != -32767m ? current.VERCLR.Value : default(decimal?),
                                 verticalClearanceValue = current.VERCCL.HasValue && current.VERCCL.Value != -32767m ? current.VERCCL.Value : default(decimal?),
                             };
-
 
                             var verticalDatum = ImporterNIS.GetVerticalDatum(current.VERDAT, current.SHAPE!);
                             if (verticalDatum != null) {
@@ -1482,7 +1473,7 @@ namespace S100Framework.Applications
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
-                            var featureN = featureClass.CreateRow(buffer); if(buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                            var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());

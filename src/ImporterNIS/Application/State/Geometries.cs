@@ -14,9 +14,7 @@ namespace VortexLoader.Singletons
     internal class Geometries
     {
 
-        internal static List<GeometryResult> GetTouchingOrIntersectingGeometries(
-                List<GeometryResult> geometries,
-                Geometry polygon) {
+        internal static List<GeometryResult> GetTouchingOrIntersectingGeometries(List<GeometryResult> geometries, Geometry polygon) {
             if (polygon == null)
                 throw new ArgumentNullException(nameof(polygon));
 
@@ -28,9 +26,7 @@ namespace VortexLoader.Singletons
                 .ToList();
         }
 
-        internal static List<Geometry> EraseTouchingParts(
-            List<Geometry> inputPolygons,
-            List<Geometry> clipPolygons) {
+        internal static List<Geometry> EraseTouchingParts(List<Geometry> inputPolygons, List<Geometry> clipPolygons) {
             var geometryResult = new List<Geometry>();
 
             foreach (var inputPolygon in inputPolygons) {
@@ -101,7 +97,7 @@ namespace VortexLoader.Singletons
         //            if (!(modifiedPolygon == null || modifiedPolygon.IsEmpty)) {
         //                geometryResult.Add(new GeometryResult() {
         //                    Geometry = modifiedPolygon,
-        //                    FieldName_FieldValue = 
+        //                    FieldName_FieldValue =
         //                });
         //            }
 
@@ -231,8 +227,6 @@ namespace VortexLoader.Singletons
         //    return result;
         //}
 
-
-
         public class RingGrouping
         {
 
@@ -249,7 +243,6 @@ namespace VortexLoader.Singletons
                     if (this.OuterRing.Parts.Count != 1) {
                         throw new NotSupportedException("Building single polygon from multiple outer parts is not supported.");
                     }
-
 
                     builder.AddPart(this.OuterRing.Parts[0]);
 
@@ -334,7 +327,6 @@ namespace VortexLoader.Singletons
 
             //    return result;
 
-
             //    //IList<Geometry> polygonsInClip = new List<Geometry>();
             //    //using RowCursor cursor = sourcePolygons.Search(default,false);
 
@@ -347,11 +339,6 @@ namespace VortexLoader.Singletons
             //    //        }
             //    //    }
             //    //}
-
-
-
-
-
 
             //    //using var cursor = sourcePolygons.Search(default, true);
 
@@ -367,7 +354,6 @@ namespace VortexLoader.Singletons
 
             //}
 
-
             //public List<long> GetFeaturesWithCentroidWithin(FeatureLayer featureLayer, Geometry polygon) {
             //    var matchingObjectIds = new List<long>();
 
@@ -382,12 +368,10 @@ namespace VortexLoader.Singletons
             //    Multipoint multipoint = MultipointBuilderEx.CreateMultipoint(coords2D, SpatialReferences.WGS84);
 
             //    IReadOnlyList<Geometry> result = GeometryEngine.Instance.MultipartToSinglePart(multipoint);
-            //    // result.Count = 4, 
-
+            //    // result.Count = 4,
 
             //    // 'explode' a multipart polygon
             //    result = GeometryEngine.Instance.MultipartToSinglePart(geometry);
-
 
             //    // create a bag of geometries
             //    Polygon polygon = PolygonBuilderEx.CreatePolygon(coords2D, SpatialReferences.WGS84);
@@ -397,8 +381,6 @@ namespace VortexLoader.Singletons
 
             //    result = GeometryEngine.Instance.MultipartToSinglePart(bag);
             //}
-
-
 
         }
     }

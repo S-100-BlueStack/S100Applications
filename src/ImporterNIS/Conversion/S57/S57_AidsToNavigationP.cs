@@ -23,7 +23,6 @@ namespace S100Framework.Applications
 
             using var buffer = featureClass.CreateRowBuffer();
 
-
             var orgWhereClause = filter.WhereClause.Clone().ToString();
 
             //filter.WhereClause += " AND globalid in ('{FF531488-02BE-496F-91D5-7E6FEDCB0CD1}')";
@@ -35,7 +34,6 @@ namespace S100Framework.Applications
 
             int recordCount = 0;
             var _slaves = new Dictionary<Guid, string>();
-
 
             var topmarks = source.LoadTopmarks();
 
@@ -55,7 +53,6 @@ namespace S100Framework.Applications
 
                 //if (objectid == 5) System.Diagnostics.Debugger.Break();
                 //if (objectid == 340) System.Diagnostics.Debugger.Break();
-
 
                 //if (Guid.Parse("{dc6358fa-ce00-44f1-9630-3b04700117b0}").Equals(globalid)) System.Diagnostics.Debugger.Break();
 
@@ -113,6 +110,8 @@ namespace S100Framework.Applications
                                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
                             }
 
+                            // TODO: interoperabilityidentifier
+
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
                             }
@@ -143,7 +142,7 @@ namespace S100Framework.Applications
                                 if (status != null && status.Any())
                                     instance.status = status;
                             }
-                            
+
                             var _ = current.GetTopMark<CardinalBeacon>(topmarks);
                             if (_ != null) {
                                 instance.topmark = _.Value.topmark;
@@ -156,7 +155,6 @@ namespace S100Framework.Applications
                             if (current.CONVIS.HasValue /*&& current.CONVIS.Value != -32767*/) {
                                 instance.visualProminence = EnumHelper.GetEnumValue(current.CONVIS.Value);
                             }
-
 
                             if (current.PICREP != default) {
                                 instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
@@ -180,7 +178,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -188,7 +186,7 @@ namespace S100Framework.Applications
                             using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                             var name = featureN.UID();
 
-                            instance.AddInformationBindings(name, instance.GetInformationBindings());                            
+                            instance.AddInformationBindings(name, instance.GetInformationBindings());
 
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
@@ -235,6 +233,8 @@ namespace S100Framework.Applications
                             if (current.HEIGHT.HasValue) {
                                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
                             }
+
+                            // TODO: interoperabilityidentifier
 
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
@@ -303,7 +303,6 @@ namespace S100Framework.Applications
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
                             buffer["attributebindings"] = instance.Flatten();
-                            
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -363,7 +362,7 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
-                                                        
+                            // TODO: interoperabilityidentifier
                             if (current.HEIGHT.HasValue) {
                                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
                             }
@@ -437,7 +436,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -499,6 +498,8 @@ namespace S100Framework.Applications
                                 instance.height = default(decimal?);
                             }
 
+                            // TODO: interoperabilityidentifier
+
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
                             }
@@ -554,7 +555,6 @@ namespace S100Framework.Applications
                                     instance.scaleMinimum = scamin.Value;
                             }
 
-
                             var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
                             instance.information = result.information.ToArray();
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
@@ -566,7 +566,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -632,6 +632,8 @@ namespace S100Framework.Applications
                                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
                             }
 
+                            // TODO: interoperabilityidentifier
+
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
                             }
@@ -687,7 +689,6 @@ namespace S100Framework.Applications
                                     instance.scaleMinimum = scamin.Value;
                             }
 
-
                             var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
                             instance.information = result.information.ToArray();
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
@@ -700,7 +701,7 @@ namespace S100Framework.Applications
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
                             buffer["attributebindings"] = instance.Flatten();
-                            
+
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
@@ -752,6 +753,8 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
+                            // TODO: interoperabilityidentifier
+
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
                             }
@@ -795,11 +798,9 @@ namespace S100Framework.Applications
                                     instance.scaleMinimum = scamin.Value;
                             }
 
-
                             var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
                             instance.information = result.information.ToArray();
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
-
 
                             if (current.PICREP != default) {
                                 instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
@@ -808,7 +809,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -861,7 +862,7 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
-                            
+                            // TODO: interoperabilityidentifier
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -903,11 +904,9 @@ namespace S100Framework.Applications
                                     instance.scaleMinimum = scamin.Value;
                             }
 
-
                             var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
                             instance.information = result.information.ToArray();
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
-
 
                             if (current.PICREP != default) {
                                 instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
@@ -917,7 +916,7 @@ namespace S100Framework.Applications
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
                             buffer["attributebindings"] = instance.Flatten();
-                            
+
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
@@ -963,7 +962,7 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
-                            
+                            // TODO: interoperabilityidentifier
 
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
@@ -1008,11 +1007,9 @@ namespace S100Framework.Applications
                                     instance.scaleMinimum = scamin.Value;
                             }
 
-
                             var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
                             instance.information = result.information.ToArray();
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
-
 
                             if (current.PICREP != default) {
                                 instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
@@ -1021,7 +1018,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -1075,7 +1072,7 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
-                            
+                            // TODO: interoperabilityidentifier
 
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
@@ -1120,11 +1117,9 @@ namespace S100Framework.Applications
                                     instance.scaleMinimum = scamin.Value;
                             }
 
-
                             var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
                             instance.information = result.information.ToArray();
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
-
 
                             if (current.PICREP != default) {
                                 instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
@@ -1133,7 +1128,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -1182,7 +1177,7 @@ namespace S100Framework.Applications
                                 instance.fixedDateRange = dateRange;
                             }
 
-                            
+                            // TODO: interoperabilityidentifier
 
                             if (current.MARSYS.HasValue) {
                                 instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
@@ -1227,11 +1222,9 @@ namespace S100Framework.Applications
                                     instance.scaleMinimum = scamin.Value;
                             }
 
-
                             var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
                             instance.information = result.information.ToArray();
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
-
 
                             if (current.PICREP != default) {
                                 instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
@@ -1240,7 +1233,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -1263,7 +1256,7 @@ namespace S100Framework.Applications
                             {
                                 /*
                                     Instances of BOYSPP having attributes CATSPM = 27, COLOUR = 5,6 or 6,5 and COLPAT = 2 will
-                                    be converted to an instance of Emergency Wreck Marking Buoy (see clause 12.4.1.1).                               
+                                    be converted to an instance of Emergency Wreck Marking Buoy (see clause 12.4.1.1).
                                  */
                                 if (current.CATSPM is not null && current.CATSPM.Contains("27")) {
                                     if ((current.COLOUR == "5,6" || current.COLOUR == "6,5") && current.COLPAT == "2") {
@@ -1296,7 +1289,7 @@ namespace S100Framework.Applications
                                             instance.fixedDateRange = dateRange;
                                         }
 
-                                        
+                                        // TODO: interoperabilityidentifier
 
                                         if (current.MARSYS.HasValue) {
                                             instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
@@ -1311,7 +1304,7 @@ namespace S100Framework.Applications
                                         if (current.CONRAD.HasValue) {
                                             instance.radarConspicuous = current.CONRAD.Value == 2 ? false : true;
                                         }
-                                        
+
                                         var _ = current.GetTopMark<SpecialPurposeGeneralBuoy>(topmarks);
                                         if (_ != null) {
                                             instance.topmark = _.Value.topmark;
@@ -1335,7 +1328,6 @@ namespace S100Framework.Applications
                                         var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
                                         instance.information = result.information.ToArray();
                                         instance.SetInformationBindings(result.InformationBindings.ToArray());
-
 
                                         if (current.PICREP != default) {
                                             instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
@@ -1376,7 +1368,6 @@ namespace S100Framework.Applications
 
                                 if (current.CATSPM != default) {
 
-
                                     var catspms = current.CATSPM.Split(',');
 
                                     if (catspms.Contains("13")) {
@@ -1409,7 +1400,7 @@ namespace S100Framework.Applications
                                     instance.fixedDateRange = dateRange;
                                 }
 
-                                
+                                // TODO: interoperabilityidentifier
 
                                 if (current.MARSYS.HasValue) {
                                     instance.marksNavigationalSystemOf = EnumHelper.GetEnumValue(current.MARSYS.Value);
@@ -1454,11 +1445,9 @@ namespace S100Framework.Applications
                                         instance.scaleMinimum = scamin.Value;
                                 }
 
-
                                 var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
                                 instance.information = result.information.ToArray();
                                 instance.SetInformationBindings(result.InformationBindings.ToArray());
-
 
                                 if (current.PICREP != default) {
                                     instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
@@ -1467,7 +1456,7 @@ namespace S100Framework.Applications
                                 buffer["ps"] = ps101;
                                 buffer["code"] = instance.GetType().Name;
                                 buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                                buffer["attributebindings"] = instance.Flatten();                                
+                                buffer["attributebindings"] = instance.Flatten();
 
                                 SetShape(buffer, current.SHAPE);
                                 SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -1493,7 +1482,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -1586,7 +1575,7 @@ namespace S100Framework.Applications
                                 buffer["ps"] = ps101;
                                 buffer["code"] = instance.GetType().Name;
                                 buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                                buffer["attributebindings"] = instance.Flatten();                                
+                                buffer["attributebindings"] = instance.Flatten();
 
                                 SetShape(buffer, current.SHAPE);
                                 SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -1638,7 +1627,7 @@ namespace S100Framework.Applications
                                 instance.horizontalWidth = current.HORWID.Value;
                             }
 
-                            
+                            // TODO: interoperabilityidentifier
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -1683,7 +1672,6 @@ namespace S100Framework.Applications
                                     instance.scaleMinimum = scamin.Value;
                             }
 
-
                             var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
                             instance.information = result.information.ToArray();
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
@@ -1695,7 +1683,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -1747,7 +1735,7 @@ namespace S100Framework.Applications
                                 instance.horizontalWidth = current.HORWID.Value;
                             }
 
-                            
+                            // TODO: interoperabilityidentifier
 
                             if (current.NATCON != default) {
                                 var natureOfConstruction = EnumHelper.GetEnumValues(current.NATCON);
@@ -1787,7 +1775,6 @@ namespace S100Framework.Applications
                                     instance.scaleMinimum = scamin.Value;
                             }
 
-
                             var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
                             instance.information = result.information.ToArray();
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
@@ -1799,7 +1786,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -1829,7 +1816,7 @@ namespace S100Framework.Applications
                                 instance.height = current.HEIGHT.Value != -32767m ? current.HEIGHT.Value : null;
                             }
 
-                            
+                            // TODO: interoperabilityidentifier
 
                             DateHelper.TryGetPeriodicDateRange(current.PERSTA, current.PEREND, out var periodicDateRange);
                             if (periodicDateRange != default) {
@@ -1851,7 +1838,6 @@ namespace S100Framework.Applications
                                     instance.scaleMinimum = scamin.Value;
                             }
 
-
                             var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
                             instance.information = result.information.ToArray();
                             instance.SetInformationBindings(result.InformationBindings.ToArray());
@@ -1859,7 +1845,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();                            
+                            buffer["attributebindings"] = instance.Flatten();
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -1926,7 +1912,7 @@ namespace S100Framework.Applications
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
                             buffer["attributebindings"] = instance.Flatten();
-                            
+
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
 
@@ -2002,7 +1988,7 @@ namespace S100Framework.Applications
                         master = Guid.Parse(Convert.ToString(search.Current["SRC_UID"])!);
                         if (search.MoveNext())
                             Logger.Current.Warning("FREL, multiple entries: {whereclause}", $"DEST_SUB = 'LIGHTS_Light' And DEST_UID = '{uuid}'");
-                    }                    
+                    }
                 }
 
                 AidsToNavigationP[] lights = [];
@@ -2046,7 +2032,7 @@ namespace S100Framework.Applications
                     process = [(lights[0], lights)];
                 }
                 if (lights.Count() > 1) {
-                    foreach(var e in lights.GroupBy(e=> e.ToToken())) {
+                    foreach (var e in lights.GroupBy(e => e.ToToken())) {
                         process = [.. process, (e.First(), [.. e])];
                     }
                 }
@@ -2066,7 +2052,7 @@ namespace S100Framework.Applications
 
                         //if (p.lights.Count() > 1) System.Diagnostics.Debugger.Break();
 
-                        var instance = (LightSectored)ImporterNIS.LIGHTS(f, p.lights.OrderBy(e=>e.SECTR1).ThenBy(e=>e.SECTR2).ToArray());
+                        var instance = (LightSectored)ImporterNIS.LIGHTS(f, p.lights.OrderBy(e => e.SECTR1).ThenBy(e => e.SECTR2).ToArray());
 
                         buffer["ps"] = ps101;
                         buffer["code"] = instance.GetType().Name;
@@ -2135,12 +2121,6 @@ namespace S100Framework.Applications
             };
         }
 
-
-
-
-
-
-
         /// <summary>
         /// Take all sectored lights related to this instance and convert them into one sector characteristics
         /// </summary>
@@ -2195,7 +2175,7 @@ namespace S100Framework.Applications
                             colours = GetColours(light.COLOUR)!;
                         }
 
-                        //if (light.SECTR1 != null && light.SECTR2 != null) { 
+                        //if (light.SECTR1 != null && light.SECTR2 != null) {
                         var lightSector = new lightSector();
 
                         int[] permitedValues = lightSector.attributeBindingsCatalogue.Single(e => e.attribute.Equals("lightVisibility")).permitedValues!;
@@ -2206,7 +2186,6 @@ namespace S100Framework.Applications
 
                         if (light.VALNMR.HasValue)
                             lightSector.valueOfNominalRange = light.VALNMR == -32767m ? null : light.VALNMR;
-
 
                         if (light.SECTR1 != null && light.SECTR2 != null) {
                             lightSector.sectorLimit = new sectorLimit() {
@@ -2253,4 +2232,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

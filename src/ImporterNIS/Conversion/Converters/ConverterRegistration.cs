@@ -3,7 +3,6 @@
 using S100FC.S101.FeatureTypes;
 using S100Framework.Applications.S57.esri;
 
-
 namespace S100Framework.Applications
 {
     internal static partial class ImporterNIS
@@ -34,7 +33,6 @@ namespace S100Framework.Applications
             _converterRegistry.Register<OffshoreInstallationsP, LightSectored>(Converters.CreateLightSectored);
             _converterRegistry.Register<OffshoreInstallationsP, RadarTransponderBeacon>(Converters.CreateRadarTransponderBeacon);
             _converterRegistry.Register<OffshoreInstallationsP, FogSignal>(Converters.CreateFogSignal);
-
 
         }
     }

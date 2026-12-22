@@ -69,7 +69,6 @@ namespace S100Framework.Applications
                     instance.valueOfSounding = null;
             }
 
-
             if (current.VERLEN_HasValue()) {
                 instance.verticalLength = current.VERLEN() != -32767m ? current.VERLEN() : null;
             }
@@ -107,11 +106,10 @@ namespace S100Framework.Applications
                     instance.waterLevelEffect = waterLevelEffect;
             }
 
-            // TODO: HEIGHT                            
+            // TODO: HEIGHT
             if (instance.waterLevelEffect == 1 || instance.waterLevelEffect == 2) {
                 /* The attribute height must be populated for Marine Farm/Culture features having attribute water level
                    effect = 1 (partly submerged at high water) or 2 (always dry). */
-
 
             }
 
@@ -126,7 +124,6 @@ namespace S100Framework.Applications
                     instance.scaleMinimum = scamin!.Value;
             }
 
-
             var result = ImporterNIS.AddInformation(current.GetObjectID(), current.TableName(), current.NTXTDS(), current.TXTDSC(), current.INFORM(), current.NINFOM());
             instance.information = [.. result.information];
             instance.SetInformationBindings(result.InformationBindings.ToArray());
@@ -135,4 +132,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

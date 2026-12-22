@@ -12,7 +12,6 @@ namespace S100Framework.Applications
         private static CautionArea CTNARE(Feature current) {
             var instance = new CautionArea();
 
-
             if (current.CONDTN_HasValue()) {
                 instance.condition = GetCondition(current.CONDTN()!.Value)?.value;
             }
@@ -55,4 +54,3 @@ namespace S100Framework.Applications
         }
     }
 }
-

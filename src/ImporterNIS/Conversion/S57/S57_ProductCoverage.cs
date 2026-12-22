@@ -301,8 +301,8 @@ namespace S100Framework.Applications
                     ((S100FC.S128.FeatureAssociation.ProductMapping)productMappingS101theReference.association!).categoryOfProductMapping = 2;  //  Lower Priority Alternative
                     s101.Store();
 
-                    featureBinding[] featureBindingsS101 = [productMappingS101theReference];                    
-                    
+                    featureBinding[] featureBindingsS101 = [productMappingS101theReference];
+
                     using var featurebinding = featurebindings.CreateRowBuffer();
                     foreach (var e in featureBindingsS101) {
                         AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
