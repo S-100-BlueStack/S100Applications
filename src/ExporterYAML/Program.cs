@@ -324,6 +324,9 @@ namespace S100Framework.Applications
                     var definitionTables = source.GetDefinitions<TableDefinition>();
                     var definitionFeatures = source.GetDefinitions<FeatureClassDefinition>();
 
+                    using var featurebindings = source.OpenDataset<Table>(definitionTables.Single(e => syntax.ParseTableName(e.GetName()).Item3.Equals("featurebinding")).GetName());
+                    using var informationbindings = source.OpenDataset<Table>(definitionTables.Single(e => syntax.ParseTableName(e.GetName()).Item3.Equals("informationbinding")).GetName());
+
                     try {
                         var supportFiles = new Dictionary<string, string>();
 
@@ -695,8 +698,6 @@ namespace S100Framework.Applications
                             ;
                         }
 
-                        //filter.SubFields = "OBJECTID,UID,GLOBALID,CODE,attributeBindings,informationBindings,featureBindings";
-
                         // InformationTypes
                         var informationTypes = new List<S100FC.YAML.Information>();
                         var informationsTypesAdded = new HashSet<string>();
@@ -822,7 +823,7 @@ namespace S100Framework.Applications
                             if (selection.ContainsKey(tableName.ToLowerInvariant()) && selection[tableName.ToLowerInvariant()].Any()) {
                                 using var cursor = fc.Search(new QueryFilter {
                                     WhereClause = $"OBJECTID IN ({string.Join(',', selection[tableName.ToLowerInvariant()])})",
-                                    SubFields = "OBJECTID,GLOBALID,CODE,attributeBindings,informationBindings,featureBindings,SHAPE",
+                                    SubFields = "OBJECTID,GLOBALID,CODE,attributeBindings,SHAPE",
                                 }, true);
 
                                 while (cursor.MoveNext()) {
@@ -890,7 +891,7 @@ namespace S100Framework.Applications
 
                                             var filenames = S100FC.YAML.Extensions.GetFileNames(json);
 
-                                            if (geometry.Length > 1) System.Diagnostics.Debugger.Break();
+                                            //if (geometry.Length > 1) System.Diagnostics.Debugger.Break();
 
                                             var foid = uid.Contains(':') ? $"110:{Guid.Parse(split[0]).ToStableUInt64()}:{split[^1]}" : $"110:{Guid.Parse(uid).ToStableUInt64()}:1";
 
@@ -917,43 +918,39 @@ namespace S100Framework.Applications
                                             };
 
                                             // Information Associations
-                                            if (!current.IsNull("informationbindings")) {
-                                                var informationBindingsJson = Convert.ToString(current["informationbindings"])!;
-                                                var informationBindings = AttributeFlattenExtensions.UnflattenInformationBindings(informationBindingsJson);
+                                            var informationBindings = informationbindings.InformationBindings(current.GetGlobalID());
+                                            if (informationBindings != default && informationBindings.Any()) {
+                                                foreach (var binding in informationBindings) {
+                                                    var roleType = binding.roleType;
 
-                                                if (informationBindings != default && informationBindings.Any()) {
-                                                    foreach (var binding in informationBindings) {
-                                                        var roleType = binding.roleType;
+                                                    var asso = new S100FC.YAML.Association {
+                                                        Name = binding.association!.S100FC_code,
+                                                        Role = binding.role,
+                                                        To = $"{Guid.Parse(binding.informationId).ToStableUInt64()}",
+                                                    };
 
-                                                        var asso = new S100FC.YAML.Association {
-                                                            Name = binding.association!.S100FC_code,
-                                                            Role = binding.role,
-                                                            To = $"{Guid.Parse(binding.informationId).ToStableUInt64()}",
-                                                        };
-
-                                                        // Special case for SpatialAssociation. Add to dictionary for later processing.
-                                                        if (prim != Primitive.Surface && asso.Name.Equals("SpatialAssociation", StringComparison.CurrentCultureIgnoreCase))
-                                                            spatialAssociations.TryAdd(geometry[0], asso);
-                                                        else
-                                                            feature?.AddAssociation(asso);
+                                                    // Special case for SpatialAssociation. Add to dictionary for later processing.
+                                                    if (prim != Primitive.Surface && asso.Name.Equals("SpatialAssociation", StringComparison.CurrentCultureIgnoreCase))
+                                                        spatialAssociations.TryAdd(geometry[0], asso);
+                                                    else
+                                                        feature?.AddAssociation(asso);
 
 
-                                                        var newEntry = informationsTypesAdded.Add(binding.informationId!);
-                                                        if (newEntry) {
-                                                            dataset!.AddInformation(informationTypes.Single(e => e.ID!.Equals($"{Guid.Parse(binding.informationId).ToStableUInt64()}")));
+                                                    var newEntry = informationsTypesAdded.Add(binding.informationId!);
+                                                    if (newEntry) {
+                                                        dataset!.AddInformation(informationTypes.Single(e => e.ID!.Equals($"{Guid.Parse(binding.informationId).ToStableUInt64()}")));
 
-                                                            if (supportFiles.TryGetValue(binding.informationId!, out var filename)) {
+                                                        if (supportFiles.TryGetValue(binding.informationId!, out var filename)) {
 
-                                                                var attachment = source.GetAttachment(filename);
-                                                                if (attachment is not null) {
-                                                                    var base64 = Convert.ToBase64String(attachment.Value.stream.ToArray());
-                                                                    dataset?.Metadata.AddSupportFile(filename, base64);
-                                                                }
-                                                                else {
-                                                                    if (System.Diagnostics.Debugger.IsAttached)
-                                                                        System.Diagnostics.Debugger.Break();
-                                                                    logger.LogError("File not found ({filename})!", filename);
-                                                                }
+                                                            var attachment = source.GetAttachment(filename);
+                                                            if (attachment is not null) {
+                                                                var base64 = Convert.ToBase64String(attachment.Value.stream.ToArray());
+                                                                dataset?.Metadata.AddSupportFile(filename, base64);
+                                                            }
+                                                            else {
+                                                                if (System.Diagnostics.Debugger.IsAttached)
+                                                                    System.Diagnostics.Debugger.Break();
+                                                                logger.LogError("File not found ({filename})!", filename);
                                                             }
                                                         }
                                                     }
@@ -961,36 +958,32 @@ namespace S100Framework.Applications
                                             }
 
                                             // Feature Associations
-                                            if (!current.IsNull("featurebindings")) {
-                                                var featureBindingsJson = Convert.ToString(current["featurebindings"])!;
-                                                var featureBindings = AttributeFlattenExtensions.UnflattenFeatureBindings(featureBindingsJson);
+                                            var featureBindings = featurebindings.FeatureBindings(current.GetGlobalID());
+                                            if (featureBindings != default && featureBindings.Any()) {
+                                                foreach (var binding in featureBindings) {
+                                                    var roleType = binding.roleType;
 
-                                                if (featureBindings != default && featureBindings.Any()) {
-                                                    foreach (var binding in featureBindings) {
-                                                        var roleType = binding.roleType;
+                                                    if (!knownFeatures.Contains(Guid.Parse(binding.featureId))) {
+                                                        //  External the dataset
+                                                        continue;
+                                                    }
 
-                                                        if (!knownFeatures.Contains(Guid.Parse(binding.featureId))) {
-                                                            //  External the dataset
-                                                            continue;
-                                                        }
+                                                    // Skip !association roleType for now
+                                                    if (!roleType.Equals("association"))
+                                                        continue;
 
-                                                        // Skip !association roleType for now
-                                                        if (!roleType.Equals("association"))
-                                                            continue;
+                                                    var asso = new S100FC.YAML.Association {
+                                                        Name = binding.association!.S100FC_code,
+                                                        Role = binding.role,
+                                                        To = $"110:{Guid.Parse(binding.featureId!).ToStableUInt64()}:1"
+                                                    };
 
-                                                        var asso = new S100FC.YAML.Association {
-                                                            Name = binding.association!.S100FC_code,
-                                                            Role = binding.role,
-                                                            To = $"110:{Guid.Parse(binding.featureId!).ToStableUInt64()}:1"
-                                                        };
+                                                    feature?.AddFeatureAssociation(asso);
 
-                                                        feature?.AddFeatureAssociation(asso);
-
-                                                        var noGeometry = featureTypes.SingleOrDefault(e => e.Foid.Equals($"110:{Guid.Parse(binding.featureId!).ToStableUInt64()}:1"));
-                                                        if (noGeometry != null && !featureTypesAdded.Contains(binding.featureId)) {
-                                                            featureTypesAdded.Add(binding.featureId);
-                                                            dataset?.AddFeature(noGeometry);
-                                                        }
+                                                    var noGeometry = featureTypes.SingleOrDefault(e => e.Foid.Equals($"110:{Guid.Parse(binding.featureId!).ToStableUInt64()}:1"));
+                                                    if (noGeometry != null && !featureTypesAdded.Contains(binding.featureId)) {
+                                                        featureTypesAdded.Add(binding.featureId);
+                                                        dataset?.AddFeature(noGeometry);
                                                     }
                                                 }
                                             }
