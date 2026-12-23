@@ -1999,6 +1999,7 @@ namespace S100Framework.Applications
 
                     Store((d) => {
                         using var featurebindings = destination.OpenDataset<Table>(destination.GetName("featurebinding"));
+                        using var informationbindings = destination.OpenDataset<Table>(destination.GetName("informationbinding"));
 
                         using var bufferBridge = surface.CreateRowBuffer();
                         bufferBridge["ps"] = ps101;
@@ -2190,6 +2191,7 @@ namespace S100Framework.Applications
                                 Logger.Current.Debug("{uuid} isCompletyCoveredByLand", name);
 
                             string[] aggregation = [nameof(SpanFixed), nameof(SpanOpening), nameof(Pontoon), nameof(PylonBridgeSupport)];
+                            string[] spans = [nameof(SpanFixed), nameof(SpanOpening)];
 
                             featureBinding[] bridgeFeatureBindings = [];
 
@@ -2215,7 +2217,27 @@ namespace S100Framework.Applications
                                     featurebindings.DeleteRows(new QueryFilter {
                                         WhereClause = $"refId = '{guid:B}'"
                                     });
+                                    informationbindings.DeleteRows(new QueryFilter {
+                                        WhereClause = $"refId = '{guid:B}'"
+                                    });
                                     continue;
+                                }
+
+                                if (spans.Contains(code)) {
+                                    if (landCoverage[compilationscale].Covers((((Feature)current).GetShape()).ToNetTopologySuite())) {
+                                        Logger.Current.Debug("{code}::{uuid} isCompletyCoveredByLand", code, name);
+
+                                        surface.DeleteRows(new QueryFilter {
+                                            WhereClause = $"GlobalID = '{guid:B}'"
+                                        });
+                                        featurebindings.DeleteRows(new QueryFilter {
+                                            WhereClause = $"refId = '{guid:B}'"
+                                        });
+                                        informationbindings.DeleteRows(new QueryFilter {
+                                            WhereClause = $"refId = '{guid:B}'"
+                                        });
+                                        continue;
+                                    }
                                 }
 
                                 var json = current.IsNull("featureBindings") ? "{}" : Convert.ToString(current["featureBindings"])!;
@@ -2607,7 +2629,6 @@ namespace S100Framework.Applications
             }
 #endif
         validate:
-            Logger.Current.Warning("Drawing-index and edition checks are not implemented; these checks have been skipped.");
             Logger.Current.Verbose("Validating...");
             using (var destination = createTargetGeodatabase()) {
                 Logger.Current.Information($"Loading sanity checker");
