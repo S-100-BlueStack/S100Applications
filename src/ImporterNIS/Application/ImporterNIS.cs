@@ -982,6 +982,7 @@ namespace S100Framework.Applications
                         using var fc = d.OpenDataset<FeatureClass>(d.GetName(src_type));
 
                         using var featurebindingTable = destination.OpenDataset<Table>(destination.GetName("featurebinding"));
+                        using var featurebindingCursor = featurebindingTable.CreateInsertCursor();
                         using var featurebindingsBuffer = featurebindingTable.CreateRowBuffer();
 
                         //if (Guid.Parse("{E00C2ACD-4063-4565-8511-22628246B2D1}").Equals(Guid.Parse(src_oids[0])))
@@ -1157,7 +1158,8 @@ namespace S100Framework.Applications
                                         featurebindingsBuffer["refID"] = dest_update.Current.UID();
                                         //featurebindingsBuffer["sourceidentifier"]
 
-                                        featurebindingTable.CreateRow(featurebindingsBuffer);
+                                        featurebindingCursor.Insert(featurebindingsBuffer);
+                                        //featurebindingTable.CreateRow(featurebindingsBuffer);
                                     }
                                 }
 
@@ -1182,9 +1184,12 @@ namespace S100Framework.Applications
                                 featurebindingsBuffer["refID"] = src_update.Current.UID();
                                 //featurebindingsBuffer["sourceidentifier"]
 
-                                featurebindingTable.CreateRow(featurebindingsBuffer);
+                                featurebindingCursor.Insert(featurebindingsBuffer);
+                                //featurebindingTable.CreateRow(featurebindingsBuffer);
                             }
                         }
+
+                        featurebindingCursor.Flush();
                     }
                 }, destination);
             }
