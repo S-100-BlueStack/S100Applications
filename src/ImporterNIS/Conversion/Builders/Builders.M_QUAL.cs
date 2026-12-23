@@ -226,8 +226,10 @@ namespace S100Framework.Applications
                 instance.surveyDateRange = surveyDateRange;
             }
 
+            var compilationscale = current.PLTS_COMP_SCALE()!.Value;
+
             if (ImporterNIS.ContainsBarthyFeatures_UnsurveyedArea(current.SHAPE()!, (Geodatabase)current.GetTable().GetDatastore(), filter.WhereClause)) {
-                if (ImporterNIS.IsCoveredByUNSARE_UnsurveyedArea(current.SHAPE()!, depthareas)) {
+                if (ImporterNIS.IsCoveredByUNSARE_UnsurveyedArea(current.SHAPE()!, depthareas.Where(e => e.PLTS_COMP_SCALE == compilationscale))) {
                     instance.categoryOfTemporalVariation = 6;   //  Unassessed
                     instance.zoneOfConfidence[0]!.categoryOfZoneOfConfidenceInData = 5;  //categoryOfZoneOfConfidenceInData.ZoneOfConfidenceD,
                 }

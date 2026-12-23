@@ -37,7 +37,7 @@ namespace S100Framework.Applications
 
         const string DE9IM_Contains = "T*****FF*";
 
-        public record SurroundingDepthArea(int FCSubtype, decimal? DRVAL1, NetTopologySuite.Geometries.Polygon Polygon);
+        public record SurroundingDepthArea(int FCSubtype, decimal? DRVAL1, NetTopologySuite.Geometries.Polygon Polygon, int PLTS_COMP_SCALE);
 
         internal static SurroundingDepthArea[] GetSurrounding_DepthAreas(this Geodatabase geodatabase, string queryFilter) {
             SurroundingDepthArea[] hashSet = [];
@@ -45,17 +45,17 @@ namespace S100Framework.Applications
             using var depthsa = geodatabase.OpenDataset<FeatureClass>(geodatabase.GetName("depthsa"));
             using (var search = depthsa.Search(new QueryFilter {
                 WhereClause = $"({queryFilter})",
-                SubFields = "OBJECTID,GlobalID,FCSubtype,Shape",
+                SubFields = "OBJECTID,GlobalID,FCSubtype,DRVAL1,PLTS_COMP_SCALE,Shape",
             }, true)) {
                 while (search.MoveNext()) {
                     var f = (Feature)search.Current;
-                    hashSet = [.. hashSet, new SurroundingDepthArea(f.FCSubtype(), f.DRVAL1(), ((ArcGIS.Core.Geometry.Polygon)f.GetShape()).ToNetTopologySuite())];
+                    hashSet = [.. hashSet, new SurroundingDepthArea(f.FCSubtype(), f.DRVAL1(), ((ArcGIS.Core.Geometry.Polygon)f.GetShape()).ToNetTopologySuite(), f.PLTS_COMP_SCALE()!.Value)];
                 }
             }
             return hashSet;
         }
 
-        internal static IEnumerable<(int FcSubtype, decimal? DRVAL1)> GetSurrounding_DepthArea(ArcGIS.Core.Geometry.Geometry shape, SurroundingDepthArea[] hashSet) {
+        internal static IEnumerable<(int FcSubtype, decimal? DRVAL1)> GetSurrounding_DepthArea(ArcGIS.Core.Geometry.Geometry shape, IEnumerable<SurroundingDepthArea> hashSet) {
             var nts = shape.ToNetTopologySuite();
             foreach (var e in hashSet.Where(h => h.Polygon.Covers(nts))) {
                 yield return (e.FCSubtype, e.DRVAL1);
@@ -92,7 +92,7 @@ namespace S100Framework.Applications
         ////    yield break;
         ////}
 
-        internal static bool IsCoveredByUNSARE_UnsurveyedArea(ArcGIS.Core.Geometry.Geometry shape, SurroundingDepthArea[] hashSet) {
+        internal static bool IsCoveredByUNSARE_UnsurveyedArea(ArcGIS.Core.Geometry.Geometry shape, IEnumerable<SurroundingDepthArea> hashSet) {
             if (hashSet.Where(e => e.FCSubtype is 15).Any(e => e.Polygon.Contains(shape.ToNetTopologySuite())))
                 return true;
             return false;

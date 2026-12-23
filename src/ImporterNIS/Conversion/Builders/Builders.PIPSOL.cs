@@ -6,6 +6,7 @@ using S100Framework.Applications.Singletons;
 namespace S100Framework.Applications
 {
     using ArcGIS.Core.Geometry;
+    using S100FC.S128.SimpleAttributes;
     using S100Framework.Applications.S57.esri;
 
     internal static partial class ImporterNIS
@@ -88,7 +89,9 @@ namespace S100Framework.Applications
                 if (!instance.height.HasValue && !instance.valueOfSounding.HasValue) {
                     int[] fcsubtypes = [1, 5];
 
-                    var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, depthareas);
+                    var compilationscale = current.PLTS_COMP_SCALE()!.Value;
+
+                    var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, depthareas.Where(e => e.PLTS_COMP_SCALE == compilationscale));
                     surroundingDepths = surroundingDepths.Where(e => fcsubtypes.Contains(e.FcSubtype));
                     if (surroundingDepths.Any()) {
                         var surroundingDepth = surroundingDepths.OrderByDescending(e => e.DRVAL1!.Value).Last();

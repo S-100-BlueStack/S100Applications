@@ -63,7 +63,9 @@ namespace S100Framework.Applications
             }
             decimal? leastDepth = null;
 
-            var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, depthareas);
+            var compilationscale = current.PLTS_COMP_SCALE()!.Value;
+
+            var surroundingDepths = ImporterNIS.GetSurrounding_DepthArea(current.Shape()!, depthareas.Where(e => e.PLTS_COMP_SCALE == compilationscale));
             surroundingDepths = surroundingDepths.Where(e => e.DRVAL1.HasValue);
             if (surroundingDepths.Any()) {
                 var surroundingDepth = surroundingDepths.OrderByDescending(e => e.DRVAL1!.Value).Last();
