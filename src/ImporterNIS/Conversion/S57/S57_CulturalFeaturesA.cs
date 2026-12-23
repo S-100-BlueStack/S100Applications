@@ -199,6 +199,7 @@ namespace S100Framework.Applications
                                 unlimited will be populated as False.
                             */
 
+
                             verticalUncertainty verticalUncertaintyValue = null!;
 
                             if (openingBridge) {
@@ -347,9 +348,7 @@ namespace S100Framework.Applications
 
                                 ConversionAnalytics.Instance.AddConverted(tableName, current.GLOBALID, name);
                                 Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
-
                             }
-
                         }
                         break;
 

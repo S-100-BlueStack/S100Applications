@@ -1931,6 +1931,7 @@ namespace S100Framework.Applications
             using (var destination = createTargetGeodatabase()) {
                 Logger.Current.Information($"Building bridges...");
 
+                using var curve = destination.OpenDataset<FeatureClass>(destination.GetName("curve"));
                 using var surface = destination.OpenDataset<FeatureClass>(destination.GetName("surface"));
 
                 (Polygon Polygon, int CompilationScale)[] landareas = [];
@@ -1957,54 +1958,85 @@ namespace S100Framework.Applications
 
                 int[] compilationscales = [];
                 {
-                    using var cursor = surface.Search(new QueryFilter {
+                    using (var cursor = curve.Search(new QueryFilter {
                         PrefixClause = "Distinct",
                         WhereClause = whereClause,
                         SubFields = "compilationscale",
                         PostfixClause = "ORDER BY compilationscale DESC",
-                    }, true);
-
-                    while (cursor.MoveNext()) {
-                        var _ = Convert.ToInt32(cursor.Current["compilationscale"]);
-                        compilationscales = [.. compilationscales, _];
+                    }, true)) {
+                        while (cursor.MoveNext()) {
+                            var _ = Convert.ToInt32(cursor.Current["compilationscale"]);
+                            compilationscales = [.. compilationscales, _];
+                        }
                     }
+                    using (var cursor = surface.Search(new QueryFilter {
+                        PrefixClause = "Distinct",
+                        WhereClause = whereClause,
+                        SubFields = "compilationscale",
+                        PostfixClause = "ORDER BY compilationscale DESC",
+                    }, true)) {
+                        while (cursor.MoveNext()) {
+                            var _ = Convert.ToInt32(cursor.Current["compilationscale"]);
+                            compilationscales = [.. compilationscales, _];
+                        }
+                    }
+
+                    compilationscales = [.. compilationscales.Distinct()];
                 }
 
                 foreach (var compilationscale in compilationscales.OrderDescending()) {
-                    var hashGeometry = new Dictionary<string, Polygon>();
-
-                    //var hashGeometryBridgesupport = new Dictionary<string, Polygon>();
+                    var hashGeometryCurve = new Dictionary<string, Polyline>();
+                    var hashGeometrySurface = new Dictionary<string, Polygon>();
 
                     var hashFeatureType = new Dictionary<string, S100FC.FeatureType>();
 
-                    using var cursor = surface.Search(new QueryFilter {
+                    using (var cursor = curve.Search(new QueryFilter {
                         WhereClause = whereClause + $" AND compilationscale = {compilationscale}",
-                    }, true);
+                    }, true)) {
+                        while (cursor.MoveNext()) {
+                            var f = (Feature)cursor.Current;
 
-                    while (cursor.MoveNext()) {
-                        var f = (Feature)cursor.Current;
-
-                        S100FC.FeatureType featureType = Convert.ToString(f["code"])?.ToLowerInvariant() switch {
-                            "spanfixed" => AttributeFlattenExtensions.UnflattenFeatureType<SpanFixed>(Convert.ToString(f["attributeBindings"])),
-                            "spanopening" => AttributeFlattenExtensions.UnflattenFeatureType<SpanOpening>(Convert.ToString(f["attributeBindings"])),
-                            "pontoon" => AttributeFlattenExtensions.UnflattenFeatureType<Pontoon>(Convert.ToString(f["attributeBindings"])),
-                            "pylonbridgesupport" => AttributeFlattenExtensions.UnflattenFeatureType<PylonBridgeSupport>(Convert.ToString(f["attributeBindings"])),
-                            _ => throw new NotImplementedException(),
-                        };
-                        hashFeatureType.Add(f.UID(), featureType);
-                        hashGeometry.Add(f.UID(), (Polygon)f.GetShape().Clone());
+                            S100FC.FeatureType featureType = Convert.ToString(f["code"])?.ToLowerInvariant() switch {
+                                "spanfixed" => AttributeFlattenExtensions.UnflattenFeatureType<SpanFixed>(Convert.ToString(f["attributeBindings"])),
+                                "spanopening" => AttributeFlattenExtensions.UnflattenFeatureType<SpanOpening>(Convert.ToString(f["attributeBindings"])),
+                                "pontoon" => AttributeFlattenExtensions.UnflattenFeatureType<Pontoon>(Convert.ToString(f["attributeBindings"])),
+                                "pylonbridgesupport" => AttributeFlattenExtensions.UnflattenFeatureType<PylonBridgeSupport>(Convert.ToString(f["attributeBindings"])),
+                                _ => throw new NotImplementedException(),
+                            };
+                            hashFeatureType.Add(f.UID(), featureType);
+                            hashGeometryCurve.Add(f.UID(), (Polyline)f.GetShape().Clone());
+                        }
                     }
 
-                    var hashSetUnion = GeometryUnion.UnionConnectedPolygons([.. hashGeometry.Select(e => (e.Key, e.Value))]);
+                    using (var cursor = surface.Search(new QueryFilter {
+                        WhereClause = whereClause + $" AND compilationscale = {compilationscale}",
+                    }, true)) {
+                        while (cursor.MoveNext()) {
+                            var f = (Feature)cursor.Current;
+
+                            S100FC.FeatureType featureType = Convert.ToString(f["code"])?.ToLowerInvariant() switch {
+                                "spanfixed" => AttributeFlattenExtensions.UnflattenFeatureType<SpanFixed>(Convert.ToString(f["attributeBindings"])),
+                                "spanopening" => AttributeFlattenExtensions.UnflattenFeatureType<SpanOpening>(Convert.ToString(f["attributeBindings"])),
+                                "pontoon" => AttributeFlattenExtensions.UnflattenFeatureType<Pontoon>(Convert.ToString(f["attributeBindings"])),
+                                "pylonbridgesupport" => AttributeFlattenExtensions.UnflattenFeatureType<PylonBridgeSupport>(Convert.ToString(f["attributeBindings"])),
+                                _ => throw new NotImplementedException(),
+                            };
+                            hashFeatureType.Add(f.UID(), featureType);
+                            hashGeometrySurface.Add(f.UID(), (Polygon)f.GetShape().Clone());
+                        }
+                    }
+
+                    var hashSetUnionCurve = GeometryUnion.UnionConnectedPolylines([.. hashGeometryCurve.Select(e => (e.Key, e.Value))]);
+                    var hashSetUnionSurface = GeometryUnion.UnionConnectedPolygons([.. hashGeometrySurface.Select(e => (e.Key, e.Value))]);
 
                     Store((d) => {
-                        using var featurebindings = destination.OpenDataset<Table>(destination.GetName("featurebinding"));
-                        using var informationbindings = destination.OpenDataset<Table>(destination.GetName("informationbinding"));
+                        using var featurebindings = d.OpenDataset<Table>(d.GetName("featurebinding"));
+                        using var informationbindings = d.OpenDataset<Table>(d.GetName("informationbinding"));
 
-                        using var bufferBridge = surface.CreateRowBuffer();
-                        bufferBridge["ps"] = ps101;
+                        using var bufferBridgeSurface = surface.CreateRowBuffer();
+                        bufferBridgeSurface["ps"] = ps101;
 
-                        foreach (var _ in hashSetUnion) {
+                        foreach (var _ in hashSetUnionSurface) {
                             var polygon = _.Polygon;
 
                             var isCompletyCoveredByLand = landCoverage[compilationscale].Covers(polygon.ToNetTopologySuite());
@@ -2015,7 +2047,7 @@ namespace S100Framework.Applications
 
                             if (hashFeatureType.Where(e => ids.Contains(e.Key)).All(e => e.Value is Pontoon)) continue;
 
-                            var parts = ids.Where(e => BridgeParts.Instance.Parts(e) is not null).Select(e => (e, BridgeParts.Instance.Parts(e)));
+                            var parts = ids.Where(e => BridgeParts.Instance.PartsA(e) is not null).Select(e => (e, BridgeParts.Instance.PartsA(e)));
 
                             var catbrg = parts.Where(e => !string.IsNullOrEmpty(e.Item2!.CATBRG));
                             var condtn = parts.Where(e => e.Item2!.CONDTN.HasValue);
@@ -2178,13 +2210,13 @@ namespace S100Framework.Applications
                                     instance.categoryOfOpeningBridge = null;
                             }
 
-                            bufferBridge["code"] = instance.GetType().Name;
-                            bufferBridge["attributebindings"] = instance.Flatten();
-                            bufferBridge["compilationscale"] = optimumDisplayScaleConverter(scale.First()) ?? 10000000;
-                            bufferBridge["sourceIdentifier"] = instance.sourceIdentifier;
-                            SetShape(bufferBridge, polygon);
+                            bufferBridgeSurface["code"] = instance.GetType().Name;
+                            bufferBridgeSurface["attributebindings"] = instance.Flatten();
+                            bufferBridgeSurface["compilationscale"] = optimumDisplayScaleConverter(scale.First()) ?? 10000000;
+                            bufferBridgeSurface["sourceIdentifier"] = instance.sourceIdentifier;
+                            SetShape(bufferBridgeSurface, polygon);
 
-                            var featureN = surface.CreateRow(bufferBridge);
+                            var featureN = surface.CreateRow(bufferBridgeSurface);
                             var name = featureN.UID();
 
                             if (isCompletyCoveredByLand)
@@ -2225,9 +2257,317 @@ namespace S100Framework.Applications
 
                                 if (spans.Contains(code)) {
                                     if (landCoverage[compilationscale].Covers((((Feature)current).GetShape()).ToNetTopologySuite())) {
-                                        Logger.Current.Debug("{code}::{uuid} isCompletyCoveredByLand", code, name);
+                                        if (!isCompletyCoveredByLand)
+                                            Logger.Current.Debug("{code}::{uuid} isCompletyCoveredByLand", code, name);
 
                                         surface.DeleteRows(new QueryFilter {
+                                            WhereClause = $"GlobalID = '{guid:B}'"
+                                        });
+                                        featurebindings.DeleteRows(new QueryFilter {
+                                            WhereClause = $"refId = '{guid:B}'"
+                                        });
+                                        informationbindings.DeleteRows(new QueryFilter {
+                                            WhereClause = $"refId = '{guid:B}'"
+                                        });
+                                        continue;
+                                    }
+                                }
+
+                                var json = current.IsNull("featureBindings") ? "{}" : Convert.ToString(current["featureBindings"])!;
+                                var featureBindings = AttributeFlattenExtensions.UnflattenFeatureBindings(json);
+                                if (featureBindings is null)
+                                    featureBindings = [];
+
+                                featureBindings = [.. featureBindings, new featureBinding {
+                                     roleType = "aggregation",
+                                     role = "theCollection",
+                                     association = new association{
+                                         S100FC_code = nameof(BridgeAggregation),
+                                     },
+                                     featureType = nameof(Bridge),
+                                     featureId = name,
+                                     Primitive = Primitives.surface,
+                                }];
+
+                                bridgeFeatureBindings = [.. bridgeFeatureBindings, new featureBinding {
+                                    roleType = "association",
+                                     role = "theComponent",
+                                     association = new association{
+                                         S100FC_code = nameof(BridgeAggregation),
+                                     },
+                                     featureType = Convert.ToString(current["code"]),
+                                     featureId = current.UID(),
+                                     Primitive = Primitives.surface,
+                                }];
+
+                                foreach (var e in featureBindings) {
+                                    AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+
+                                    featurebindingsBuffer["ps"] = ps101;
+                                    featurebindingsBuffer["roletype"] = roleType;
+                                    featurebindingsBuffer["association"] = "{}";
+                                    if (e.association is not null)
+                                        featurebindingsBuffer["association"] = association;
+                                    featurebindingsBuffer["role"] = role;
+                                    featurebindingsBuffer["featuretype"] = featureType;
+                                    featurebindingsBuffer["featureid"] = name;
+                                    featurebindingsBuffer["primitive"] = primitive;
+                                    featurebindingsBuffer["refID"] = current.UID();
+                                    //featurebinding["sourceidentifier"]
+
+                                    featurebindings.CreateRow(featurebindingsBuffer);
+                                }
+                            }
+
+                            var length = bridgeFeatureBindings.Flatten().Length;
+
+                            foreach (var e in bridgeFeatureBindings) {
+                                AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+
+                                featurebindingsBuffer["ps"] = ps101;
+                                featurebindingsBuffer["roletype"] = roleType;
+                                featurebindingsBuffer["association"] = "{}";
+                                if (e.association is not null)
+                                    featurebindingsBuffer["association"] = association;
+                                featurebindingsBuffer["role"] = role;
+                                featurebindingsBuffer["featuretype"] = featureType;
+                                featurebindingsBuffer["featureid"] = featureId;
+                                featurebindingsBuffer["primitive"] = primitive;
+                                featurebindingsBuffer["refID"] = name;
+                                //featurebinding["sourceidentifier"]
+
+                                featurebindings.CreateRow(featurebindingsBuffer);
+                            }
+                        }
+
+                        using var bufferBridgeCurve = curve.CreateRowBuffer();
+                        bufferBridgeCurve["ps"] = ps101;
+
+                        foreach (var _ in hashSetUnionCurve) {
+                            var polyline = _.Polyline;
+
+                            var isCompletyCoveredByLand = landCoverage[compilationscale].Covers(polyline.ToNetTopologySuite());
+
+                            var instance = new Bridge();
+
+                            var ids = _.Keys;
+
+                            if (hashFeatureType.Where(e => ids.Contains(e.Key)).All(e => e.Value is Pontoon)) continue;
+
+                            var parts = ids.Where(e => BridgeParts.Instance.PartsL(e) is not null).Select(e => (e, BridgeParts.Instance.PartsL(e)));
+
+                            var catbrg = parts.Where(e => !string.IsNullOrEmpty(e.Item2!.CATBRG));
+                            var condtn = parts.Where(e => e.Item2!.CONDTN.HasValue);
+                            var natcon = parts.Where(e => !string.IsNullOrEmpty(e.Item2!.NATCON));
+
+                            if (hashFeatureType.Where(e => ids.Contains(e.Key)).Any(e => e.Value is SpanOpening)) {
+                                instance.openingBridge = true;
+
+                                if (catbrg.Any()) {
+                                    var values = catbrg.SelectMany(e => e.Item2!.CATBRG!.Split(',', StringSplitOptions.RemoveEmptyEntries));
+
+                                    string[] categoryOfOpeningBridge = ["3", "4", "5", "7"];
+                                    if (values.Any(e => categoryOfOpeningBridge.Contains(e))) {
+                                        var c = values.Where(e => categoryOfOpeningBridge.Contains(e)).Distinct();
+                                        if (c.Count() != 1) {
+                                            Logger.Current.Error($"Bridge having multiple categories #{c.Count()}");
+                                            instance.categoryOfOpeningBridge = null;
+                                        }
+                                        else {
+                                            instance.categoryOfOpeningBridge = c.First() switch {
+                                                "3" => 3,  //  swing bridge
+                                                "4" => 4,   //  lifting bridge
+                                                "5" => 5,  //  bascule bridge
+                                                "7" => 7,    //  drawbridge
+                                                "-32767" => null,
+                                                _ => throw new NotImplementedException(),
+                                            };
+                                        }
+                                    }
+                                }
+                                else
+                                    instance.categoryOfOpeningBridge = null;    //  UNKNOWN
+                            }
+                            else {
+                                instance.openingBridge = false;
+                            }
+
+                            if (catbrg.Any()) {
+                                var values = catbrg.SelectMany(e => e.Item2!.CATBRG!.Split(',', StringSplitOptions.RemoveEmptyEntries));
+
+                                string[] construction = ["10", "6", "12", "8"];
+                                if (values.Any(e => construction.Contains(e))) {
+                                    var c = values.Where(e => construction.Contains(e)).Distinct();
+                                    if (c.Count() != 1) System.Diagnostics.Debugger.Break();
+                                    instance.bridgeConstruction = c.First() switch {
+                                        "10" => 2,  //  viaduct
+                                        "6" => 3,   //  pontoon bridge
+                                        "12" => 4,  //  suspension bridge
+                                        "8" => 5,   //  transporter bridge
+                                        "-32767" => null,
+                                        _ => throw new NotImplementedException(),
+                                    };
+                                }
+                            }
+
+                            if (natcon.Any()) {
+                                var values = natcon.SelectMany(e => e.Item2!.NATCON!.Split(',', StringSplitOptions.RemoveEmptyEntries));
+
+                                string[] natureOfConstruction = ["1", "2", "6", "7"];
+                                if (values.Any(e => natureOfConstruction.Contains(e))) {
+                                    var distinct = values.Where(e => natureOfConstruction.Contains(e)).Distinct().ToArray();
+                                    if (distinct.Any()) {
+                                        int?[] _natureOfConstruction = [];
+                                        for (int i = 0; i < distinct.Count(); i++) {
+                                            _natureOfConstruction = [.._natureOfConstruction, distinct[i] switch {
+                                                "1" => 1,
+                                                "2" => 2,
+                                                "6" => 6,
+                                                "7" => 7,
+                                                "-32767" => null,
+                                                _ => throw new NotImplementedException(),
+                                            }];
+                                        }
+                                        instance.natureOfConstruction = _natureOfConstruction;
+                                    }
+                                }
+                            }
+
+                            if (condtn.Any()) {
+                                var values = condtn.Select(e => e.Item2!.CONDTN!.Value);
+
+                                List<int> condition = [1, 2, 5];
+                                if (values.Any(e => condition.Contains(e))) {
+                                    var c = values.Where(e => condition.Contains(e)).Distinct();
+                                    if (c.Count() != 1) System.Diagnostics.Debugger.Break();
+                                    instance.condition = c.First() switch {
+                                        1 => 1, //  under construction
+                                        2 => 2, //  ruined
+                                        5 => 5, //  planned construction
+                                        -32767 => null,
+                                        _ => throw new NotImplementedException(),
+                                    };
+                                }
+                            }
+
+                            var pylons = parts.Where(e => e.Item2!.FcSubtype == 45);
+                            if (pylons.Any()) {
+                                var height = pylons.Where(e => e.Item2!.HEIGHT.HasValue);
+                                if (height.Any()) {
+                                    var values = height.Select(e => e.Item2!.HEIGHT!.Value);
+
+                                    instance.height = values.Max() switch {
+                                        -32767 => null,
+                                        _ => values.Max(),
+                                    };
+                                    System.Diagnostics.Debugger.Break();
+                                }
+                            }
+
+                            var colour = parts.Where(e => !string.IsNullOrEmpty(e.Item2!.COLOUR));
+                            if (colour.Any()) {
+                                System.Diagnostics.Debugger.Break();
+                            }
+
+                            var date = parts.Where(e => !string.IsNullOrEmpty(e.Item2!.DATEND) || !string.IsNullOrEmpty(e.Item2.DATSTA));
+                            if (date.Any()) {
+                                var datsta = date.Where(e => !string.IsNullOrEmpty(e.Item2!.DATSTA));
+                                var datend = date.Where(e => !string.IsNullOrEmpty(e.Item2!.DATEND));
+
+                                var fixedDateRange = new fixedDateRange();
+                                if (datsta.Any()) {
+                                    var values = datsta.Select(e => e.Item2!.DATSTA!).Distinct();
+                                    if (values.Count() > 1) System.Diagnostics.Debugger.Break();
+                                    fixedDateRange.dateStart = values.First() switch {
+                                        "-32767" => null,
+                                        _ => values.First(),
+                                    };
+                                }
+                                if (datend.Any()) {
+                                    var values = datend.Select(e => e.Item2!.DATEND!).Distinct();
+                                    if (values.Count() > 1) System.Diagnostics.Debugger.Break();
+                                    fixedDateRange.dateEnd = values.First() switch {
+                                        "-32767" => null,
+                                        _ => values.First(),
+                                    };
+                                }
+                                instance.fixedDateRange = fixedDateRange;
+                            }
+
+                            featureName[] featureNames = [];
+                            foreach (var p in parts) {
+                                var names = GetFeatureName(p.Item2!.OBJNAM, p.Item2!.NOBJNM);
+                                if (names is not null) {
+                                    foreach (var e in names) {
+                                        if (featureNames.Any(f => f.name!.Equals(e.name, StringComparison.InvariantCultureIgnoreCase) && f.language!.Equals(e.language, StringComparison.InvariantCultureIgnoreCase)))
+                                            continue;
+                                        featureNames = [.. featureNames, e];
+                                    }
+                                }
+                            }
+
+                            if (featureNames.Any())
+                                instance.featureName = featureNames;
+
+                            var scale = parts.Select(e => e.Item2!.PLTS_COMP_SCALE!.Value).Distinct();
+                            if (scale.Count() > 1) System.Diagnostics.Debugger.Break();
+
+                            if (true == instance.openingBridge) {
+                                if (!instance.attributeBindings.Any(e => e.S100FC_code.Equals("categoryOfOpeningBridge")))
+                                    instance.categoryOfOpeningBridge = null;
+                            }
+
+                            bufferBridgeCurve["code"] = instance.GetType().Name;
+                            bufferBridgeCurve["attributebindings"] = instance.Flatten();
+                            bufferBridgeCurve["compilationscale"] = optimumDisplayScaleConverter(scale.First()) ?? 10000000;
+                            bufferBridgeCurve["sourceIdentifier"] = instance.sourceIdentifier;
+                            SetShape(bufferBridgeCurve, polyline);
+
+                            var featureN = curve.CreateRow(bufferBridgeCurve);
+                            var name = featureN.UID();
+
+                            if (isCompletyCoveredByLand)
+                                Logger.Current.Debug("{uuid} isCompletyCoveredByLand", name);
+
+                            string[] aggregation = [nameof(SpanFixed), nameof(SpanOpening), nameof(Pontoon), nameof(PylonBridgeSupport)];
+                            string[] spans = [nameof(SpanFixed), nameof(SpanOpening)];
+
+                            featureBinding[] bridgeFeatureBindings = [];
+
+                            using var featurebindingsBuffer = featurebindings.CreateRowBuffer();
+
+                            foreach (var uid in ids) {
+                                var guid = Guid.Parse($"{uid.Split("::")[^1]}");
+                                using var cursor = curve.CreateUpdateCursor(new QueryFilter {
+                                    WhereClause = $"GlobalID = '{guid:B}'"
+                                }, false);
+                                cursor.MoveNext();
+
+                                using var current = cursor.Current;
+
+                                var code = Convert.ToString(current["code"]);
+
+                                if (!aggregation.Contains(code)) continue;
+
+                                if (isCompletyCoveredByLand) {
+                                    curve.DeleteRows(new QueryFilter {
+                                        WhereClause = $"GlobalID = '{guid:B}'"
+                                    });
+                                    featurebindings.DeleteRows(new QueryFilter {
+                                        WhereClause = $"refId = '{guid:B}'"
+                                    });
+                                    informationbindings.DeleteRows(new QueryFilter {
+                                        WhereClause = $"refId = '{guid:B}'"
+                                    });
+                                    continue;
+                                }
+
+                                if (spans.Contains(code)) {
+                                    if (landCoverage[compilationscale].Covers((((Feature)current).GetShape()).ToNetTopologySuite())) {
+                                        if (!isCompletyCoveredByLand)
+                                            Logger.Current.Debug("{code}::{uuid} isCompletyCoveredByLand", code, name);
+
+                                        curve.DeleteRows(new QueryFilter {
                                             WhereClause = $"GlobalID = '{guid:B}'"
                                         });
                                         featurebindings.DeleteRows(new QueryFilter {

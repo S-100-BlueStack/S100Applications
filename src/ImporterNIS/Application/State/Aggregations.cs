@@ -6,7 +6,8 @@ namespace ImporterNIS.Singletons
     {
         private static BridgeParts? _instance;
 
-        private readonly Dictionary<string, CulturalFeaturesA> _parts = [];
+        private readonly Dictionary<string, CulturalFeaturesA> _partsA = [];
+        private readonly Dictionary<string, CulturalFeaturesL> _partsL = [];
 
         internal static void Initialize() {
             _instance = new BridgeParts();
@@ -21,10 +22,16 @@ namespace ImporterNIS.Singletons
         }
 
         public void Add(string UID, CulturalFeaturesA culturalFeaturesA) {
-            this._parts.Add(UID, culturalFeaturesA);
+            this._partsA.Add(UID, culturalFeaturesA);
         }
 
-        public CulturalFeaturesA? Parts(string UID) => this._parts.ContainsKey(UID) ? this._parts[UID] : null;
+        public void Add(string UID, CulturalFeaturesL culturalFeaturesL) {
+            this._partsL.Add(UID, culturalFeaturesL);
+        }
+
+        public CulturalFeaturesA? PartsA(string UID) => this._partsA.ContainsKey(UID) ? this._partsA[UID] : null;
+
+        public CulturalFeaturesL? PartsL(string UID) => this._partsL.ContainsKey(UID) ? this._partsL[UID] : null;
     }
 
     //internal sealed class TrafficSeparationSchemeAggregationParts

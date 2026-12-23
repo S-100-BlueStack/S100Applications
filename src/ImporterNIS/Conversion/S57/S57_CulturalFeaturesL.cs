@@ -1,5 +1,6 @@
 ﻿using ArcGIS.Core.Data;
 using ArcGIS.Core.Geometry;
+using ImporterNIS.Singletons;
 using S100FC;
 using S100FC.S101.ComplexAttributes;
 using S100FC.S101.FeatureTypes;
@@ -59,10 +60,18 @@ namespace S100Framework.Applications
 
                 switch (fcSubtype) {
                     case 1: { // BRIDGE_Bridge
-                            var instance = new Bridge() {
-                            };
+                            //var instance = new Bridge();
 
                             var openingBridge = false;
+                            List<bridgeFunction> bridgeFunctionValue = [];
+
+                            var horclr = current.HORCLR ?? default;
+                            var horacc = current.HORACC ?? default;
+
+                            if ((current.CATBRG != default && current.CATBRG!.Contains(","))) {
+                                Logger.Current.DataError(current.OBJECTID ?? -1, current.TableName, current.LNAM, "Bridge with multiple categories not supported. To be implemented.");
+                                continue;
+                            }
 
                             if (current.CATBRG != default && current.CATBRG == "1") {
                                 openingBridge = false;
@@ -90,14 +99,14 @@ namespace S100Framework.Applications
                             }
                             else if (current.CATBRG != default && current.CATBRG == "9") {
                                 openingBridge = false;
-                                instance.bridgeFunction = [3,   /*bridgeFunction.Pedestrian*/];
+                                bridgeFunctionValue = [3,   /*bridgeFunction.Pedestrian*/];
                             }
                             else if (current.CATBRG != default && current.CATBRG == "10") {
                                 openingBridge = false;
                             }
                             else if (current.CATBRG != default && current.CATBRG == "11") {
                                 openingBridge = false;
-                                instance.bridgeFunction = [4,   /*bridgeFunction.Aqueduct*/];
+                                bridgeFunctionValue = [4,   /*bridgeFunction.Aqueduct*/];
                             }
                             else if (current.CATBRG != default && current.CATBRG == "12") {
                                 openingBridge = false;
@@ -107,61 +116,225 @@ namespace S100Framework.Applications
                                 Logger.Current.DataError(objectid, tableName, longname, $"CATBRG is unknown hence OpeningBridge unknown - OpeningBridge set to false");
                             }
 
-                            instance.openingBridge = openingBridge;
-
-                            if (current.PLTS_COMP_SCALE.HasValue && current.SHAPE != null) {
-                                string subtype = "";
-
-                                if (current.TableName != default && current.FCSUBTYPE.HasValue && !Subtypes.Instance.TryGetSubtype(current.TableName, current.FCSUBTYPE.Value, out subtype))
-                                    throw new NotSupportedException($"Unknown subtype for {current.TableName}, {current.FCSUBTYPE.Value}");
-
-                                var scamin = Scamin.Instance.GetMinimumScale(current, subtype, current.PLTS_COMP_SCALE!.Value, isRelatedToStructure: false);
-                                if (scamin.HasValue)
-                                    instance.scaleMinimum = scamin.Value;
-                            }
-
-                            if (current.COLOUR != default) {
-                                var colour = GetColours(current.COLOUR);
-                                if (colour is not null && colour.Any())
-                                    instance.colour = colour;
-                            }
-
-                            if (current.COLPAT != default) {
-                                if (instance.colour is not null && instance.colour.Length > 1)
-                                    instance.colourPattern = GetColourPattern(current.COLPAT)!.value;
-                            }
-
-                            if (current.CONDTN.HasValue) {
-                                instance.condition = GetCondition(current.CONDTN.Value)?.value;
-                            }
-
-                            if (current.STATUS != default) {
-                                instance.status = GetStatus(current.STATUS);
-                            }
-
                             var featureName = GetFeatureName(current.OBJNAM, current.NOBJNM);
-                            if (featureName is not null)
-                                instance.featureName = featureName;
 
-                            var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
-                            instance.information = result.information.ToArray();
-                            instance.SetInformationBindings(result.InformationBindings.ToArray());
+                            // Span
+                            /*
+                                For opening bridges/bridge spans the attribute VERCOP is only mandatory where there is a limited
+                                vertical clearance when the bridge is open. Where VERCOP is not present for an opening
+                                bridge/bridge span, the mandatory complex attribute vertical clearance open, mandatory subattribute vertical clearance unlimited will be populated as True during the automated conversion
+                                process. Where VERCOP has a value or is populated with an empty (null) value, vertical clearance
+                                unlimited will be populated as False.
+                            */
 
-                            buffer["ps"] = ps101;
-                            buffer["code"] = instance.GetType().Name;
-                            buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
 
-                            SetShape(buffer, current.SHAPE);
-                            SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
+                            verticalUncertainty verticalUncertaintyValue = null!;
 
-                            using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
-                            var name = featureN.UID();
+                            if (openingBridge) {
+                                SpanOpening instance = null!;
+                                if (current.VERACC.HasValue) {
+                                    verticalUncertaintyValue = new verticalUncertainty() {
+                                        uncertaintyFixed = current.VERACC.Value != -32767m ? current.VERACC.Value : null,
+                                    };
 
-                            instance.AddInformationBindings(name, instance.GetInformationBindings());
+                                    instance = new SpanOpening() {
+                                        verticalClearanceClosed = new verticalClearanceClosed() {
+                                            verticalClearanceValue = current.VERCCL.HasValue && current.VERCCL.Value != -32767m ? current.VERCCL!.Value : default(decimal?),
+                                            verticalUncertainty = verticalUncertaintyValue,
+                                        }
+                                        ,
+                                        verticalClearanceOpen = new verticalClearanceOpen() {
+                                            verticalClearanceValue = current.VERCOP.HasValue && current.VERCOP.Value != -32767m ? current.VERCOP!.Value : default(decimal?),
+                                            //Where VERCOP has a value or is populated with an empty (null) value, vertical clearance unlimited will be populated as False.
+                                            verticalClearanceUnlimited = current.VERCOP.HasValue ? !(current.VERCOP!.Value == default(decimal)) : default
+                                        }
+                                    };
+                                }
+                                else {
+                                    instance = new SpanOpening() {
+                                        verticalClearanceClosed = new verticalClearanceClosed() {
+                                            verticalClearanceValue = current.VERCCL.HasValue && current.VERCCL.Value != -32767m ? current.VERCCL!.Value : default(decimal?),
+                                        }
+                                        ,
+                                        verticalClearanceOpen = new verticalClearanceOpen() {
+                                            verticalClearanceValue = current.VERCOP.HasValue && current.VERCOP.Value != -32767m ? current.VERCOP!.Value : default(decimal?),
+                                            //Where VERCOP has a value or is populated with an empty (null) value, vertical clearance unlimited will be populated as False.
+                                            verticalClearanceUnlimited = current.VERCOP.HasValue ? !(current.VERCOP!.Value == default(decimal)) : default
+                                        }
+                                    };
 
-                            ConversionAnalytics.Instance.AddConverted(tableName, current.GLOBALID, name);
-                            Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
+                                }
+                                instance.horizontalClearanceFixed = new horizontalClearanceFixed() {
+                                    horizontalClearanceValue = current.HORCLR.HasValue && current.HORCLR.Value != -32767m ? current.HORCLR!.Value : default(decimal?),
+                                    horizontalDistanceUncertainty = current.HORACC.HasValue && current.HORACC.Value != -32767m ? current.HORACC!.Value : default(decimal?),
+                                };
+
+                                DateHelper.TryGetFixedDateRange(current.DATSTA, current.DATEND, out var dateRange);
+                                if (dateRange != default) {
+                                    instance.fixedDateRange = dateRange;
+                                }
+
+                                var verticalDatum = ImporterNIS.GetVerticalDatum(current.VERDAT, current.SHAPE!);
+                                if (verticalDatum != null) {
+                                    var update = true;
+                                    foreach (var elm in VerticalDatums.Instance.Touch(current.SHAPE!)) {
+                                        if (elm.Item2.value == verticalDatum.value) {
+                                            update = false;
+                                        }
+                                    }
+                                    if (update)
+                                        instance.verticalDatum = verticalDatum.value;
+                                }
+
+                                var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
+                                instance.information = result.information.ToArray();
+                                instance.SetInformationBindings(result.InformationBindings.ToArray());
+
+                                buffer["ps"] = ps101;
+                                buffer["code"] = instance.GetType().Name;
+                                buffer["sourceIdentifier"] = instance.sourceIdentifier;
+                                buffer["attributebindings"] = instance.Flatten();
+
+                                SetShape(buffer, current.SHAPE);
+                                SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
+
+                                var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                                var name = featureN.UID();
+
+                                instance.AddInformationBindings(name, instance.GetInformationBindings());
+
+                                BridgeParts.Instance.Add(name, current);
+
+                                ConversionAnalytics.Instance.AddConverted(tableName, current.GLOBALID, name);
+                                Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
+                            }
+
+                            if (!openingBridge) {
+                                SpanFixed instance = null!;
+
+                                if (current.VERACC.HasValue) {
+                                    verticalUncertaintyValue = new verticalUncertainty() {
+                                        uncertaintyFixed = current.VERACC.Value != -32767m ? current.VERACC.Value : null,
+                                    };
+
+                                    instance = new SpanFixed() {
+                                        verticalClearanceFixed = new verticalClearanceFixed() {
+                                            verticalClearanceValue = current.VERCLR.HasValue && current.VERCLR.Value != -32767m ? current.VERCLR!.Value : null,
+                                            verticalUncertainty = verticalUncertaintyValue
+                                        }
+                                    };
+                                }
+                                else {
+                                    instance = new SpanFixed() {
+                                        verticalClearanceFixed = new verticalClearanceFixed() {
+                                            verticalClearanceValue = current.VERCLR.HasValue && current.VERCLR.Value != -32767m ? current.VERCLR!.Value : null,
+                                        }
+
+                                    };
+
+                                }
+
+                                instance.horizontalClearanceFixed = new horizontalClearanceFixed() {
+                                    horizontalClearanceValue = current.HORCLR.HasValue && current.HORCLR.Value != -32767m ? current.HORCLR!.Value : default(decimal?),
+                                    horizontalDistanceUncertainty = current.HORACC.HasValue && current.HORACC.Value != -32767m ? current.HORACC!.Value : default(decimal?)
+                                };
+
+                                var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
+                                instance.information = result.information.ToArray();
+                                instance.SetInformationBindings(result.InformationBindings.ToArray());
+
+                                if (current.PICREP != default) {
+                                    instance.pictorialRepresentation = ImporterNIS.FixFilename(current.PICREP!);
+                                }
+
+                                var verticalDatum = ImporterNIS.GetVerticalDatum(current.VERDAT, current.SHAPE!);
+                                if (verticalDatum != null) {
+                                    var update = true;
+                                    foreach (var elm in VerticalDatums.Instance.Touch(current.SHAPE!)) {
+                                        if (elm.Item2.value == verticalDatum.value) {
+                                            update = false;
+                                        }
+                                    }
+                                    if (update)
+                                        instance.verticalDatum = verticalDatum.value;
+                                }
+
+                                buffer["ps"] = ps101;
+                                buffer["code"] = instance.GetType().Name;
+                                buffer["sourceIdentifier"] = instance.sourceIdentifier;
+                                buffer["attributebindings"] = instance.Flatten();
+
+                                SetShape(buffer, current.SHAPE);
+                                SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
+
+                                var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                                var name = featureN.UID();
+
+                                instance.AddInformationBindings(name, instance.GetInformationBindings());
+
+                                BridgeParts.Instance.Add(name, current);
+
+                                ConversionAnalytics.Instance.AddConverted(tableName, current.GLOBALID, name);
+                                Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
+
+                            }
+
+
+                            ////instance.openingBridge = openingBridge;
+
+                            ////if (current.PLTS_COMP_SCALE.HasValue && current.SHAPE != null) {
+                            ////    string subtype = "";
+
+                            ////    if (current.TableName != default && current.FCSUBTYPE.HasValue && !Subtypes.Instance.TryGetSubtype(current.TableName, current.FCSUBTYPE.Value, out subtype))
+                            ////        throw new NotSupportedException($"Unknown subtype for {current.TableName}, {current.FCSUBTYPE.Value}");
+
+                            ////    var scamin = Scamin.Instance.GetMinimumScale(current, subtype, current.PLTS_COMP_SCALE!.Value, isRelatedToStructure: false);
+                            ////    if (scamin.HasValue)
+                            ////        instance.scaleMinimum = scamin.Value;
+                            ////}
+
+                            ////if (current.COLOUR != default) {
+                            ////    var colour = GetColours(current.COLOUR);
+                            ////    if (colour is not null && colour.Any())
+                            ////        instance.colour = colour;
+                            ////}
+
+                            ////if (current.COLPAT != default) {
+                            ////    if (instance.colour is not null && instance.colour.Length > 1)
+                            ////        instance.colourPattern = GetColourPattern(current.COLPAT)!.value;
+                            ////}
+
+                            ////if (current.CONDTN.HasValue) {
+                            ////    instance.condition = GetCondition(current.CONDTN.Value)?.value;
+                            ////}
+
+                            ////if (current.STATUS != default) {
+                            ////    instance.status = GetStatus(current.STATUS);
+                            ////}
+
+                            ////var featureName = GetFeatureName(current.OBJNAM, current.NOBJNM);
+                            ////if (featureName is not null)
+                            ////    instance.featureName = featureName;
+
+                            ////var result = ImporterNIS.AddInformation(current.OBJECTID!.Value, current.TableName!, current.NTXTDS, current.TXTDSC, current.INFORM, current.NINFOM);
+                            ////instance.information = result.information.ToArray();
+                            ////instance.SetInformationBindings(result.InformationBindings.ToArray());
+
+                            ////buffer["ps"] = ps101;
+                            ////buffer["code"] = instance.GetType().Name;
+                            ////buffer["sourceIdentifier"] = instance.sourceIdentifier;
+                            ////buffer["attributebindings"] = instance.Flatten();
+
+                            ////SetShape(buffer, current.SHAPE);
+                            ////SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
+
+                            ////using var featureN = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
+                            ////var name = featureN.UID();
+
+                            ////instance.AddInformationBindings(name, instance.GetInformationBindings());
+
+                            ////ConversionAnalytics.Instance.AddConverted(tableName, current.GLOBALID, name);
+                            ////Logger.Current.DataObject(objectid, tableName, longname, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
                         }
                         break;
 
