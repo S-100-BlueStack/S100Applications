@@ -45,71 +45,74 @@ namespace S100Framework.Applications
             }
         }
 
-        internal static (Guid SRC_UID, AidsToNavigationP[] topmarks)[] LoadTopmarks(this Geodatabase geodatabase) {
+        internal class FREL {
+            private (Guid SRC_UID, AidsToNavigationP topmark)[] _items;
+
+            internal FREL((Guid SRC_UID, AidsToNavigationP topmark)[] items) {
+                this._items = items ?? throw new System.ArgumentNullException(nameof(items));
+            }
+
+            public IEnumerable<(Guid SRC_UID, AidsToNavigationP[] topmarks)> Items => this._items.GroupBy(x => x.SRC_UID).Select(g => (SRC_UID: g.Key, topmarks: g.Select(x => x.topmark).ToArray()));
+        }
+
+        internal static FREL LoadTopmarks(this Geodatabase geodatabase) {
+            return geodatabase.LoadAidsToNavigation(["TOPMAR_Topmark"]);
+        }
+
+        internal static FREL LoadAidsToNavigation(this Geodatabase geodatabase, string[] excludeSubs) {
+            var _subs = string.Join(',', excludeSubs).ToUpperInvariant();
+
+            var whereClause = excludeSubs.Any() ? $"DEST_FC = 'AidsToNavigationP' And upper(DEST_SUB) NOT IN ({_subs})" : $"DEST_FC = 'AidsToNavigationP'";
+
             var dictionary = new Dictionary<Guid, Guid>();
 
             using var PLTS_FREL = geodatabase.OpenDataset<Table>(geodatabase.GetName("PLTS_FREL"));
             using (var search = PLTS_FREL.Search(new QueryFilter {
-                WhereClause = $"DEST_FC = 'AidsToNavigationP' And DEST_SUB = 'TOPMAR_Topmark'",
+                //WhereClause = $"DEST_FC = 'AidsToNavigationP' And DEST_SUB = 'TOPMAR_Topmark'",
+                WhereClause = whereClause,
             }, true)) {
                 while (search.MoveNext()) {
-                    //lookup = [.. lookup, (Guid.Parse(Convert.ToString(search.Current["SRC_UID"])!), search.Current.GetGlobalID(), [])];
                     dictionary.Add(search.Current.GetGlobalID(), Guid.Parse(Convert.ToString(search.Current["SRC_UID"])!));
                 }
             }
-            (Guid SRC_UID, AidsToNavigationP[] topmarks)[] lookup = [];
+
+            (Guid SRC_UID, AidsToNavigationP topmark)[] lookup = [];
 
             using var AidsToNavigationP = geodatabase.OpenDataset<FeatureClass>(geodatabase.GetName("AidsToNavigationP"));
             foreach (var key in dictionary.Keys) {
-                AidsToNavigationP[] topmarks = [];
+                //AidsToNavigationP[] topmarks = [];
+
+                //if (dictionary[key].Equals(Guid.Parse("{BB937B68-2383-40E8-97A0-2A5FE9DAB052}"))) System.Diagnostics.Debugger.Break();
 
                 using (var search = AidsToNavigationP.Search(new QueryFilter {
                     WhereClause = $"GlobalID = '{dictionary[key]:B}'".ToUpperInvariant()
                 }, true)) {
-                    while (search.MoveNext()) {
+                    if (search.MoveNext()) {
                         var topmark = new AidsToNavigationP((Feature)search.Current);
-
-                        topmarks = [.. topmarks, topmark];
+                        //topmarks = [.. topmarks, topmark];
+                        lookup = [.. lookup, (dictionary[key], topmark)];
                     }
                 }
-                lookup = [.. lookup, (dictionary[key], topmarks)];
+                //if (lookup.Any(e => e.SRC_UID.Equals(dictionary[key]))) {
+                //    var _ = lookup.Single(e => e.SRC_UID.Equals(dictionary[key]));
+                //    _.topmarks = [.. _.topmarks, .. topmarks];
+                //}
+                //else if (topmarks.Any()) {                    
+                //    lookup = [.. lookup, (dictionary[key], topmarks)];
+                //}
             }
 
-            return lookup;
+            //var test = lookup.GroupBy(x => x.SRC_UID).Select(g => (SRC_UID: g.Key, topmarks: g.Select(x => x.topmark).ToArray())).ToArray();
+            //var e = test.Single(e => e.SRC_UID.Equals(Guid.Parse("{BB937B68-2383-40E8-97A0-2A5FE9DAB052}")));
+
+            return new FREL(lookup);
+            //return lookup.GroupBy(x => x.SRC_UID).Select(g => (SRC_UID: g.Key, topmarks: g.Select(x => x.topmark).ToArray())).ToArray();
         }
 
-        internal static (topmark topmark, Guid relatedId)? GetTopMark<TType>(this AidsToNavigationP structure, (Guid SRC_UID, AidsToNavigationP[] topmarks)[] frel) where TType : S100FC.FeatureType {
-            var e = frel.SingleOrDefault(e => e.SRC_UID.Equals(structure.GlobalId));
+        internal static (topmark topmark, Guid relatedId)? GetTopMark<TType>(this AidsToNavigationP structure, FREL frel) where TType : S100FC.FeatureType {
+            var e = frel.Items.SingleOrDefault(e => e.SRC_UID.Equals(structure.GlobalId));
             return GetTopMark<TType>(structure, e.topmarks);
         }
-
-        //internal static (topmark topmark, Guid relatedId)? GetTopMark<TType>(this Geodatabase geodatabase, AidsToNavigationP structure) where TType : S100FC.FeatureType {
-        //    AidsToNavigationP[] topmarks = [];
-
-        //    Guid[] lookup = [];
-        //    using var PLTS_FREL = geodatabase.OpenDataset<Table>(geodatabase.GetName("PLTS_FREL"));
-        //    using (var search = PLTS_FREL.Search(new QueryFilter {
-        //        WhereClause = $"DEST_FC = 'AidsToNavigationP' And SRC_UID = '{structure.GlobalId:B}' And DEST_SUB = 'TOPMAR_Topmark'",
-        //    }, true)) {
-        //        while (search.MoveNext()) {
-        //            lookup = [.. lookup, search.Current.GetGlobalID()];
-        //        }
-        //    }
-
-        //    if (lookup.Any()) {
-        //        using var AidsToNavigationP = geodatabase.OpenDataset<FeatureClass>(geodatabase.GetName("AidsToNavigationP"));
-        //        using (var search = AidsToNavigationP.Search(new QueryFilter {
-        //            WhereClause = $"GlobalID IN ({string.Join(',', lookup.Select(e => $"'{e:B}'".ToUpperInvariant()))})"
-        //        }, true)) {
-        //            while (search.MoveNext()) {
-        //                var topmark = new AidsToNavigationP((Feature)search.Current);
-        //                topmarks = [.. topmarks, topmark];
-        //            }
-        //        }
-        //    }
-
-        //    return GetTopMark<TType>(structure, topmarks);
-        //}
 
         internal static (topmark topmark, Guid relatedId)? GetTopMark<TType>(AidsToNavigationP structure, AidsToNavigationP[] topmarks) where TType : S100FC.FeatureType {
             //var topmarks = FeatureRelations.Instance.GetRelated<AidsToNavigationP>(typeof(topmark), structure.GLOBALID);

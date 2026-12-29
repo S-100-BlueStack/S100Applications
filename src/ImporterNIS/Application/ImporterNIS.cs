@@ -1244,7 +1244,7 @@ namespace S100Framework.Applications
                         string[] uids = [];
 
                         using (var search = plts_frel.Search(new QueryFilter {
-                            WhereClause = $"upper(SRC_SUB) = 'C_AGGR_AGGREGATION' AND SRC_UID = '{key}'"
+                            WhereClause = $"upper(SRC_SUB) = 'C_AGGR_AGGREGATION' And SRC_UID = '{key}' And upper(DEST_SUB) <> 'TOPMAR_TOPMARK'"
                         }, true)) {
                             while (search.MoveNext()) {
                                 var current = search.Current;
@@ -1276,6 +1276,10 @@ namespace S100Framework.Applications
                                 uids = [.. uids, .. oids.Where(e => !e.Equals("ATTRIBUTE. NO NAME AVAILABLE", StringComparison.InvariantCultureIgnoreCase))];
                             }
                         }
+                        if (!uids.Any())
+                            continue;
+
+                        uids = [.. uids.Distinct()];
 
                         var count = 0;
                         var trafficSeparationSchemeCount = 0;
