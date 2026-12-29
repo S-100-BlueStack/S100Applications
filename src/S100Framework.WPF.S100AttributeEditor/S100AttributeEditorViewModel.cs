@@ -357,10 +357,12 @@ namespace S100Framework.WPF.ViewModel
 
                                 if (match) {
                                     var containsAttribute = false;
-                                    foreach (var s in _) {
-                                        if (default != _.SingleOrDefault(e => e.S100FC_code.Equals(subAttribute)))
-                                            containsAttribute = true;
-                                    }
+
+                                    containsAttribute = instance.Any(e => e.S100FC_code.Equals(subAttribute));
+                                    //foreach (var s in _) {
+                                    //    if (default != _.SingleOrDefault(e => e.S100FC_code.Equals(subAttribute)))
+                                    //        containsAttribute = true;
+                                    //}
                                     if (!containsAttribute) {
                                         var error = $"The sub-complex attribute {subAttribute} is mandatory if more than one instance of the complex attribute {_attribute} is encoded.";
                                         action(subAttribute, error);
