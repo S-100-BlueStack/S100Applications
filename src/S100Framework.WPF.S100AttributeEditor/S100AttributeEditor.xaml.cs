@@ -59,9 +59,10 @@ namespace S100Framework.WPF
                 }
             }
             if (e?.SelectedItem is IGrouping<string, featureBindingDefinition> featureBinding) {
-                if (this.SelectedObject!.HasCapacity(featureBinding)) {
-                    this.SelectedObject?.featureBindings.Add(new FeatureBindingViewModel(featureBinding));
-                }
+                System.Diagnostics.Debugger.Break();
+                ////if (this.SelectedObject!.HasCapacity(featureBinding)) {
+                ////    this.SelectedObject?.featureBindings.Add(new FeatureBindingViewModel(featureBinding));
+                ////}
             }
         }
 

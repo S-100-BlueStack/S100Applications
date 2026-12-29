@@ -6,10 +6,13 @@ using ArcGIS.Desktop.Core;
 using ArcGIS.Desktop.Editing;
 using ArcGIS.Desktop.Editing.Attributes;
 using ArcGIS.Desktop.Framework.Threading.Tasks;
+using ArcGIS.Desktop.Internal.Mapping.CommonControls;
 using ArcGIS.Desktop.Mapping;
 using S100FC;
+using S100FC.Topology;
 using S100Framework.WPF.ViewModel;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
@@ -53,6 +56,8 @@ namespace NuvionPro
         private bool _isLocked = false;
 
         private readonly SubscriptionToken _tokenEditStarted;
+
+        private Inspector[] _relatedInspectors = [];
 
         public S100AttributeTabViewModel(XElement options, bool canChangeOptions) : base(options, canChangeOptions) {
             this._module = NuvionPro.Module.Current;
@@ -188,7 +193,7 @@ namespace NuvionPro
                                     this.Codes = items.ToArray();
                                 }
                                 else {
-                                    if (inspector.HasAttribute("featurebindings")) {
+                                    if (inspector.HasAttribute("Shape")) {
                                         var items = permittedPrimitives.Where(e => e.Value.Contains($"{Primitives.noGeometry}")).Select(e => e.Key);
                                         this.Codes = items.ToArray();
                                     }
@@ -349,6 +354,8 @@ namespace NuvionPro
 
                 if (this.PS is not null && this.Code is not null) {
                     this.SelectedProperty = await QueuedTask.Run(() => {
+                        this._relatedInspectors = [];
+
                         try {
                             var ps = XDocument.Load(this.PS.FullPath);
 
@@ -391,7 +398,7 @@ namespace NuvionPro
                                         if (selection.GetCount() == 0) continue;
 
                                         using var cursor = selection.Search(new QueryFilter {
-                                            WhereClause = $"UPPER(PS) = '{this.PS.ID}' AND UPPER(CODE) IN ({string.Join(',', e.InformationType.Select(e=>$"'{e.ToUpperInvariant()}'"))})",
+                                            WhereClause = $"UPPER(PS) = '{this.PS.ID}' AND UPPER(CODE) IN ({string.Join(',', e.InformationType.Select(e => $"'{e.ToUpperInvariant()}'"))})",
                                         }, true);
 
                                         while (cursor.MoveNext()) {
@@ -422,6 +429,26 @@ namespace NuvionPro
                             if (inspector.HasAttribute("informationbindings")) {
                                 if (!inspector.IsNull("informationbindings"))
                                     viewModel.LoadInformationBindings(Convert.ToString(this.Inspector["informationbindings"]));
+                            }
+                            else {
+                                var table = inspector.OpenDataset<Table>("informationbinding");
+                                var relatedInspectors = inspector.GetRelatedInspectors(table, "refID");
+
+                                this._relatedInspectors = [.. this._relatedInspectors, .. relatedInspectors];
+
+                                informationBinding[] informationBindings = [];
+                                foreach (var e in relatedInspectors) {
+                                    var roleType = Convert.ToString(e["roletype"])!;
+                                    var role = Convert.ToString(e["role"])!;
+                                    var featuretype = Convert.ToString(e["featuretype"]);
+                                    var featureid = Convert.ToString(e["featureid"])!;
+                                    var association = Convert.ToString(e["association"]);
+                                    var informationBinding = AttributeFlattenExtensions.UnflattenInformationBinding(roleType, role, featuretype, featureid, association);
+
+                                    informationBindings = [.. informationBindings, informationBinding];
+                                }
+
+                                viewModel.LoadInformationBindings(informationBindings);
                             }
 
                             viewModel.RequestFeatures = async (s, e) => {
@@ -486,6 +513,27 @@ namespace NuvionPro
                                 if (!inspector.IsNull("featurebindings"))
                                     viewModel.LoadFeatureBindings(Convert.ToString(this.Inspector["featurebindings"]));
                             }
+                            else {
+                                var table = inspector.OpenDataset<Table>("featurebinding");
+                                var relatedInspectors = inspector.GetRelatedInspectors(table, "refID");
+
+                                this._relatedInspectors = [.. this._relatedInspectors, .. relatedInspectors];
+
+                                (Guid GlobalID, featureBinding featureBinding)[] featureBindings = [];
+                                foreach (var e in relatedInspectors) {
+                                    var roleType = Convert.ToString(e["roletype"])!;
+                                    var role = Convert.ToString(e["role"])!;
+                                    var featuretype = Convert.ToString(e["featuretype"]);
+                                    var featureid = Convert.ToString(e["featureid"])!;
+                                    var association = Convert.ToString(e["association"]);
+                                    var primitive = (Primitives)Convert.ToInt32(e["primitive"]);
+                                    var featureBinding = AttributeFlattenExtensions.UnflattenFeatureBinding(roleType, role, featuretype, featureid, association, primitive);
+
+                                    featureBindings = [.. featureBindings, (e.GetGlobalID(), featureBinding)];
+                                }
+
+                                viewModel.LoadFeatureBindings(featureBindings);
+                            }
                             return viewModel;
                         }
                         catch (Exception ex) {
@@ -542,8 +590,10 @@ namespace NuvionPro
                                 updated |= true;
                             }
                         }
+
                         if (this.Inspector.HasAttribute("featurebindings") && e.PropertyName.Equals(nameof(S100AttributeEditorViewModel.featureBindings))) {
-                            var featureBindings = (featureBinding[])viewModel;
+                            //var featureBindings = (featureBinding[])viewModel;
+                            var featureBindings = ((Guid Uuid, featureBinding featureBinding)[])viewModel;
 
                             var json = System.Text.Json.JsonSerializer.Serialize(featureBindings, this._jsonOptions);
 
@@ -753,5 +803,51 @@ namespace ArcGIS.Desktop.Editing.Attributes
 
             return geodatabase.OpenDataset<T>(syntax.QualifyTableName(tableNames.Item1, tableNames.Item2, name));
         }
+
+        public static Guid GetGlobalID(this Inspector inspector) => Guid.Parse(Convert.ToString(inspector["GlobalID"]));
+
+        public static IReadOnlyList<Inspector> GetRelatedInspectors(this Inspector inspector, StandaloneTable relatedTable, string foreignKeyField = "refID") {
+            var globalId = inspector.GetGlobalID();
+
+            using var table = relatedTable.GetTable();
+            return inspector.GetRelatedInspectors(table, foreignKeyField);
+        }
+
+        public static IReadOnlyList<Inspector> GetRelatedInspectors(this Inspector inspector, Table relatedTable, string foreignKeyField = "refID") {
+            var globalId = inspector.GetGlobalID();
+
+            using var definition = relatedTable.GetDefinition();
+
+            var field = definition.GetFields()
+                .FirstOrDefault(f => f.Name.Equals(
+                    foreignKeyField, StringComparison.OrdinalIgnoreCase));
+
+            if (field is null || field.FieldType != FieldType.GUID)
+                throw new ArgumentException(
+                    "The foreign key must be an existing GUID field.",
+                    nameof(foreignKeyField));
+
+            var queryFilter = new QueryFilter {
+                WhereClause = $"{field.Name} = '{globalId:B}'",
+                SubFields = definition.GetObjectIDField()
+            };
+
+            var inspectors = new List<Inspector>();
+
+            using var cursor = relatedTable.Search(queryFilter, false);
+
+            while (cursor.MoveNext()) {
+                using var row = cursor.Current;
+
+                var relatedInspector = new Inspector();
+
+                relatedInspector.Load(relatedTable, row.GetObjectID());
+
+                inspectors.Add(relatedInspector);
+            }
+
+            return inspectors;
+        }
+
     }
 }

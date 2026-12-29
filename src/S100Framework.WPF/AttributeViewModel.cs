@@ -730,8 +730,10 @@ namespace S100Framework.WPF.ViewModel
 
         public string association { get; init; }
 
-        public FeatureBindingViewModel(IGrouping<string, featureBindingDefinition> featureBindings) {
+        public FeatureBindingViewModel(IGrouping<string, featureBindingDefinition> featureBindings, Guid uuid) {
             this._featureBindingDefinitions = [.. featureBindings];
+
+            this._uuid = uuid;
 
             this.association = featureBindings.Key;
 
@@ -779,6 +781,7 @@ namespace S100Framework.WPF.ViewModel
             this.ValidateProperty(nameof(this.role), this.role);
             this.ValidateProperty(nameof(this.featureType), this.featureType);
             this.ValidateProperty(nameof(this.featureUID), this.featureUID);
+            this.ValidateProperty(nameof(this.primitive), this.primitive);
         }
 
         private featureBindingDefinition? _featureBindingDefinition { get; set; } = null;
@@ -798,6 +801,10 @@ namespace S100Framework.WPF.ViewModel
         public ObservableCollection<string> featureTypes { get; init; } = [];
 
         public ObservableCollection<FeatureTypeID> featureUIDs { get; init; } = [];
+
+        private readonly Guid _uuid;
+
+        public Guid Uuid => _uuid;
 
         private string? _role;
         public string? role {
@@ -825,10 +832,19 @@ namespace S100Framework.WPF.ViewModel
             }
         }
 
+        private Primitives? _primitive;
+
+        public Primitives? primitive {
+            get => this._primitive;
+            set {
+                this.SetProperty(ref this._primitive, value);
+            }
+        }
+
         private readonly featureBindingDefinition[] _featureBindingDefinitions;
 
-        public static explicit operator featureBinding(FeatureBindingViewModel viewmodel) {
-            return null;
-        }
+        //public static explicit operator featureBinding(FeatureBindingViewModel viewmodel) {
+        //    return null;
+        //}
     }
 }

@@ -419,6 +419,12 @@ namespace S100Framework.WPF.ViewModel
 
             if (structuredObject is null) return this;
 
+            return this.LoadInformationBindings(structuredObject);
+        }
+
+        public S100AttributeEditorViewModel LoadInformationBindings(informationBinding[]? structuredObject) {
+            if (structuredObject is null) return this;
+
             this.informationBindingDefinitions = null;
             if (this._informationBindingDefinitions.Any())
                 this.informationBindingDefinitions = new informationBindingContainer(this._informationBindingDefinitions);
@@ -451,13 +457,21 @@ namespace S100Framework.WPF.ViewModel
 
             if (structuredObject is null) return this;
 
+            return this.LoadFeatureBindings(structuredObject.Select(e => (Guid.NewGuid(), e)).ToArray());
+        }
+
+        public S100AttributeEditorViewModel LoadFeatureBindings((Guid Uuid, featureBinding featureBinding)[] structuredObject) {
+            if (structuredObject is null) return this;
+            if (!structuredObject.Any()) return this;
+
             this.featureBindingDefinitions = null;
             if (this._featureBindingDefinitions.Any())
                 this.featureBindingDefinitions = new featureBindingContainer(this._featureBindingDefinitions);
 
-            foreach (var featureBinding in structuredObject) {
+            foreach (var e in structuredObject) {
+                var featureBinding = e.featureBinding;
                 var definitions = this._featureBindingDefinitions.GroupBy(e => e.association).Single(e => e.Key.Equals(featureBinding.association?.S100FC_code));
-                this.featureBindings.Add(new FeatureBindingViewModel(definitions) {
+                this.featureBindings.Add(new FeatureBindingViewModel(definitions, e.Uuid) {
                     roleType = featureBinding.roleType,
                     role = featureBinding.role,
                     featureType = featureBinding.featureType,
@@ -474,6 +488,7 @@ namespace S100Framework.WPF.ViewModel
 
             return this;
         }
+
 
         #region Properties        
         public string? ProductID => this._featureCatalogue.XPathSelectElement("/S100FC:S100_FC_FeatureCatalogue/S100FC:productId", this._namespaceManager)?.Value;
@@ -568,8 +583,8 @@ namespace S100Framework.WPF.ViewModel
             return informationBinding;
         }
 
-        public static explicit operator featureBinding[](S100AttributeEditorViewModel viewmodel) {
-            featureBinding[] featureBindings = [];
+        public static explicit operator (Guid Uuid, featureBinding featureBinding)[](S100AttributeEditorViewModel viewmodel) {
+            (Guid, featureBinding)[] featureBindings = [];
             if (viewmodel.featureBindings.Any()) {
                 foreach (var binding in viewmodel.featureBindings.ToImmutableArray()) {
                     if (binding.roleType is null) continue;
@@ -577,8 +592,10 @@ namespace S100Framework.WPF.ViewModel
                     var f = binding.featureBindingDefinition!.CreateInstance()!;
                     f.featureType = binding.featureType;
                     f.featureId = binding.featureUID?.UID!;
+                    f.Primitive = binding.primitive;
+                    //TODO: f.association = binding.association;
 
-                    featureBindings = [.. featureBindings, f];
+                    featureBindings = [.. featureBindings, (binding.Uuid, f)];
                 }
             }
             return featureBindings;
