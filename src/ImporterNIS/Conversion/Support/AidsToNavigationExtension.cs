@@ -60,7 +60,7 @@ namespace S100Framework.Applications
         }
 
         internal static FREL LoadAidsToNavigation(this Geodatabase geodatabase, string[] excludeSubs) {
-            var _subs = string.Join(',', excludeSubs).ToUpperInvariant();
+            var _subs = string.Join(',', excludeSubs.Select(e=>$"'{e}'")).ToUpperInvariant();
 
             var whereClause = excludeSubs.Any() ? $"DEST_FC = 'AidsToNavigationP' And upper(DEST_SUB) NOT IN ({_subs})" : $"DEST_FC = 'AidsToNavigationP'";
 
