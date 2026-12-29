@@ -985,7 +985,7 @@ namespace S100Framework.Applications
                         using var featurebindingCursor = featurebindingTable.CreateInsertCursor();
                         using var featurebindingsBuffer = featurebindingTable.CreateRowBuffer();
 
-                        //if (Guid.Parse("{E00C2ACD-4063-4565-8511-22628246B2D1}").Equals(Guid.Parse(src_oids[0])))
+                        //if (Guid.Parse("{E00C2ACD-4063-4565-8511-22628246B2D1}").Equals(Guid.Parse(src_oid)))
                         //    System.Diagnostics.Debugger.Break();
 
                         using (var src_update = fc.Search(new QueryFilter {
@@ -1102,7 +1102,7 @@ namespace S100Framework.Applications
                                         }
                                     }
                                     else {
-                                        Logger.Current.Warning("Association not found: {src_code}|{src_uid} => {dest_code}|{dest_uid}", src_code, src_uid, dest_code, dest_oid[0]);
+                                        Logger.Current.Warning("Association not found: {src_code}|{src_uid} => {dest_code}|{dest_uid}", src_code, src_uid, dest_code, dest_oid);
                                     }
 
                                     //  SRC
@@ -1150,10 +1150,11 @@ namespace S100Framework.Applications
                                         AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
                                         featurebindingsBuffer["ps"] = ps101;
+                                        featurebindingsBuffer["code"] = binding.association?.S100FC_code;
                                         featurebindingsBuffer["roletype"] = roleType;
-                                        featurebindingsBuffer["association"] = "{}";
+                                        featurebindingsBuffer["attributebindings"] = "{}";
                                         if (binding.association is not null)
-                                            featurebindingsBuffer["association"] = association;
+                                            featurebindingsBuffer["attributebindings"] = association;
                                         featurebindingsBuffer["role"] = role;
                                         featurebindingsBuffer["featuretype"] = featureType;
                                         featurebindingsBuffer["featureid"] = featureId;
@@ -1177,10 +1178,11 @@ namespace S100Framework.Applications
                                 AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
                                 featurebindingsBuffer["ps"] = ps101;
+                                featurebindingsBuffer["code"] = binding.association?.S100FC_code;
                                 featurebindingsBuffer["roletype"] = roleType;
-                                featurebindingsBuffer["association"] = "{}";
+                                featurebindingsBuffer["attributebindings"] = "{}";
                                 if (binding.association is not null)
-                                    featurebindingsBuffer["association"] = association;
+                                    featurebindingsBuffer["attributebindings"] = association;
                                 featurebindingsBuffer["role"] = role;
                                 featurebindingsBuffer["featuretype"] = featureType;
                                 featurebindingsBuffer["featureid"] = featureId;
@@ -1796,10 +1798,11 @@ namespace S100Framework.Applications
                                             AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string _featureId, out string? association, out Primitives primitive);
 
                                             featurebindingsBuffer["ps"] = ps101;
+                                            featurebindingsBuffer["code"] = featurebinding.association?.S100FC_code;
                                             featurebindingsBuffer["roletype"] = roleType;
-                                            featurebindingsBuffer["association"] = "{}";
+                                            featurebindingsBuffer["attributebindings"] = "{}";
                                             if (featurebinding.association is not null)
-                                                featurebindingsBuffer["association"] = association;
+                                                featurebindingsBuffer["attributebindings"] = association;
                                             featurebindingsBuffer["role"] = role;
                                             featurebindingsBuffer["featuretype"] = featureType;
                                             featurebindingsBuffer["featureid"] = _featureId;
@@ -1860,10 +1863,11 @@ namespace S100Framework.Applications
                                         AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
                                         featurebindingsBuffer["ps"] = ps101;
+                                        featurebindingsBuffer["code"] = featurebinding.association?.S100FC_code;
                                         featurebindingsBuffer["roletype"] = roleType;
-                                        featurebindingsBuffer["association"] = "{}";
+                                        featurebindingsBuffer["attributebindings"] = "{}";
                                         if (featurebinding.association is not null)
-                                            featurebindingsBuffer["association"] = association;
+                                            featurebindingsBuffer["attributebindings"] = association;
                                         featurebindingsBuffer["role"] = role;
                                         featurebindingsBuffer["featuretype"] = featureType;
                                         featurebindingsBuffer["featureid"] = featureId;
@@ -1927,10 +1931,11 @@ namespace S100Framework.Applications
                                             AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
                                             featurebindingsBuffer["ps"] = ps101;
+                                            featurebindingsBuffer["code"] = featurebinding.association?.S100FC_code;
                                             featurebindingsBuffer["roletype"] = roleType;
-                                            featurebindingsBuffer["association"] = "{}";
+                                            featurebindingsBuffer["attributebindings"] = "{}";
                                             if (featurebinding.association is not null)
-                                                featurebindingsBuffer["association"] = association;
+                                                featurebindingsBuffer["attributebindings"] = association;
                                             featurebindingsBuffer["role"] = role;
                                             featurebindingsBuffer["featuretype"] = featureType;
                                             featurebindingsBuffer["featureid"] = featureId;
@@ -2327,10 +2332,11 @@ namespace S100Framework.Applications
                                     AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
                                     featurebindingsBuffer["ps"] = ps101;
+                                    featurebindingsBuffer["code"] = e.association?.S100FC_code;
                                     featurebindingsBuffer["roletype"] = roleType;
-                                    featurebindingsBuffer["association"] = "{}";
+                                    featurebindingsBuffer["attributebindings"] = "{}";
                                     if (e.association is not null)
-                                        featurebindingsBuffer["association"] = association;
+                                        featurebindingsBuffer["attributebindings"] = association;
                                     featurebindingsBuffer["role"] = role;
                                     featurebindingsBuffer["featuretype"] = featureType;
                                     featurebindingsBuffer["featureid"] = name;
@@ -2348,10 +2354,11 @@ namespace S100Framework.Applications
                                 AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
                                 featurebindingsBuffer["ps"] = ps101;
+                                featurebindingsBuffer["code"] = e.association?.S100FC_code;
                                 featurebindingsBuffer["roletype"] = roleType;
-                                featurebindingsBuffer["association"] = "{}";
+                                featurebindingsBuffer["attributebindings"] = "{}";
                                 if (e.association is not null)
-                                    featurebindingsBuffer["association"] = association;
+                                    featurebindingsBuffer["attributebindings"] = association;
                                 featurebindingsBuffer["role"] = role;
                                 featurebindingsBuffer["featuretype"] = featureType;
                                 featurebindingsBuffer["featureid"] = featureId;
@@ -2634,10 +2641,11 @@ namespace S100Framework.Applications
                                     AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
                                     featurebindingsBuffer["ps"] = ps101;
+                                    featurebindingsBuffer["code"] = e.association?.S100FC_code;
                                     featurebindingsBuffer["roletype"] = roleType;
-                                    featurebindingsBuffer["association"] = "{}";
+                                    featurebindingsBuffer["attributebindings"] = "{}";
                                     if (e.association is not null)
-                                        featurebindingsBuffer["association"] = association;
+                                        featurebindingsBuffer["attributebindings"] = association;
                                     featurebindingsBuffer["role"] = role;
                                     featurebindingsBuffer["featuretype"] = featureType;
                                     featurebindingsBuffer["featureid"] = name;
@@ -2655,10 +2663,11 @@ namespace S100Framework.Applications
                                 AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
                                 featurebindingsBuffer["ps"] = ps101;
+                                featurebindingsBuffer["code"] = e.association?.S100FC_code;
                                 featurebindingsBuffer["roletype"] = roleType;
-                                featurebindingsBuffer["association"] = "{}";
+                                featurebindingsBuffer["attributebindings"] = "{}";
                                 if (e.association is not null)
-                                    featurebindingsBuffer["association"] = association;
+                                    featurebindingsBuffer["attributebindings"] = association;
                                 featurebindingsBuffer["role"] = role;
                                 featurebindingsBuffer["featuretype"] = featureType;
                                 featurebindingsBuffer["featureid"] = featureId;

@@ -309,9 +309,9 @@ namespace S100Framework.Applications
 
                         featurebinding["ps"] = ps128;
                         featurebinding["roletype"] = roleType;
-                        featurebinding["association"] = "{}";
+                        featurebinding["attributebindings"] = "{}";
                         if (e.association is not null)
-                            featurebinding["association"] = association;
+                            featurebinding["attributebindings"] = association;
                         featurebinding["role"] = role;
                         featurebinding["featuretype"] = featureType;
                         featurebinding["featureid"] = featureId;
