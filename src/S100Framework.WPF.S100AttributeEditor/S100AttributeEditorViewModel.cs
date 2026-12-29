@@ -419,17 +419,18 @@ namespace S100Framework.WPF.ViewModel
 
             if (structuredObject is null) return this;
 
-            return this.LoadInformationBindings(structuredObject);
+            return this.LoadInformationBindings(structuredObject.Select(e => (Guid.NewGuid(), e)).ToArray());
         }
 
-        public S100AttributeEditorViewModel LoadInformationBindings(informationBinding[]? structuredObject) {
+        public S100AttributeEditorViewModel LoadInformationBindings((Guid Uuid, informationBinding informationBinding)[]? structuredObject) {
             if (structuredObject is null) return this;
 
             this.informationBindingDefinitions = null;
             if (this._informationBindingDefinitions.Any())
                 this.informationBindingDefinitions = new informationBindingContainer(this._informationBindingDefinitions);
 
-            foreach (var informationBinding in structuredObject) {
+            foreach (var e in structuredObject) {
+                var informationBinding = e.informationBinding;
                 var definitions = this._informationBindingDefinitions.GroupBy(e => e.association).Single(e => e.Key.Equals(informationBinding.association?.S100FC_code));
                 this.informationBindings.Add(new InformationBindingViewModel(definitions) {
                     roleType = informationBinding.roleType,
@@ -476,6 +477,7 @@ namespace S100Framework.WPF.ViewModel
                     role = featureBinding.role,
                     featureType = featureBinding.featureType,
                     featureUID = new FeatureTypeID(featureBinding.featureType!, featureBinding.featureId),
+                    primitive = featureBinding.Primitive,
                 });
             }
             this.Validate();

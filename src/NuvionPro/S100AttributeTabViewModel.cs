@@ -59,6 +59,47 @@ namespace NuvionPro
 
         private Inspector[] _relatedInspectors = [];
 
+        public override bool IsDirty => base.Inspector.IsDirty || _relatedInspectors.Any(x => x.IsDirty);
+
+        public override bool IsValid => (!base.Inspector.IsDirty || base.Inspector.HasValidEdits == true) && _relatedInspectors.All(x => !x.IsDirty || x.HasValidEdits == true);
+
+        public override async Task ApplyAsync() {
+            await QueuedTask.Run(() => {
+                var operation = new EditOperation {
+                    Name = "Update feature and related rows"
+                };
+
+                if (base.Inspector.IsDirty)
+                    operation.Modify(base.Inspector);
+
+                foreach (var inspector in _relatedInspectors) {
+                    if (inspector.IsDirty)
+                        operation.Modify(inspector);
+                }
+
+                if (!operation.IsEmpty && !operation.Execute())
+                    throw new InvalidOperationException(operation.ErrorMessage);
+            });
+
+            NotifyPropertyChanged(nameof(IsDirty));
+            NotifyPropertyChanged(nameof(IsValid));
+        }
+
+        public override async Task CancelAsync() {
+            if (base.Inspector.IsDirty)
+                base.Inspector.Cancel();
+
+            foreach (var inspector in _relatedInspectors) {
+                if (inspector.IsDirty)
+                    inspector.Cancel();
+            }
+
+            await base.CancelAsync();
+
+            NotifyPropertyChanged(nameof(IsDirty));
+            NotifyPropertyChanged(nameof(IsValid));
+        }
+
         public S100AttributeTabViewModel(XElement options, bool canChangeOptions) : base(options, canChangeOptions) {
             this._module = NuvionPro.Module.Current;
 
@@ -233,20 +274,20 @@ namespace NuvionPro
 
         public override bool IsDefault => true;
 
-        public override async Task CancelAsync() {
-            Logger.Current.Debug("Cancelling S-100 attribute edits for catalogue {CatalogueId}, code {FeatureCode}.", this.PS?.ID, this.Code);
-            try {
-                base.Inspector.Cancel();
+        //public override async Task CancelAsync() {
+        //    Logger.Current.Debug("Cancelling S-100 attribute edits for catalogue {CatalogueId}, code {FeatureCode}.", this.PS?.ID, this.Code);
+        //    try {
+        //        base.Inspector.Cancel();
 
-                await this.LoadFromFeaturesAsync();
-                await base.CancelAsync();
-                Logger.Current.Debug("S-100 attribute edit cancellation completed.");
-            }
-            catch (Exception ex) {
-                Logger.Current.Error(ex, "Failed to cancel S-100 attribute edits.");
-                throw;
-            }
-        }
+        //        await this.LoadFromFeaturesAsync();
+        //        await base.CancelAsync();
+        //        Logger.Current.Debug("S-100 attribute edit cancellation completed.");
+        //    }
+        //    catch (Exception ex) {
+        //        Logger.Current.Error(ex, "Failed to cancel S-100 attribute edits.");
+        //        throw;
+        //    }
+        //}
 
         public override async Task LoadFromFeaturesAsync() {
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
@@ -398,7 +439,7 @@ namespace NuvionPro
                                         if (selection.GetCount() == 0) continue;
 
                                         using var cursor = selection.Search(new QueryFilter {
-                                            WhereClause = $"UPPER(PS) = '{this.PS.ID}' AND UPPER(CODE) IN ({string.Join(',', e.InformationType.Select(e => $"'{e.ToUpperInvariant()}'"))})",
+                                            WhereClause = $"upper(PS) = '{this.PS.ID}' And upper(CODE) IN ({string.Join(',', e.InformationType.Select(e => $"'{e.ToUpperInvariant()}'"))})",
                                         }, true);
 
                                         while (cursor.MoveNext()) {
@@ -426,17 +467,13 @@ namespace NuvionPro
                                     }, TaskCreationOptions.None);
                                 }
                             };
-                            if (inspector.HasAttribute("informationbindings")) {
-                                if (!inspector.IsNull("informationbindings"))
-                                    viewModel.LoadInformationBindings(Convert.ToString(this.Inspector["informationbindings"]));
-                            }
-                            else {
-                                var table = inspector.OpenDataset<Table>("informationbinding");
+
+                            using (var table = inspector.OpenDataset<Table>("informationbinding")) {
                                 var relatedInspectors = inspector.GetRelatedInspectors(table, "refID");
 
                                 this._relatedInspectors = [.. this._relatedInspectors, .. relatedInspectors];
 
-                                informationBinding[] informationBindings = [];
+                                (Guid GlobalID, informationBinding informationBinding)[] informationBindings = [];
                                 foreach (var e in relatedInspectors) {
                                     var roleType = Convert.ToString(e["roletype"])!;
                                     var role = Convert.ToString(e["role"])!;
@@ -445,10 +482,11 @@ namespace NuvionPro
                                     var association = Convert.ToString(e["association"]);
                                     var informationBinding = AttributeFlattenExtensions.UnflattenInformationBinding(roleType, role, featuretype, featureid, association);
 
-                                    informationBindings = [.. informationBindings, informationBinding];
+                                    informationBindings = [.. informationBindings, (e.GetGlobalID(), informationBinding)];
                                 }
 
-                                viewModel.LoadInformationBindings(informationBindings);
+                                if (informationBindings.Any())
+                                    viewModel.LoadInformationBindings(informationBindings);
                             }
 
                             viewModel.RequestFeatures = async (s, e) => {
@@ -465,7 +503,7 @@ namespace NuvionPro
                                             if (selection.GetCount() == 0) continue;
 
                                             using var cursor = selection.Search(new QueryFilter {
-                                                WhereClause = $"UPPER(PS) = '{this.PS.ID}' AND UPPER(CODE) IN ({string.Join(',', e.FeatureType.Select(e => $"'{e.ToUpperInvariant()}'"))})",
+                                                WhereClause = $"upper(PS) = '{this.PS.ID}' And upper(CODE) IN ({string.Join(',', e.FeatureType.Select(e => $"'{e.ToUpperInvariant()}'"))})",
                                             }, true);
 
                                             while (cursor.MoveNext()) {
@@ -478,7 +516,7 @@ namespace NuvionPro
                                         if (selection.GetCount() == 0) continue;
 
                                         using var cursor = selection.Search(new QueryFilter {
-                                            WhereClause = $"UPPER(PS) = '{this.PS.ID}' AND UPPER(CODE) IN ({string.Join(',', e.FeatureType.Select(e => $"'{e.ToUpperInvariant()}'"))})",
+                                            WhereClause = $"upper(PS) = '{this.PS.ID}' And upper(CODE) IN ({string.Join(',', e.FeatureType.Select(e => $"'{e.ToUpperInvariant()}'"))})",
                                         }, true);
 
                                         while (cursor.MoveNext()) {
@@ -509,12 +547,8 @@ namespace NuvionPro
                                     });
                                 }
                             };
-                            if (inspector.HasAttribute("featurebindings")) {
-                                if (!inspector.IsNull("featurebindings"))
-                                    viewModel.LoadFeatureBindings(Convert.ToString(this.Inspector["featurebindings"]));
-                            }
-                            else {
-                                var table = inspector.OpenDataset<Table>("featurebinding");
+
+                            using (var table = inspector.OpenDataset<Table>("featurebinding")) {
                                 var relatedInspectors = inspector.GetRelatedInspectors(table, "refID");
 
                                 this._relatedInspectors = [.. this._relatedInspectors, .. relatedInspectors];
@@ -532,7 +566,8 @@ namespace NuvionPro
                                     featureBindings = [.. featureBindings, (e.GetGlobalID(), featureBinding)];
                                 }
 
-                                viewModel.LoadFeatureBindings(featureBindings);
+                                if (featureBindings.Any())
+                                    viewModel.LoadFeatureBindings(featureBindings);
                             }
                             return viewModel;
                         }
@@ -591,20 +626,55 @@ namespace NuvionPro
                             }
                         }
 
-                        if (this.Inspector.HasAttribute("featurebindings") && e.PropertyName.Equals(nameof(S100AttributeEditorViewModel.featureBindings))) {
+                        var operation = new EditOperation {
+                            Name = "Update feature and related attributes"
+                        };
+
+                        //operation.Modify(inspector);
+
+                        if (/*this.Inspector.HasAttribute("featurebindings") && */e.PropertyName.Equals(nameof(S100AttributeEditorViewModel.featureBindings))) {
                             //var featureBindings = (featureBinding[])viewModel;
                             var featureBindings = ((Guid Uuid, featureBinding featureBinding)[])viewModel;
 
-                            var json = System.Text.Json.JsonSerializer.Serialize(featureBindings, this._jsonOptions);
+                            foreach (var binding in featureBindings) {
+                                var relatedInspector = this._relatedInspectors.Single(e => binding.Uuid.Equals(e.GetGlobalID()));
 
-                            if (this.Inspector.IsNull("featurebindings")) {
-                                this.Inspector["featurebindings"] = json;
+                                //binding.featureBinding.Primitive = Primitives.point;
+
+                                AttributeFlattenExtensions.FlattenFields(binding.featureBinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+
+                                relatedInspector["roleType"] = roleType;
+                                relatedInspector["role"] = role;
+                                relatedInspector["featureType"] = featureType;
+                                relatedInspector["featureId"] = featureId;
+                                relatedInspector["association"] = association;
+                                relatedInspector["primitive"] = primitive;
+
+                                //operation.Modify(relatedInspector);
                                 updated |= true;
+
+                                NotifyPropertyChanged(nameof(IsDirty));
+                                NotifyPropertyChanged(nameof(IsValid));
                             }
-                            else if (string.Compare(json, Convert.ToString(this.Inspector["featurebindings"]), true) != 0) {
-                                this.Inspector["featurebindings"] = json;
-                                updated |= true;
-                            }
+
+                            //var json = System.Text.Json.JsonSerializer.Serialize(featureBindings, this._jsonOptions);
+
+                            //if (this.Inspector.IsNull("featurebindings")) {
+                            //    this.Inspector["featurebindings"] = json;
+                            //    updated |= true;
+                            //}
+                            //else if (string.Compare(json, Convert.ToString(this.Inspector["featurebindings"]), true) != 0) {
+                            //    this.Inspector["featurebindings"] = json;
+                            //    updated |= true;
+                            //}
+                        }
+
+                        if (!operation.IsEmpty) {
+                            //if (!operation.Execute()) {
+                            //    throw new InvalidOperationException(operation.ErrorMessage);
+                            //}
+                            ////NotifyPropertyChanged(nameof(IsDirty));
+                            ////NotifyPropertyChanged(nameof(IsValid));
                         }
                     }
                     if (updated) {

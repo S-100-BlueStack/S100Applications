@@ -644,6 +644,7 @@ namespace S100Framework.WPF.ViewModel
             get => this._role;
             set {
                 this.SetProperty(ref this._role, value);
+                this.informationType = null;
             }
         }
 
@@ -653,6 +654,7 @@ namespace S100Framework.WPF.ViewModel
             get => this._informationType;
             set {
                 this.SetProperty(ref this._informationType, value);
+                this.informationUID = null;
             }
         }
 
@@ -811,6 +813,7 @@ namespace S100Framework.WPF.ViewModel
             get => this._role;
             set {
                 this.SetProperty(ref this._role, value);
+                this.featureType = null;
             }
         }
 
@@ -820,6 +823,7 @@ namespace S100Framework.WPF.ViewModel
             get => this._featureType;
             set {
                 this.SetProperty(ref this._featureType, value);
+                this.featureUID = null;
             }
         }
 
