@@ -2804,8 +2804,10 @@ namespace S100Framework.Applications
 
                 SchemaBuilder schemaBuilder = new SchemaBuilder(destination);
 
-                if (tableDefinitions.Any(e => e.GetName().EndsWith("featurebinding", StringComparison.InvariantCultureIgnoreCase))) {
-                    foreach (var fcDefinition in destination.GetDefinitions<FeatureClassDefinition>()) {
+                if (tableDefinitions.Any(e => e.GetName().EndsWith("featurebinding", StringComparison.InvariantCultureIgnoreCase))) {                    
+                    foreach (var name in destination.GetDefinitions<FeatureClassDefinition>().Select(e => e.GetName())) {
+                        var fcDefinition = destination.GetDefinition<FeatureClassDefinition>(name);
+
                         var fields = fcDefinition.GetFields();
 
                         var field = fields.SingleOrDefault(e => e.Name.Equals("featurebindings", StringComparison.InvariantCultureIgnoreCase));
@@ -2822,7 +2824,10 @@ namespace S100Framework.Applications
                                 originalDescription.ShapeDescription);
 
                             schemaBuilder.Modify(modifiedDescription);
-                            schemaBuilder.Build();
+                            if (!schemaBuilder.Build())
+                                System.Diagnostics.Debugger.Break();
+
+                            fcDefinition = destination.GetDefinition<FeatureClassDefinition>(name);
                         }
 
                         field = fields.SingleOrDefault(e => e.Name.Equals("informationbindings", StringComparison.InvariantCultureIgnoreCase));
@@ -2839,18 +2844,22 @@ namespace S100Framework.Applications
                                 originalDescription.ShapeDescription);
 
                             schemaBuilder.Modify(modifiedDescription);
-                            schemaBuilder.Build();
+                            if (!schemaBuilder.Build())
+                                System.Diagnostics.Debugger.Break();
+
+                            fcDefinition = destination.GetDefinition<FeatureClassDefinition>(name);
                         }
                     }
 
-                    foreach (var tableDefinition in tableDefinitions) {
-                        var skip = tableDefinition.GetName().ToLowerInvariant().Split('.')[^1] switch {
+                    foreach (var name in tableDefinitions.Select(e=>e.GetName())) {
+                        var skip = name.ToLowerInvariant().Split('.')[^1] switch {
                             "featuretype" => false,
                             "informationtype" => false,
                             _ => true,
                         };
                         if (skip) continue;
 
+                        var tableDefinition = destination.GetDefinition<TableDefinition>(name);
                         var fields = tableDefinition.GetFields();
 
                         var field = fields.SingleOrDefault(e => e.Name.Equals("featurebindings", StringComparison.InvariantCultureIgnoreCase));
@@ -2866,7 +2875,10 @@ namespace S100Framework.Applications
                                 _);
 
                             schemaBuilder.Modify(modifiedDescription);
-                            schemaBuilder.Build();
+                            if (!schemaBuilder.Build())
+                                System.Diagnostics.Debugger.Break();
+
+                            tableDefinition = destination.GetDefinition<TableDefinition>(name);
                         }
 
                         field = fields.SingleOrDefault(e => e.Name.Equals("informationbindings", StringComparison.InvariantCultureIgnoreCase));
@@ -2882,7 +2894,10 @@ namespace S100Framework.Applications
                                 _);
 
                             schemaBuilder.Modify(modifiedDescription);
-                            schemaBuilder.Build();
+                            if (!schemaBuilder.Build())
+                                System.Diagnostics.Debugger.Break();
+
+                            tableDefinition = destination.GetDefinition<TableDefinition>(name);
                         }
                     }
                 }
