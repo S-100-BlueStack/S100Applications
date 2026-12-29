@@ -48,6 +48,8 @@ namespace S100Framework.Applications
                 var globalid = current.GLOBALID;
                 var fcSubtype = current.FCSUBTYPE ?? default;
 
+                //if (globalid.Equals(Guid.Parse("{4f291bb1-ff60-4307-94c5-7f50a1a93980}"))) System.Diagnostics.Debugger.Break();
+
                 //if (objectid == 2286) System.Diagnostics.Debugger.Break();
                 //if (objectid == 2653) System.Diagnostics.Debugger.Break();
 
@@ -312,8 +314,8 @@ namespace S100Framework.Applications
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
 
-                            if (_ != null)
-                                ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
+                            //if (_ != null)
+                            //    ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
                             #endregion aidstonavigation
@@ -446,8 +448,8 @@ namespace S100Framework.Applications
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
 
-                            if (_ != null)
-                                ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
+                            //if (_ != null)
+                            //    ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
                             #endregion aidstonavigation
@@ -576,8 +578,8 @@ namespace S100Framework.Applications
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
 
-                            if (_ != null)
-                                ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
+                            //if (_ != null)
+                            //    ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
 
@@ -710,8 +712,8 @@ namespace S100Framework.Applications
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
 
-                            if (_ != null)
-                                ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
+                            //if (_ != null)
+                            //    ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
 
@@ -819,8 +821,8 @@ namespace S100Framework.Applications
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
 
-                            if (_ != null)
-                                ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
+                            //if (_ != null)
+                            //    ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
 
@@ -1028,8 +1030,8 @@ namespace S100Framework.Applications
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
 
-                            if (_ != null)
-                                ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
+                            //if (_ != null)
+                            //    ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
 
@@ -1138,8 +1140,8 @@ namespace S100Framework.Applications
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
 
-                            if (_ != null)
-                                ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
+                            //if (_ != null)
+                            //    ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
 
@@ -1243,8 +1245,8 @@ namespace S100Framework.Applications
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
 
-                            if (_ != null)
-                                ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
+                            //if (_ != null)
+                            //    ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
 
@@ -1346,8 +1348,8 @@ namespace S100Framework.Applications
 
                                         instance.AddInformationBindings(name, instance.GetInformationBindings());
 
-                                        if (_ != null)
-                                            ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
+                                        //if (_ != null)
+                                        //    ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
                                         ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                                         Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
 
@@ -1466,8 +1468,8 @@ namespace S100Framework.Applications
 
                                 instance.AddInformationBindings(name, instance.GetInformationBindings());
 
-                                if (_ != null)
-                                    ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
+                                //if (_ != null)
+                                //    ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
                                 ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                                 Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
 
@@ -1693,8 +1695,8 @@ namespace S100Framework.Applications
 
                             instance.AddInformationBindings(name, instance.GetInformationBindings());
 
-                            if (_ != null)
-                                ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
+                            //if (_ != null)
+                            //    ConversionAnalytics.Instance.AddConverted("AidsToNavigationP", _.Value.relatedId, name);
                             ConversionAnalytics.Instance.AddConverted(tableName, current.GlobalId, name);
                             Logger.Current.DataObject((int)featureN.GetObjectID(), tableName, name, System.Text.Json.JsonSerializer.Serialize(instance, ImporterNIS.jsonSerializerOptions));
 

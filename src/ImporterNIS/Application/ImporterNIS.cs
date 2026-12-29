@@ -962,7 +962,7 @@ namespace S100Framework.Applications
                         var src_uid = e.Key.SRC_UID;
                         var src_fc = e.Key.SRC_FC;
 
-                        //if (src_uid.Equals(Guid.Parse("{22636a20-9b0a-4fae-848e-7853fb8e0ab1}"))) System.Diagnostics.Debugger.Break();
+                        //if (src_uid.Equals(Guid.Parse("{1761f630-039c-40f4-9acd-f1fd9d6613cd}"))) System.Diagnostics.Debugger.Break();
 
                         var src_type = src_fc[^1] switch {
                             'P' => "point",
@@ -975,7 +975,7 @@ namespace S100Framework.Applications
                             Logger.Current.Error("GlobalId ({uuid}) not found in {tablename}", src_uid, src_fc);
                             continue;
                         }
-                        string[] src_oids = ConversionAnalytics.Instance.GetOIDs(src_fc, src_uid);
+                        string src_oid = ConversionAnalytics.Instance.GetOIDs(src_fc, src_uid).Single();                        
 
                         //GlobalID = '{31798F82-F193-4BC9-971B-89277D870BA5}'
 
@@ -989,7 +989,7 @@ namespace S100Framework.Applications
                         //    System.Diagnostics.Debugger.Break();
 
                         using (var src_update = fc.Search(new QueryFilter {
-                            WhereClause = $"GlobalID = '{src_oids[0].ToUpperInvariant()}'",
+                            WhereClause = $"GlobalID = '{src_oid.ToUpperInvariant()}'",
                         }, false)) {
                             src_update.MoveNext();
 
@@ -998,7 +998,7 @@ namespace S100Framework.Applications
 
                             featureBinding[] src_featureBindings = [];
                             using (var search = featurebindingTable.Search(new QueryFilter {
-                                WhereClause = $"refID = '{src_oids[0].ToUpperInvariant()}'"
+                                WhereClause = $"refID = '{src_oid.ToUpperInvariant()}'"
                             }, true)) {
                                 while (search.MoveNext()) {
                                     var current = search.Current;
@@ -1018,6 +1018,7 @@ namespace S100Framework.Applications
 
                             var src_definitions = src_featureType.GetFeatureBindingsDefinitions();
 
+                            string[] lookup = [];
                             foreach (var i in e.Value) {
                                 var dest_type = i.DEST_FC[^1] switch {
                                     'P' => "point",
@@ -1038,11 +1039,13 @@ namespace S100Framework.Applications
                                     continue;
                                 }
 
-                                var dest_oids = ConversionAnalytics.Instance.GetOIDs(i.DEST_FC, i.DEST_UID).Distinct().ToArray();
-                                if (dest_oids.Length > 1) System.Diagnostics.Debugger.Break();
+                                var dest_oid = ConversionAnalytics.Instance.GetOIDs(i.DEST_FC, i.DEST_UID).Distinct().Single();
+                                if (string.IsNullOrEmpty(dest_oid)) continue;
+                                if (lookup.Contains(dest_oid)) continue;
+                                lookup = [.. lookup, dest_oid];
 
                                 using (var dest_update = dest_fc.Search(new QueryFilter {
-                                    WhereClause = $"GlobalID = '{dest_oids[0].ToUpperInvariant()}'",
+                                    WhereClause = $"GlobalID = '{dest_oid.ToUpperInvariant()}'",
                                 }, false)) {
                                     dest_update.MoveNext();
 
@@ -1051,7 +1054,7 @@ namespace S100Framework.Applications
 
                                     featureBinding[] dest_featureBindings = [];
                                     using (var search = featurebindingTable.Search(new QueryFilter {
-                                        WhereClause = $"refID = '{dest_oids[0].ToUpperInvariant()}'"
+                                        WhereClause = $"refID = '{dest_oid.ToUpperInvariant()}'"
                                     }, true)) {
                                         while (search.MoveNext()) {
                                             var current = search.Current;
@@ -1067,7 +1070,7 @@ namespace S100Framework.Applications
                                             dest_featureBindings = [.. dest_featureBindings, featureBinding];
                                         }
                                     }
-                                    //if (dest_featureBindings.Any()) System.Diagnostics.Debugger.Break();
+                                    if (dest_featureBindings.Any()) System.Diagnostics.Debugger.Break();
 
                                     var dest_definitions = dest_featureType.GetFeatureBindingsDefinitions();
 
@@ -1076,7 +1079,7 @@ namespace S100Framework.Applications
 
                                     //  DEST
                                     if (dest_definitions.Where(e => e.featureTypes.Contains(src_code)).Count() > 1) {
-                                        Logger.Current.Error("Multiple definitions found: {code} {type} ({dest_oid})", src_code, S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(dest_code)).type, dest_oids[0].ToUpperInvariant());
+                                        Logger.Current.Error("Multiple definitions found: {code} {type} ({dest_oid})", src_code, S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(dest_code)).type, dest_oid.ToUpperInvariant());
 
                                         dest_def = dest_definitions.SingleOrDefault(e => e.featureTypes.Contains(src_code) && !e.roleType.Equals("association"));
                                     }
@@ -1086,9 +1089,9 @@ namespace S100Framework.Applications
                                     if (dest_def is not null) {
                                         var dest_binding = dest_def.CreateInstance()!;
 
-                                        if (!dest_featureBindings.Any(e => e.featureId == src_oids[0] && e.association?.S100FC_code == dest_binding.association?.S100FC_code)) {
+                                        if (!dest_featureBindings.Any(e => e.featureId == src_oid && e.association?.S100FC_code == dest_binding.association?.S100FC_code)) {
                                             dest_binding.featureType = src_code;
-                                            dest_binding.featureId = src_oids[0];
+                                            dest_binding.featureId = src_oid;
                                             dest_binding.Primitive = src_type switch {
                                                 "point" => Primitives.point,
                                                 "curve" => Primitives.curve,
@@ -1099,12 +1102,12 @@ namespace S100Framework.Applications
                                         }
                                     }
                                     else {
-                                        Logger.Current.Warning("Association not found: {src_code}|{src_uid} => {dest_code}|{dest_uid}", src_code, src_uid, dest_code, dest_oids[0]);
+                                        Logger.Current.Warning("Association not found: {src_code}|{src_uid} => {dest_code}|{dest_uid}", src_code, src_uid, dest_code, dest_oid[0]);
                                     }
 
                                     //  SRC
                                     if (src_definitions.Where(e => e.featureTypes.Contains(dest_code)).Count() > 1) {
-                                        Logger.Current.Error("Multiple definitions found: {code} {type} ({src_oid})", dest_code, S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(src_code)).type, src_oids[0].ToUpperInvariant());
+                                        Logger.Current.Error("Multiple definitions found: {code} {type} ({src_oid})", dest_code, S100FC.S101.Summary.definitionReferenceFeatureTypes.Single(e => e.code.Equals(src_code)).type, src_oid.ToUpperInvariant());
 
                                         src_def = src_definitions.SingleOrDefault(e => e.featureTypes.Contains(src_code) && !e.roleType.Equals(dest_def?.roleType));
                                     }
@@ -1114,9 +1117,9 @@ namespace S100Framework.Applications
                                     if (src_def is not null) {
                                         var src_binding = src_def.CreateInstance()!;
 
-                                        if (!src_featureBindings.Any(e => e.featureId == dest_oids[0] && e.association?.S100FC_code == src_binding.association?.S100FC_code)) {
+                                        if (!src_featureBindings.Any(e => e.featureId == dest_oid && e.association?.S100FC_code == src_binding.association?.S100FC_code)) {
                                             src_binding.featureType = dest_code;
-                                            src_binding.featureId = dest_oids[0];
+                                            src_binding.featureId = dest_oid;
                                             src_binding.Primitive = dest_type switch {
                                                 "point" => Primitives.point,
                                                 "curve" => Primitives.curve,
@@ -1139,11 +1142,11 @@ namespace S100Framework.Applications
                                         }
                                     }
                                     else {
-                                        Logger.Current.Warning("Association not found: {src_code}|{src_uid} => {dest_code}|{dest_uid}", src_code, src_uid, dest_code, dest_oids[0]);
+                                        Logger.Current.Warning("Association not found: {src_code}|{src_uid} => {dest_code}|{dest_uid}", src_code, src_uid, dest_code, dest_oid);
                                     }
                                     dest_update.Current.Store();
 
-                                    foreach (var binding in dest_featureBindings) {
+                                    foreach (var binding in dest_featureBindings.Distinct()) {
                                         AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
                                         featurebindingsBuffer["ps"] = ps101;
@@ -1158,7 +1161,8 @@ namespace S100Framework.Applications
                                         featurebindingsBuffer["refID"] = dest_update.Current.UID();
                                         //featurebindingsBuffer["sourceidentifier"]
 
-                                        featurebindingCursor.Insert(featurebindingsBuffer);
+                                        var objectid = featurebindingCursor.Insert(featurebindingsBuffer);
+                                      
                                         //featurebindingTable.CreateRow(featurebindingsBuffer);
                                     }
                                 }
@@ -1169,7 +1173,7 @@ namespace S100Framework.Applications
                             }
                             src_update.Current.Store();
 
-                            foreach (var binding in src_featureBindings) {
+                            foreach (var binding in src_featureBindings.Distinct()) {
                                 AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
                                 featurebindingsBuffer["ps"] = ps101;
@@ -1184,7 +1188,7 @@ namespace S100Framework.Applications
                                 featurebindingsBuffer["refID"] = src_update.Current.UID();
                                 //featurebindingsBuffer["sourceidentifier"]
 
-                                featurebindingCursor.Insert(featurebindingsBuffer);
+                                var objectid = featurebindingCursor.Insert(featurebindingsBuffer);
                                 //featurebindingTable.CreateRow(featurebindingsBuffer);
                             }
                         }
@@ -2277,7 +2281,7 @@ namespace S100Framework.Applications
                                 if (spans.Contains(code)) {
                                     if (landCoverage[compilationscale].Covers((((Feature)current).GetShape()).ToNetTopologySuite())) {
                                         if (!isCompletyCoveredByLand)
-                                            Logger.Current.Debug("{code}::{uuid} isCompletyCoveredByLand", code, name);
+                                            Logger.Current.Debug("{code}::{uuid} isCompletyCoveredByLand", code, current.UID());
 
                                         surface.DeleteRows(new QueryFilter {
                                             WhereClause = $"GlobalID = '{guid:B}'"
