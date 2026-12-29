@@ -308,6 +308,7 @@ namespace S100Framework.Applications
                         AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
 
                         featurebinding["ps"] = ps128;
+                        featurebinding["code"] = e.association?.S100FC_code;
                         featurebinding["roletype"] = roleType;
                         featurebinding["attributebindings"] = "{}";
                         if (e.association is not null)
