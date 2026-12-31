@@ -1,5 +1,6 @@
 ﻿using ArcGIS.Core.Data;
 using ArcGIS.Core.Events;
+using ArcGIS.Desktop.Editing.Events;
 using ArcGIS.Desktop.Framework;
 using ArcGIS.Desktop.Framework.Threading.Tasks;
 using ArcGIS.Desktop.Framework.Utilities;
@@ -23,6 +24,8 @@ namespace NuvionPro
         private static Module _this = null;
 
         internal static List<string> RegisteredFeatureLayers = [];
+
+        internal static List<SubscriptionToken> SubscriptionTokens = [];
 
         /// <summary>
         /// Retrieve the singleton instance to this module here
@@ -236,13 +239,36 @@ namespace NuvionPro
                 if (!table.GetHasActivationExtension(extension)) {
                     CoreDataExtensions.AddActivationExtension(table, extension);
                 }
-
+                
                 // remember the registration
                 if (!RegisteredFeatureLayers.Contains(fcName)) {
                     RegisteredFeatureLayers.Add(fcName);
+
+                    if (fcName.EndsWith("featurebinding", StringComparison.InvariantCultureIgnoreCase)) {
+                        var rowCreatedToken = RowCreatedEvent.Subscribe(OnRowCreated_featureBindings, table);
+                        SubscriptionTokens.Add(rowCreatedToken);
+
+                        var rowChangedToken = RowChangedEvent.Subscribe(OnRowChanged_featureBindings, table);
+                        SubscriptionTokens.Add(rowChangedToken);
+                    }
+
                     EventLog.IncrementCounter("NuvionPro::StandaloneTable");
                 }
             });
+        }
+
+        private static void OnRowCreated_featureBindings(RowChangedEventArgs args) {
+            if (args.Row["refID"] is null or DBNull)
+                return;
+
+            var refID = Guid.Parse(Convert.ToString(args.Row["refID"]));            
+        }
+
+        private static void OnRowChanged_featureBindings(RowChangedEventArgs args) {
+            if (args.Row["refID"] is null or DBNull)
+                return;
+
+            var refID = Guid.Parse(Convert.ToString(args.Row["refID"]));
         }
 
 

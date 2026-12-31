@@ -420,8 +420,19 @@ namespace NuvionPro
 
                             var table = inspector.GetTable();
 
+                            var mapView = MapView.Active;
+
                             void InitializeInformationBinding(string code, string uid, Inspector inspector) {
-                                var informationType = Convert.ToString(inspector["informationType"]);
+                                string informationType = "UNKNOWN";
+                                using (var table = inspector.OpenDataset<Table>("code")) {
+                                    using (var search = table.Search(new QueryFilter {
+                                        WhereClause = $"refID = '{inspector["refID"]}'",
+                                    }, true)) {
+                                        search.MoveNext();
+                                        informationType = Convert.ToString(search.Current["code"]);
+                                    }
+                                }
+
                                 viewModel.InitializeInformationBinding(code, uid, informationType);
 
                                 var roleType = Convert.ToString(inspector["roletype"])!;
@@ -432,13 +443,21 @@ namespace NuvionPro
                                 var informationBinding = AttributeFlattenExtensions.UnflattenInformationBinding(roleType, role, featuretype, featureid, attributebindings);
 
                                 viewModel.LoadInformationBindings(informationBinding, code);
-                            }
+                            }                            
 
                             void InitializeFeatureBinding(string code, string uid, Inspector inspector) {
-                                var featureType = Convert.ToString(inspector["featureType"]);
+                                string featureType = "UNKNOWN";
+                                using (var table = inspector.OpenDataset<Table>("code")) {
+                                    using (var search = table.Search(new QueryFilter {
+                                        WhereClause = $"refID = '{inspector["refID"]}'",
+                                    }, true)) {
+                                        search.MoveNext();
+                                        featureType = Convert.ToString(search.Current["code"]);
+                                    }
+                                }
+
                                 viewModel.InitializeFeatureBinding(code, uid, featureType);
 
-                                (Guid GlobalID, featureBinding featureBinding)[] featureBindings = [];
                                 var roleType = Convert.ToString(inspector["roletype"])!;
                                 var role = Convert.ToString(inspector["role"])!;
                                 var featuretype = Convert.ToString(inspector["featuretype"]);
