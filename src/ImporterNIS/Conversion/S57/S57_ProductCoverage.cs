@@ -291,13 +291,19 @@ namespace S100Framework.Applications
                     var s101 = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                     var s101UID = s101.UID();
 
-                    var productMappingS101theReference = new featureBinding<S100FC.S128.FeatureAssociation.ProductMapping> {
-                        role = "theReference",
-                        roleType = "association",
-                        featureId = s57UID,
-                        featureType = product.s57.S100FC_code,
-                        Primitive = Primitives.surface,
-                    };
+                    var definition = S100FC.S128.FeatureTypes.ElectronicProduct.featureBindingsDefinitions.Single(e => e.association.Equals("ProductMapping"));
+
+                    var productMappingS101theReference = definition.CreateInstance()!;
+                    productMappingS101theReference.featureId = s57UID;
+                    productMappingS101theReference.Primitive = Primitives.surface;
+
+                    //var productMappingS101theReference = new featureBinding<S100FC.S128.FeatureAssociation.ProductMapping> {
+                    //    role = "theReference",
+                    //    roleType = "association",
+                    //    featureId = s57UID,
+                    //    featureType = product.s57.S100FC_code,
+                    //    Primitive = Primitives.surface,
+                    //};
                     ((S100FC.S128.FeatureAssociation.ProductMapping)productMappingS101theReference.association!).categoryOfProductMapping = 2;  //  Lower Priority Alternative
                     s101.Store();
 
