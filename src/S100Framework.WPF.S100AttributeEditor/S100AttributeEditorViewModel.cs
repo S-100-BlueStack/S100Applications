@@ -272,12 +272,18 @@ namespace S100Framework.WPF.ViewModel
             if (element.Attribute("isAbstract") != default && bool.Parse(element.Attribute("isAbstract")!.Value)) throw new InvalidOperationException($"Abstract types are not supported ({code})!");
 
             int index = 0;
-            this.attributeBindingsCatalogue = Parser.AttributeBindings(this._featureCatalogue, code, ref index, simpleAttributes, complexAttributes);
 
-            if (element.Name.LocalName.Equals("S100_FC_InformationType") || element.Name.LocalName.Equals("S100_FC_FeatureType"))
-                this._informationBindingDefinitions = Parser.InformationBindings(this._featureCatalogue, code);
-            if (element.Name.LocalName.Equals("S100_FC_FeatureType"))
-                this._featureBindingDefinitions = Parser.FeatureBindings(this._featureCatalogue, code);
+            this.attributeBindingsCatalogue = element.Name.LocalName switch {
+                "S100_FC_FeatureAssociation" => Parser.S100_FC_FeatureAssociations(this._featureCatalogue, code, ref index, simpleAttributes, complexAttributes),
+                "S100_FC_InformationType" => Parser.S100_FC_InformationType(this._featureCatalogue, code, ref index, simpleAttributes, complexAttributes),
+                "S100_FC_FeatureType" => Parser.S100_FC_FeatureType(this._featureCatalogue, code, ref index, simpleAttributes, complexAttributes),
+                _ => throw new NotImplementedException(),
+            };
+
+            ////if (element.Name.LocalName.Equals("S100_FC_InformationType") || element.Name.LocalName.Equals("S100_FC_FeatureType"))
+            ////    this._informationBindingDefinitions = Parser.InformationBindings(this._featureCatalogue, code);
+            ////if (element.Name.LocalName.Equals("S100_FC_FeatureType"))
+            ////    this._featureBindingDefinitions = Parser.FeatureBindings(this._featureCatalogue, code);
 
             this._isInitialized = true;
 
@@ -301,6 +307,22 @@ namespace S100Framework.WPF.ViewModel
                         throw new NotImplementedException();
                 }
             }
+
+            return this;
+        }
+
+        public S100AttributeEditorViewModel InitializeInformationBinding(string code, string uid, string feature) {
+            this.Initialize(code, uid);
+
+            this._informationBindingDefinitions = Parser.InformationBindings(this._featureCatalogue, feature);
+
+            return this;
+        }
+
+        public S100AttributeEditorViewModel InitializeFeatureBinding(string code, string uid, string featureType) {
+            this.Initialize(code, uid);
+
+            this._featureBindingDefinitions = Parser.FeatureBindings(this._featureCatalogue, featureType);
 
             return this;
         }
@@ -413,15 +435,41 @@ namespace S100Framework.WPF.ViewModel
             return this;
         }
 
-        public S100AttributeEditorViewModel LoadInformationBindings(string json) {
-            if (string.IsNullOrEmpty(json)) return this;
-            if (!this._isInitialized) throw new InvalidOperationException();
+        //public S100AttributeEditorViewModel LoadInformationBindings(string json) {
+        //    if (string.IsNullOrEmpty(json)) return this;
+        //    if (!this._isInitialized) throw new InvalidOperationException();
 
-            var structuredObject = AttributeFlattenExtensions.UnflattenInformationBindings(json);
+        //    var structuredObject = AttributeFlattenExtensions.UnflattenInformationBindings(json);
 
-            if (structuredObject is null) return this;
+        //    if (structuredObject is null) return this;
 
-            return this.LoadInformationBindings(structuredObject.Select(e => (Guid.NewGuid(), e)).ToArray());
+        //    return this.LoadInformationBindings(structuredObject.Select(e => (Guid.NewGuid(), e)).ToArray());
+        //}
+
+        public S100AttributeEditorViewModel LoadInformationBindings(informationBinding informationBinding, string association) {
+            if (informationBinding is null) return this;
+
+            this.informationBindingDefinitions = null;
+            if (this._informationBindingDefinitions.Any())
+                this.informationBindingDefinitions = new informationBindingContainer(this._informationBindingDefinitions);
+
+            //var definitions = this._informationBindingDefinitions.GroupBy(e => e.association).Single(e => e.Key.Equals(informationBinding.association?.S100FC_code));
+            var definitions = this._informationBindingDefinitions.GroupBy(e => e.association).Single(e => e.Key.Equals(association));
+            this.informationBindings.Add(new InformationBindingViewModel(definitions) {
+                roleType = informationBinding.roleType,
+                role = informationBinding.role,
+                informationType = informationBinding.informationType,
+                informationUID = new InformationTypeID(informationBinding.informationType!, informationBinding.informationId),
+            });
+            this.Validate();
+
+            //note: Must be added right by the end!
+            this.informationBindings.CollectionChanged += (s, e) => {
+                this.OnPropertyChanged("informationBindings");
+                this.Validate();
+            };
+
+            return this;
         }
 
         public S100AttributeEditorViewModel LoadInformationBindings((Guid Uuid, informationBinding informationBinding)[]? structuredObject) {
@@ -452,15 +500,44 @@ namespace S100Framework.WPF.ViewModel
             return this;
         }
 
-        public S100AttributeEditorViewModel LoadFeatureBindings(string json) {
-            if (string.IsNullOrEmpty(json)) return this;
-            if (!this._isInitialized) throw new InvalidOperationException();
+        //public S100AttributeEditorViewModel LoadFeatureBindings(string json) {
+        //    if (string.IsNullOrEmpty(json)) return this;
+        //    if (!this._isInitialized) throw new InvalidOperationException();
 
-            var structuredObject = AttributeFlattenExtensions.UnflattenFeatureBindings(json);
+        //    var structuredObject = AttributeFlattenExtensions.UnflattenFeatureBindings(json);
 
-            if (structuredObject is null) return this;
+        //    if (structuredObject is null) return this;
 
-            return this.LoadFeatureBindings(structuredObject.Select(e => (Guid.NewGuid(), e)).ToArray());
+        //    return this.LoadFeatureBindings(structuredObject.Select(e => (Guid.NewGuid(), e)).ToArray());
+        //}
+
+        public S100AttributeEditorViewModel LoadFeatureBinding(featureBinding featureBinding, string association) {
+            if (featureBinding is null) return this;
+
+            this.featureBindingDefinitions = null;
+            if (this._featureBindingDefinitions.Any())
+                this.featureBindingDefinitions = new featureBindingContainer(this._featureBindingDefinitions);
+
+
+            //var definitions = this._featureBindingDefinitions.GroupBy(e => e.association).Single(e => e.Key.Equals(featureBinding.association?.S100FC_code));
+            var definitions = this._featureBindingDefinitions.GroupBy(e => e.association).Single(e => e.Key.Equals(association));
+            this.featureBindings.Add(new FeatureBindingViewModel(definitions) {
+                roleType = featureBinding.roleType,
+                role = featureBinding.role,
+                featureType = featureBinding.featureType,
+                featureUID = new FeatureTypeID(featureBinding.featureType!, featureBinding.featureId),
+                primitive = featureBinding.Primitive,
+            });
+
+            this.Validate();
+
+            //note: Must be added right by the end!
+            this.featureBindings.CollectionChanged += (s, e) => {
+                this.OnPropertyChanged("featureBindings");
+                this.Validate();
+            };
+
+            return this;
         }
 
         public S100AttributeEditorViewModel LoadFeatureBindings((Guid Uuid, featureBinding featureBinding)[] structuredObject) {
@@ -474,7 +551,7 @@ namespace S100Framework.WPF.ViewModel
             foreach (var e in structuredObject) {
                 var featureBinding = e.featureBinding;
                 var definitions = this._featureBindingDefinitions.GroupBy(e => e.association).Single(e => e.Key.Equals(featureBinding.association?.S100FC_code));
-                this.featureBindings.Add(new FeatureBindingViewModel(definitions, e.Uuid) {
+                this.featureBindings.Add(new FeatureBindingViewModel(definitions) {
                     roleType = featureBinding.roleType,
                     role = featureBinding.role,
                     featureType = featureBinding.featureType,
@@ -587,8 +664,8 @@ namespace S100Framework.WPF.ViewModel
             return informationBinding;
         }
 
-        public static explicit operator (Guid Uuid, featureBinding featureBinding)[](S100AttributeEditorViewModel viewmodel) {
-            (Guid, featureBinding)[] featureBindings = [];
+        public static explicit operator featureBinding[](S100AttributeEditorViewModel viewmodel) {
+            featureBinding[] featureBindings = [];
             if (viewmodel.featureBindings.Any()) {
                 foreach (var binding in viewmodel.featureBindings.ToImmutableArray()) {
                     if (binding.roleType is null) continue;
@@ -599,7 +676,7 @@ namespace S100Framework.WPF.ViewModel
                     f.Primitive = binding.primitive;
                     //TODO: f.association = binding.association;
 
-                    featureBindings = [.. featureBindings, (binding.Uuid, f)];
+                    featureBindings = [.. featureBindings, f];
                 }
             }
             return featureBindings;
@@ -696,7 +773,56 @@ namespace S100Framework.WPF.ViewModel
 
         private static class Parser
         {
-            public static attributeBindingDefinitionViewModel[] AttributeBindings(XDocument featureCatalogue, string code, ref int index, IDictionary<string, XElement> simpleAttributes, IDictionary<string, XElement> complexAttributes) {
+            ////public static attributeBindingDefinitionViewModel[] AttributeBindings(XDocument featureCatalogue, string code, ref int index, IDictionary<string, XElement> simpleAttributes, IDictionary<string, XElement> complexAttributes) {
+            ////    var navigator = featureCatalogue.CreateNavigator();
+            ////    navigator.MoveToFollowing(XPathNodeType.Element);
+
+            ////    var scopes = navigator.GetNamespacesInScope(XmlNamespaceScope.All);
+
+            ////    var xmlNamespaceManager = new XmlNamespaceManager(new NameTable());
+            ////    foreach (var s in scopes)
+            ////        xmlNamespaceManager.AddNamespace(s.Key, s.Value);
+
+            ////    XElement? element = null;
+            ////    if (featureCatalogue.Descendants(XName.Get("S100_FC_InformationType", scopes["S100FC"])).Any(e => e.Element(XName.Get("code", scopes["S100FC"]))!.Value.Equals(code))) {
+            ////        element = featureCatalogue.Descendants(XName.Get("S100_FC_InformationType", scopes["S100FC"])).First(ft => ft.Element(XName.Get("code", scopes["S100FC"]))!.Value.Equals(code));
+            ////    }
+            ////    else if (featureCatalogue.Descendants(XName.Get("S100_FC_FeatureType", scopes["S100FC"])).Any(e => e.Element(XName.Get("code", scopes["S100FC"]))!.Value.Equals(code))) {
+            ////        element = featureCatalogue.Descendants(XName.Get("S100_FC_FeatureType", scopes["S100FC"])).First(ft => ft.Element(XName.Get("code", scopes["S100FC"]))!.Value.Equals(code));
+            ////    }
+            ////    else
+            ////        throw new InvalidOperationException($"Unsupported object type ({code})!");
+
+            ////    //if (element.Attribute("isAbstract") != default && bool.Parse(element.Attribute("isAbstract")!.Value)) {
+            ////    //    throw new InvalidOperationException($"Abstract types are not supported ({code})!");
+            ////    //}
+
+            ////    attributeBindingDefinitionViewModel[] attributeBindingDefinitions = [];
+
+            ////    var superType = element.Elements(XName.Get("superType", scopes["S100FC"])).FirstOrDefault();
+            ////    if (superType != null) {
+            ////        var superTypeAttributeBindingDefinitionsSuperType = AttributeBindings(featureCatalogue, superType.Value, ref index, simpleAttributes, complexAttributes);
+            ////        if (superTypeAttributeBindingDefinitionsSuperType.Any())
+            ////            attributeBindingDefinitions = [.. attributeBindingDefinitions, .. superTypeAttributeBindingDefinitionsSuperType];
+            ////    }
+
+            ////    var attributeBindings = element.XPathSelectElements("S100FC:attributeBinding", xmlNamespaceManager);
+            ////    foreach (var binding in attributeBindings) {
+            ////        var referenceCode = binding.Element(XName.Get("attribute", scopes["S100FC"]))!.Attribute("ref")!.Value!;
+            ////        var lower = int.Parse(binding.XPathSelectElement("S100FC:multiplicity/S100Base:lower", xmlNamespaceManager)!.Value);
+            ////        var _ = binding.XPathSelectElement("S100FC:multiplicity/S100Base:upper", xmlNamespaceManager)!;
+            ////        int upper = (_.Attribute(XName.Get("infinite")) != default && _.Attribute(XName.Get("infinite"))!.Value.Equals("true")) ? int.MaxValue : int.Parse(_.Value!);
+
+            ////        var attributeBinding = CreateAttributeBinding(binding, xmlNamespaceManager, simpleAttributes, complexAttributes);
+            ////        attributeBinding.attributeBindingDefinition.order = index++;
+
+            ////        attributeBindingDefinitions = [.. attributeBindingDefinitions, attributeBinding.attributeBindingDefinition];
+            ////    }
+
+            ////    return attributeBindingDefinitions;
+            ////}
+
+            private static attributeBindingDefinitionViewModel[] AttributeBindings(XDocument featureCatalogue, XElement element, string code, ref int index, IDictionary<string, XElement> simpleAttributes, IDictionary<string, XElement> complexAttributes) {
                 var navigator = featureCatalogue.CreateNavigator();
                 navigator.MoveToFollowing(XPathNodeType.Element);
 
@@ -706,25 +832,11 @@ namespace S100Framework.WPF.ViewModel
                 foreach (var s in scopes)
                     xmlNamespaceManager.AddNamespace(s.Key, s.Value);
 
-                XElement? element = null;
-                if (featureCatalogue.Descendants(XName.Get("S100_FC_InformationType", scopes["S100FC"])).Any(e => e.Element(XName.Get("code", scopes["S100FC"]))!.Value.Equals(code))) {
-                    element = featureCatalogue.Descendants(XName.Get("S100_FC_InformationType", scopes["S100FC"])).First(ft => ft.Element(XName.Get("code", scopes["S100FC"]))!.Value.Equals(code));
-                }
-                else if (featureCatalogue.Descendants(XName.Get("S100_FC_FeatureType", scopes["S100FC"])).Any(e => e.Element(XName.Get("code", scopes["S100FC"]))!.Value.Equals(code))) {
-                    element = featureCatalogue.Descendants(XName.Get("S100_FC_FeatureType", scopes["S100FC"])).First(ft => ft.Element(XName.Get("code", scopes["S100FC"]))!.Value.Equals(code));
-                }
-                else
-                    throw new InvalidOperationException($"Unsupported object type ({code})!");
-
-                //if (element.Attribute("isAbstract") != default && bool.Parse(element.Attribute("isAbstract")!.Value)) {
-                //    throw new InvalidOperationException($"Abstract types are not supported ({code})!");
-                //}
-
                 attributeBindingDefinitionViewModel[] attributeBindingDefinitions = [];
 
                 var superType = element.Elements(XName.Get("superType", scopes["S100FC"])).FirstOrDefault();
                 if (superType != null) {
-                    var superTypeAttributeBindingDefinitionsSuperType = AttributeBindings(featureCatalogue, superType.Value, ref index, simpleAttributes, complexAttributes);
+                    var superTypeAttributeBindingDefinitionsSuperType = AttributeBindings(featureCatalogue, superType, superType.Value, ref index, simpleAttributes, complexAttributes);
                     if (superTypeAttributeBindingDefinitionsSuperType.Any())
                         attributeBindingDefinitions = [.. attributeBindingDefinitions, .. superTypeAttributeBindingDefinitionsSuperType];
                 }
@@ -744,6 +856,9 @@ namespace S100Framework.WPF.ViewModel
 
                 return attributeBindingDefinitions;
             }
+
+
+
 
             public static informationBindingDefinition[] InformationBindings(XDocument featureCatalogue, string code) {
                 var navigator = featureCatalogue.CreateNavigator();
@@ -879,6 +994,58 @@ namespace S100Framework.WPF.ViewModel
 
                 return featureBindingDefinitions;
             }
+
+            public static attributeBindingDefinitionViewModel[] S100_FC_FeatureAssociations(XDocument featureCatalogue, string code, ref int index, IDictionary<string, XElement> simpleAttributes, IDictionary<string, XElement> complexAttributes) {
+                var navigator = featureCatalogue.CreateNavigator();
+                navigator.MoveToFollowing(XPathNodeType.Element);
+
+                var scopes = navigator.GetNamespacesInScope(XmlNamespaceScope.All);
+
+                var xmlNamespaceManager = new XmlNamespaceManager(new NameTable());
+                foreach (var s in scopes)
+                    xmlNamespaceManager.AddNamespace(s.Key, s.Value);
+
+                var element = featureCatalogue.Descendants(XName.Get("S100_FC_FeatureAssociation", scopes["S100FC"])).First(ft => ft.Element(XName.Get("code", scopes["S100FC"]))!.Value.Equals(code));
+
+                var attributeBindingDefinitions = Parser.AttributeBindings(featureCatalogue, element, code, ref index, simpleAttributes, complexAttributes);
+
+                return attributeBindingDefinitions;
+            }
+
+            public static attributeBindingDefinitionViewModel[] S100_FC_InformationType(XDocument featureCatalogue, string code, ref int index, IDictionary<string, XElement> simpleAttributes, IDictionary<string, XElement> complexAttributes) {
+                var navigator = featureCatalogue.CreateNavigator();
+                navigator.MoveToFollowing(XPathNodeType.Element);
+
+                var scopes = navigator.GetNamespacesInScope(XmlNamespaceScope.All);
+
+                var xmlNamespaceManager = new XmlNamespaceManager(new NameTable());
+                foreach (var s in scopes)
+                    xmlNamespaceManager.AddNamespace(s.Key, s.Value);
+
+                var element = featureCatalogue.Descendants(XName.Get("S100_FC_InformationType", scopes["S100FC"])).First(ft => ft.Element(XName.Get("code", scopes["S100FC"]))!.Value.Equals(code));
+
+                var attributeBindingDefinitions = Parser.AttributeBindings(featureCatalogue, element, code, ref index, simpleAttributes, complexAttributes);
+
+                return attributeBindingDefinitions;
+            }
+
+            public static attributeBindingDefinitionViewModel[] S100_FC_FeatureType(XDocument featureCatalogue, string code, ref int index, IDictionary<string, XElement> simpleAttributes, IDictionary<string, XElement> complexAttributes) {
+                var navigator = featureCatalogue.CreateNavigator();
+                navigator.MoveToFollowing(XPathNodeType.Element);
+
+                var scopes = navigator.GetNamespacesInScope(XmlNamespaceScope.All);
+
+                var xmlNamespaceManager = new XmlNamespaceManager(new NameTable());
+                foreach (var s in scopes)
+                    xmlNamespaceManager.AddNamespace(s.Key, s.Value);
+
+                var element = featureCatalogue.Descendants(XName.Get("S100_FC_FeatureType", scopes["S100FC"])).First(ft => ft.Element(XName.Get("code", scopes["S100FC"]))!.Value.Equals(code));
+
+                var attributeBindingDefinitions = Parser.AttributeBindings(featureCatalogue, element, code, ref index, simpleAttributes, complexAttributes);
+
+                return attributeBindingDefinitions;
+            }
+
 
             internal static attributeBinding CreateInstance(string path, (string Path, object Value)[]? attributes, attributeBindingDefinition[] catalogue) {
                 var simplepath = _regexArray.Replace(path, string.Empty);

@@ -418,39 +418,51 @@ namespace NuvionPro
 
                             var uid = $"{inspector.UID()}";
 
-                            viewModel.Initialize(this.Code, uid);
+                            var table = inspector.GetTable();
+
+                            void InitializeInformationBinding(string code, string uid, Inspector inspector) {
+                                var informationType = Convert.ToString(inspector["informationType"]);
+                                viewModel.InitializeInformationBinding(code, uid, informationType);
+
+                                var roleType = Convert.ToString(inspector["roletype"])!;
+                                var role = Convert.ToString(inspector["role"])!;
+                                var featuretype = Convert.ToString(inspector["featuretype"]);
+                                var featureid = Convert.ToString(inspector["featureid"])!;
+                                var attributebindings = Convert.ToString(inspector["attributebindings"]);
+                                var informationBinding = AttributeFlattenExtensions.UnflattenInformationBinding(roleType, role, featuretype, featureid, attributebindings);
+
+                                viewModel.LoadInformationBindings(informationBinding, code);
+                            }
+
+                            void InitializeFeatureBinding(string code, string uid, Inspector inspector) {
+                                var featureType = Convert.ToString(inspector["featureType"]);
+                                viewModel.InitializeFeatureBinding(code, uid, featureType);
+
+                                (Guid GlobalID, featureBinding featureBinding)[] featureBindings = [];
+                                var roleType = Convert.ToString(inspector["roletype"])!;
+                                var role = Convert.ToString(inspector["role"])!;
+                                var featuretype = Convert.ToString(inspector["featuretype"]);
+                                var featureid = Convert.ToString(inspector["featureid"])!;
+                                var attributebindings = Convert.ToString(inspector["attributebindings"]);
+                                var primitive = (Primitives)Convert.ToInt32(inspector["primitive"]);
+                                var featureBinding = AttributeFlattenExtensions.UnflattenFeatureBinding(roleType, role, featuretype, featureid, attributebindings, primitive);
+
+                                viewModel.LoadFeatureBinding(featureBinding, code);
+                            }
+
+                            Action<string,string,Inspector> _ = table.GetName().Split('.')[^1].ToLowerInvariant() switch {
+                                "featurebinding" => (code, uid, inspector) => InitializeFeatureBinding(code,uid,inspector),
+                                "informationbinding" => (code, uid, inspector) => InitializeInformationBinding(code, uid, inspector),
+                                _ => (code,uid, inspector) => viewModel.Initialize(code, uid),
+                            };
+
+                            _.Invoke(this.Code,uid,inspector);
 
                             if (!inspector.IsNull("attributebindings")) {
                                 var json = Convert.ToString(inspector["attributebindings"]);
 
                                 viewModel = viewModel.LoadAttributeBindings(json);
                             }
-
-                            viewModel.RequestInformation = async (s, e) => {
-                                if (MapView.Active is null) {
-                                    Logger.Current.Debug("Information binding lookup skipped because no map view is active.");
-                                    return [];
-                                }
-                                return await QueuedTask.Run(() => {
-                                    string[] result = [];
-
-                                    foreach (var layer in MapView.Active.Map.GetStandaloneTablesAsFlattenedList().Where(table => table.Name.EndsWith("informationtype"))) {
-                                        var selection = layer.GetSelection();
-                                        if (selection.GetCount() == 0) continue;
-
-                                        using var cursor = selection.Search(new QueryFilter {
-                                            WhereClause = $"upper(PS) = '{this.PS.ID}' And upper(CODE) IN ({string.Join(',', e.InformationType.Select(e => $"'{e.ToUpperInvariant()}'"))})",
-                                        }, true);
-
-                                        while (cursor.MoveNext()) {
-                                            result = [.. result, $"{cursor.Current.GetGlobalID():B}"];
-                                        }
-                                    }
-                                    Logger.Current.Debug("Information binding lookup for type {InformationType} returned {MatchCount} selected records.",
-                                        e.InformationType, result.Length);
-                                    return result;
-                                });
-                            };
 
                             viewModel.SelectInformationTypes = async (s, e) => {
                                 var mapView = MapView.Active;
@@ -466,67 +478,6 @@ namespace NuvionPro
                                         }
                                     }, TaskCreationOptions.None);
                                 }
-                            };
-
-                            using (var table = inspector.OpenDataset<Table>("informationbinding")) {
-                                var relatedInspectors = inspector.GetRelatedInspectors(table, "refID");
-
-                                this._relatedInspectors = [.. this._relatedInspectors, .. relatedInspectors];
-
-                                (Guid GlobalID, informationBinding informationBinding)[] informationBindings = [];
-                                foreach (var e in relatedInspectors) {
-                                    var roleType = Convert.ToString(e["roletype"])!;
-                                    var role = Convert.ToString(e["role"])!;
-                                    var featuretype = Convert.ToString(e["featuretype"]);
-                                    var featureid = Convert.ToString(e["featureid"])!;
-                                    var association = Convert.ToString(e["association"]);
-                                    var informationBinding = AttributeFlattenExtensions.UnflattenInformationBinding(roleType, role, featuretype, featureid, association);
-
-                                    informationBindings = [.. informationBindings, (e.GetGlobalID(), informationBinding)];
-                                }
-
-                                if (informationBindings.Any())
-                                    viewModel.LoadInformationBindings(informationBindings);
-                            }
-
-                            viewModel.RequestFeatures = async (s, e) => {
-                                if (MapView.Active is null) {
-                                    Logger.Current.Debug("Feature binding lookup skipped because no map view is active.");
-                                    return [];
-                                }
-                                return await QueuedTask.Run(() => {
-                                    string[] result = [];
-
-                                    foreach (var layer in MapView.Active.Map.GetLayersAsFlattenedList().OfType<FeatureLayer>()) {
-                                        if (layer is FeatureLayer featureLayer) {
-                                            var selection = layer.GetSelection();
-                                            if (selection.GetCount() == 0) continue;
-
-                                            using var cursor = selection.Search(new QueryFilter {
-                                                WhereClause = $"upper(PS) = '{this.PS.ID}' And upper(CODE) IN ({string.Join(',', e.FeatureType.Select(e => $"'{e.ToUpperInvariant()}'"))})",
-                                            }, true);
-
-                                            while (cursor.MoveNext()) {
-                                                result = [.. result, $"{cursor.Current.GetGlobalID():B}"];
-                                            }
-                                        }
-                                    }
-                                    foreach (var layer in MapView.Active.Map.GetStandaloneTablesAsFlattenedList().Where(table => table.Name.EndsWith("featuretype"))) {
-                                        var selection = layer.GetSelection();
-                                        if (selection.GetCount() == 0) continue;
-
-                                        using var cursor = selection.Search(new QueryFilter {
-                                            WhereClause = $"upper(PS) = '{this.PS.ID}' And upper(CODE) IN ({string.Join(',', e.FeatureType.Select(e => $"'{e.ToUpperInvariant()}'"))})",
-                                        }, true);
-
-                                        while (cursor.MoveNext()) {
-                                            result = [.. result, $"{cursor.Current.GetGlobalID():B}"];
-                                        }
-                                    }
-                                    Logger.Current.Debug("Feature binding lookup for type {FeatureType} returned {MatchCount} selected records.",
-                                        e.FeatureType, result.Length);
-                                    return result;
-                                }, TaskCreationOptions.None);
                             };
 
                             viewModel.SelectFeatureTypes = async (s, e) => {
@@ -548,27 +499,6 @@ namespace NuvionPro
                                 }
                             };
 
-                            using (var table = inspector.OpenDataset<Table>("featurebinding")) {
-                                var relatedInspectors = inspector.GetRelatedInspectors(table, "refID");
-
-                                this._relatedInspectors = [.. this._relatedInspectors, .. relatedInspectors];
-
-                                (Guid GlobalID, featureBinding featureBinding)[] featureBindings = [];
-                                foreach (var e in relatedInspectors) {
-                                    var roleType = Convert.ToString(e["roletype"])!;
-                                    var role = Convert.ToString(e["role"])!;
-                                    var featuretype = Convert.ToString(e["featuretype"]);
-                                    var featureid = Convert.ToString(e["featureid"])!;
-                                    var association = Convert.ToString(e["association"]);
-                                    var primitive = (Primitives)Convert.ToInt32(e["primitive"]);
-                                    var featureBinding = AttributeFlattenExtensions.UnflattenFeatureBinding(roleType, role, featuretype, featureid, association, primitive);
-
-                                    featureBindings = [.. featureBindings, (e.GetGlobalID(), featureBinding)];
-                                }
-
-                                if (featureBindings.Any())
-                                    viewModel.LoadFeatureBindings(featureBindings);
-                            }
                             return viewModel;
                         }
                         catch (Exception ex) {
@@ -610,71 +540,6 @@ namespace NuvionPro
                                 this.Inspector["attributebindings"] = flatten;
                                 updated |= true;
                             }
-                        }
-                        if (this.Inspector.HasAttribute("informationbindings") && e.PropertyName.Equals(nameof(S100AttributeEditorViewModel.informationBindings))) {
-                            var informationBindings = (informationBinding[])viewModel;
-
-                            var json = System.Text.Json.JsonSerializer.Serialize(informationBindings, this._jsonOptions);
-
-                            if (this.Inspector.IsNull("informationbindings")) {
-                                this.Inspector["informationbindings"] = json;
-                                updated |= true;
-                            }
-                            else if (string.Compare(json, Convert.ToString(this.Inspector["informationbindings"]), true) != 0) {
-                                this.Inspector["informationbindings"] = json;
-                                updated |= true;
-                            }
-                        }
-
-                        var operation = new EditOperation {
-                            Name = "Update feature and related attributes"
-                        };
-
-                        //operation.Modify(inspector);
-
-                        if (/*this.Inspector.HasAttribute("featurebindings") && */e.PropertyName.Equals(nameof(S100AttributeEditorViewModel.featureBindings))) {
-                            //var featureBindings = (featureBinding[])viewModel;
-                            var featureBindings = ((Guid Uuid, featureBinding featureBinding)[])viewModel;
-
-                            foreach (var binding in featureBindings) {
-                                var relatedInspector = this._relatedInspectors.Single(e => binding.Uuid.Equals(e.GetGlobalID()));
-
-                                //binding.featureBinding.Primitive = Primitives.point;
-
-                                AttributeFlattenExtensions.FlattenFields(binding.featureBinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
-
-                                relatedInspector["roleType"] = roleType;
-                                relatedInspector["role"] = role;
-                                relatedInspector["featureType"] = featureType;
-                                relatedInspector["featureId"] = featureId;
-                                relatedInspector["association"] = association;
-                                relatedInspector["primitive"] = primitive;
-
-                                //operation.Modify(relatedInspector);
-                                updated |= true;
-
-                                NotifyPropertyChanged(nameof(IsDirty));
-                                NotifyPropertyChanged(nameof(IsValid));
-                            }
-
-                            //var json = System.Text.Json.JsonSerializer.Serialize(featureBindings, this._jsonOptions);
-
-                            //if (this.Inspector.IsNull("featurebindings")) {
-                            //    this.Inspector["featurebindings"] = json;
-                            //    updated |= true;
-                            //}
-                            //else if (string.Compare(json, Convert.ToString(this.Inspector["featurebindings"]), true) != 0) {
-                            //    this.Inspector["featurebindings"] = json;
-                            //    updated |= true;
-                            //}
-                        }
-
-                        if (!operation.IsEmpty) {
-                            //if (!operation.Execute()) {
-                            //    throw new InvalidOperationException(operation.ErrorMessage);
-                            //}
-                            ////NotifyPropertyChanged(nameof(IsDirty));
-                            ////NotifyPropertyChanged(nameof(IsValid));
                         }
                     }
                     if (updated) {
@@ -860,6 +725,16 @@ namespace ArcGIS.Desktop.Editing.Attributes
 {
     public static class Extension
     {
+        public static Table? GetTable(this Inspector inspector) {
+            ArgumentNullException.ThrowIfNull(inspector);
+
+            return inspector.MapMember switch {
+                FeatureLayer featureLayer => featureLayer.GetFeatureClass(),
+                StandaloneTable standaloneTable => standaloneTable.GetTable(),
+                _ => null
+            };
+        }
+
         public static T OpenDataset<T>(this Inspector inspector, string name) where T : Dataset {
             using var fc = inspector.MapMember switch {
                 FeatureLayer l => l.GetFeatureClass(),

@@ -53,17 +53,17 @@ namespace S100Framework.WPF
                 }
             }
 
-            if (e?.SelectedItem is IGrouping<string, informationBindingDefinition> informationBinding) {
-                if (this.SelectedObject!.HasCapacity(informationBinding)) {
-                    this.SelectedObject?.informationBindings.Add(new InformationBindingViewModel(informationBinding));
-                }
-            }
-            if (e?.SelectedItem is IGrouping<string, featureBindingDefinition> featureBinding) {
-                System.Diagnostics.Debugger.Break();
-                ////if (this.SelectedObject!.HasCapacity(featureBinding)) {
-                ////    this.SelectedObject?.featureBindings.Add(new FeatureBindingViewModel(featureBinding));
-                ////}
-            }
+            ////if (e?.SelectedItem is IGrouping<string, informationBindingDefinition> informationBinding) {
+            ////    if (this.SelectedObject!.HasCapacity(informationBinding)) {
+            ////        this.SelectedObject?.informationBindings.Add(new InformationBindingViewModel(informationBinding));
+            ////    }
+            ////}
+            ////if (e?.SelectedItem is IGrouping<string, featureBindingDefinition> featureBinding) {
+            ////    System.Diagnostics.Debugger.Break();
+            ////    if (this.SelectedObject!.HasCapacity(featureBinding)) {
+            ////        this.SelectedObject?.featureBindings.Add(new FeatureBindingViewModel(featureBinding));
+            ////    }
+            ////}
         }
 
         protected void OnDeleteAttributeCommand(object? parameter) {
@@ -88,24 +88,24 @@ namespace S100Framework.WPF
                         }
                     }
                 }
-                if (e.parameter is InformationBindingViewModel informationBinding) {
-                    if (e.parent is ItemsControl itemsControl) {
-                        var collection = (ObservableCollection<InformationBindingViewModel>)itemsControl.ItemsSource;
-                        var index = collection.IndexOf(informationBinding);
-                        if (index >= 0) {
-                            collection.RemoveAt(index);
-                        }
-                    }
-                }
-                if (e.parameter is FeatureBindingViewModel featureBinding) {
-                    if (e.parent is ItemsControl itemsControl) {
-                        var collection = (ObservableCollection<FeatureBindingViewModel>)itemsControl.ItemsSource;
-                        var index = collection.IndexOf(featureBinding);
-                        if (index >= 0) {
-                            collection.RemoveAt(index);
-                        }
-                    }
-                }
+                ////if (e.parameter is InformationBindingViewModel informationBinding) {
+                ////    if (e.parent is ItemsControl itemsControl) {
+                ////        var collection = (ObservableCollection<InformationBindingViewModel>)itemsControl.ItemsSource;
+                ////        var index = collection.IndexOf(informationBinding);
+                ////        if (index >= 0) {
+                ////            collection.RemoveAt(index);
+                ////        }
+                ////    }
+                ////}
+                ////if (e.parameter is FeatureBindingViewModel featureBinding) {
+                ////    if (e.parent is ItemsControl itemsControl) {
+                ////        var collection = (ObservableCollection<FeatureBindingViewModel>)itemsControl.ItemsSource;
+                ////        var index = collection.IndexOf(featureBinding);
+                ////        if (index >= 0) {
+                ////            collection.RemoveAt(index);
+                ////        }
+                ////    }
+                ////}
             }
         }
 
@@ -114,7 +114,7 @@ namespace S100Framework.WPF
             if (((FrameworkElement)sender).DataContext is InformationBindingViewModel informationBinding) {
                 var informationType = informationBinding.informationType;
                 if (!string.IsNullOrEmpty(informationType)) {
-                    
+
                     var hierarchy = this.SelectedObject?.InformationTypesHierarchy[informationType];
 
                     string[] informationTypes = [informationType];

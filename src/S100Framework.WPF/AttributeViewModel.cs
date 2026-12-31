@@ -732,10 +732,8 @@ namespace S100Framework.WPF.ViewModel
 
         public string association { get; init; }
 
-        public FeatureBindingViewModel(IGrouping<string, featureBindingDefinition> featureBindings, Guid uuid) {
+        public FeatureBindingViewModel(IGrouping<string, featureBindingDefinition> featureBindings) {
             this._featureBindingDefinitions = [.. featureBindings];
-
-            this._uuid = uuid;
 
             this.association = featureBindings.Key;
 
@@ -803,11 +801,6 @@ namespace S100Framework.WPF.ViewModel
         public ObservableCollection<string> featureTypes { get; init; } = [];
 
         public ObservableCollection<FeatureTypeID> featureUIDs { get; init; } = [];
-
-        private readonly Guid _uuid;
-
-        public Guid Uuid => _uuid;
-
         private string? _role;
         public string? role {
             get => this._role;
