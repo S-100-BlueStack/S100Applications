@@ -2248,7 +2248,7 @@ namespace S100Framework.Applications
                             var name = featureN.UID();
 
                             if (isCompletyCoveredByLand)
-                                Logger.Current.Debug("{uuid} isCompletyCoveredByLand", name);
+                                Logger.Current.Debug("Bridge::{uuid} isCompletyCoveredByLand", name);
 
                             string[] aggregation = [nameof(SpanFixed), nameof(SpanOpening), nameof(Pontoon), nameof(PylonBridgeSupport)];
                             string[] spans = [nameof(SpanFixed), nameof(SpanOpening)];
