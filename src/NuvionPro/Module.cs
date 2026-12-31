@@ -23,9 +23,10 @@ namespace NuvionPro
     {
         private static Module _this = null;
 
-        internal static List<string> RegisteredFeatureLayers = [];
+        private List<string> RegisteredFeatureLayers = [];
 
-        internal static List<SubscriptionToken> SubscriptionTokens = [];
+        private List<SubscriptionToken> _createdEventTokens = [];
+        private List<SubscriptionToken> _changedEventTokens = [];
 
         /// <summary>
         /// Retrieve the singleton instance to this module here
@@ -57,10 +58,18 @@ namespace NuvionPro
         /// A new MapView is incoming
         /// </summary>
         /// <param name="args"></param>
-        private static async void OnActiveMapViewChanged(ActiveMapViewChangedEventArgs args) {
+        private async void OnActiveMapViewChanged(ActiveMapViewChangedEventArgs args) {
             Logger.Current.Trace(nameof(OnActiveMapViewChanged));
 
             EventLog.Write(EventLog.EventType.Debug, "NuvionPro::OnActiveMapViewChanged()");
+
+            foreach (var e in this._changedEventTokens) {
+                RowChangedEvent.Unsubscribe(e);
+            }
+            foreach (var e in this._createdEventTokens) {
+                RowCreatedEvent.Unsubscribe(e);
+            }
+            this._createdEventTokens = [];
 
             Map incomingMap = args?.IncomingView?.Map;
             if (incomingMap == null)
@@ -79,7 +88,7 @@ namespace NuvionPro
             }
         }
 
-        private static async void OnLayersAdded(LayerEventsArgs args) {
+        private async void OnLayersAdded(LayerEventsArgs args) {
             Logger.Current.Trace(nameof(OnLayersAdded));
 
             EventLog.Write(EventLog.EventType.Debug, $"NuvionPro::OnLayersAdded(layers:{args.Layers.Count()})");
@@ -89,7 +98,7 @@ namespace NuvionPro
             }
         }
 
-        private static async void OnStandaloneTablesAdded(StandaloneTableEventArgs args) {
+        private async void OnStandaloneTablesAdded(StandaloneTableEventArgs args) {
             Logger.Current.Trace(nameof(OnStandaloneTablesAdded));
 
             EventLog.Write(EventLog.EventType.Debug, $"NuvionPro::OnStandaloneTablesAdded(layers:{args.Tables.Count()})");
@@ -155,6 +164,14 @@ namespace NuvionPro
             StandaloneTablesAddedEvent.Unsubscribe(this._tokenStandaloneTablesAddedEvent);
             LayersAddedEvent.Unsubscribe(this._tokenLayersAddedEvent);
             ActiveMapViewChangedEvent.Unsubscribe(this._tokenActiveMapViewChangedEvent);
+
+            foreach(var e in this._changedEventTokens) {
+                RowChangedEvent.Unsubscribe(e);
+            }
+            foreach (var e in this._createdEventTokens) {
+                RowCreatedEvent.Unsubscribe(e);
+            }
+
             base.Uninitialize();
         }
 
@@ -176,7 +193,7 @@ namespace NuvionPro
         /// Register Feature Class with GUID defined in config.daml categories
         /// </summary>
         /// <param name="layer"></param>
-        internal static Task RegisterFeatureClassGuidAsync(FeatureLayer layer) {
+        internal Task RegisterFeatureClassGuidAsync(FeatureLayer layer) {
             //Logger.Current.Debug("{method}({name})", nameof(RegisterFeatureClassGuidAsync), layer.Name);
 
             return QueuedTask.Run(() => {
@@ -217,7 +234,7 @@ namespace NuvionPro
         /// Register Standalone Table with GUID defined in config.daml categories
         /// </summary>
         /// <param name="featureLayer"></param>
-        internal static Task RegisterStandaloneTableGuidAsync(StandaloneTable layer) {
+        internal Task RegisterStandaloneTableGuidAsync(StandaloneTable layer) {
             Logger.Current.Debug("{method}({name})", nameof(RegisterFeatureClassGuidAsync), layer.Name);
 
             return QueuedTask.Run(() => {
@@ -246,10 +263,10 @@ namespace NuvionPro
 
                     if (fcName.EndsWith("featurebinding", StringComparison.InvariantCultureIgnoreCase)) {
                         var rowCreatedToken = RowCreatedEvent.Subscribe(OnRowCreated_featureBindings, table);
-                        SubscriptionTokens.Add(rowCreatedToken);
+                        _createdEventTokens.Add(rowCreatedToken);
 
                         var rowChangedToken = RowChangedEvent.Subscribe(OnRowChanged_featureBindings, table);
-                        SubscriptionTokens.Add(rowChangedToken);
+                        _changedEventTokens.Add(rowChangedToken);
                     }
 
                     EventLog.IncrementCounter("NuvionPro::StandaloneTable");
