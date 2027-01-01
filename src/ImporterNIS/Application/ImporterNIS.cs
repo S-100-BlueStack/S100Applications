@@ -1744,14 +1744,7 @@ namespace S100Framework.Applications
                                     while (search.MoveNext()) {
                                         var code = Convert.ToString(search.Current["code"])!;
 
-                                        //var json = search.Current.IsNull("featureBindings") ? "{}" : Convert.ToString(search.Current["featureBindings"])!;
-                                        //var _ = AttributeFlattenExtensions.UnflattenFeatureBindings(json);
-                                        //if (_ is null)
-                                        //    _ = [];
-
                                         _ = [.. _, (search.Current.UID(), e.theCollection(featureId, instance, (Feature)search.Current))];
-
-                                        //search.Current["featureBindings"] = _.Flatten();
                                         search.Update(search.Current);
                                     }
                                 }
@@ -1762,14 +1755,7 @@ namespace S100Framework.Applications
                                     while (search.MoveNext()) {
                                         var code = Convert.ToString(search.Current["code"])!;
 
-                                        //var json = search.Current.IsNull("featureBindings") ? "{}" : Convert.ToString(search.Current["featureBindings"])!;
-                                        //var _ = AttributeFlattenExtensions.UnflattenFeatureBindings(json);
-                                        //if (_ is null)
-                                        //    _ = [];
-
                                         _ = [.. _, (search.Current.UID(), e.theCollection(featureId, instance, (Feature)search.Current))];
-
-                                        //search.Current["featureBindings"] = _.Flatten();
                                         search.Update(search.Current);
                                     }
                                 }
@@ -1780,14 +1766,7 @@ namespace S100Framework.Applications
                                     while (search.MoveNext()) {
                                         var code = Convert.ToString(search.Current["code"])!;
 
-                                        //var json = search.Current.IsNull("featureBindings") ? "{}" : Convert.ToString(search.Current["featureBindings"])!;
-                                        //var _ = AttributeFlattenExtensions.UnflattenFeatureBindings(json);
-                                        //if (_ is null)
-                                        //    _ = [];
-
                                         _ = [.. _, (search.Current.UID(), e.theCollection(featureId, instance, (Feature)search.Current))];
-
-                                        //search.Current["featureBindings"] = _.Flatten();
                                         search.Update(search.Current);
                                     }
                                 }
@@ -2301,10 +2280,8 @@ namespace S100Framework.Applications
                                     }
                                 }
 
-                                var json = current.IsNull("featureBindings") ? "{}" : Convert.ToString(current["featureBindings"])!;
-                                var featureBindings = AttributeFlattenExtensions.UnflattenFeatureBindings(json);
-                                if (featureBindings is null)
-                                    featureBindings = [];
+
+                                var featureBindings = current.FeatureBindings().ToArray();
 
                                 featureBindings = [.. featureBindings, new featureBinding {
                                      roleType = "aggregation",
@@ -2610,10 +2587,7 @@ namespace S100Framework.Applications
                                     }
                                 }
 
-                                var json = current.IsNull("featureBindings") ? "{}" : Convert.ToString(current["featureBindings"])!;
-                                var featureBindings = AttributeFlattenExtensions.UnflattenFeatureBindings(json);
-                                if (featureBindings is null)
-                                    featureBindings = [];
+                                var featureBindings = current.FeatureBindings().ToArray();
 
                                 featureBindings = [.. featureBindings, new featureBinding {
                                      roleType = "aggregation",
