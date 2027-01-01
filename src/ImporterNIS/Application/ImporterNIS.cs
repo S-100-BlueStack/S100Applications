@@ -1007,10 +1007,10 @@ namespace S100Framework.Applications
                                     var role = Convert.ToString(current["role"])!;
                                     var featuretype = Convert.ToString(current["featuretype"]);
                                     var featureid = Convert.ToString(current["featureid"])!;
-                                    var association = Convert.ToString(current["association"]);
+                                    var attributebindings = Convert.ToString(current["attributebindings"]);
                                     var primitive = (Primitives)Convert.ToInt32(current["primitive"]);
 
-                                    var featureBinding = AttributeFlattenExtensions.UnflattenFeatureBinding(roleType, role, featuretype, featureid, association, primitive);
+                                    var featureBinding = AttributeFlattenExtensions.UnflattenFeatureBinding(roleType, role, featuretype, featureid, attributebindings, primitive);
                                     src_featureBindings = [.. src_featureBindings, featureBinding];
                                 }
                             }
@@ -1063,10 +1063,10 @@ namespace S100Framework.Applications
                                             var role = Convert.ToString(current["role"])!;
                                             var featuretype = Convert.ToString(current["featuretype"]);
                                             var featureid = Convert.ToString(current["featureid"])!;
-                                            var association = Convert.ToString(current["association"]);
+                                            var attributebindings = Convert.ToString(current["attributebindings"]);
                                             var primitive = (Primitives)Convert.ToInt32(current["primitive"]);
 
-                                            var featureBinding = AttributeFlattenExtensions.UnflattenFeatureBinding(roleType, role, featuretype, featureid, association, primitive);
+                                            var featureBinding = AttributeFlattenExtensions.UnflattenFeatureBinding(roleType, role, featuretype, featureid, attributebindings, primitive);
                                             dest_featureBindings = [.. dest_featureBindings, featureBinding];
                                         }
                                     }
