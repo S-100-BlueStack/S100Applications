@@ -8,9 +8,55 @@ using S100FC.S128.FeatureAssociation;
 using S100FC.S128.FeatureTypes;
 using System;
 using System.Collections.Generic;
+using System.Reflection.Metadata;
 using System.Text;
 
-namespace TestNisImporter
+namespace TestNisImporter_Multi
+{
+    public class TestFlattern
+    {
+        private readonly ITestOutputHelper _output;
+
+        public TestFlattern(ITestOutputHelper output) {
+            this._output = output;
+            //ArcGIS.Core.Hosting.Host.Initialize();
+        }
+
+        [Fact]
+        public void Test_RestrictedArea() {
+            var restrictedArea = new S100FC.S101.FeatureTypes.RestrictedArea();
+
+            restrictedArea.featureName = [new S100FC.S101.ComplexAttributes.featureName {
+                name="Aalborg",
+                language = "eng",
+                nameUsage = 1,
+            }];
+
+            restrictedArea.fixedDateRange = new S100FC.S101.ComplexAttributes.fixedDateRange {
+                dateStart = "20270101",
+                dateEnd = "20280101"
+            };
+
+            var flatten1 = restrictedArea.Flatten("s101.");
+
+            var document = MultiProductFeature.Unflatten(flatten1);
+
+            var value1 = document.As<S100FC.S101.FeatureTypes.RestrictedArea>("S-101");
+
+            value1.status = [1];
+
+            var value2 = document.As("S-101", "RestrictedArea");
+
+            var status = value2.attributeBindingDefinition("status")!.CreateInstance();            
+
+            var flatten2 = document.Flatten();
+
+            System.Diagnostics.Debugger.Break();
+        }
+    }
+}
+
+namespace TestNisImporter_Standard
 {
     public class TestFlattern
     {
@@ -122,7 +168,7 @@ namespace TestNisImporter
             var electronicProduct = new ElectronicProduct();
             electronicProduct.classification = "My Classification";
 
-            var flatten1 = electronicProduct.Flatten();
+            var flatten1 = electronicProduct.Flatten("s128.");
             var instance1 = AttributeFlattenExtensions.UnflattenFeatureType<ElectronicProduct>(flatten1);
 
 
@@ -151,7 +197,7 @@ namespace TestNisImporter
         public void Test_MandatoryEnumerations() {
             var cardinalBeacon = new CardinalBeacon();
 
-            var flatten = cardinalBeacon.Flatten();
+            var flatten = cardinalBeacon.Flatten("s101.");
 
             var instance1 = AttributeFlattenExtensions.UnflattenFeatureType<CardinalBeacon>(flatten);
 
@@ -181,7 +227,7 @@ namespace TestNisImporter
                 Primitive = Primitives.surface,
             };
 
-            AttributeFlattenExtensions.FlattenFields(featureBinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+            AttributeFlattenExtensions.FlattenFields(featureBinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
 
             var v = AttributeFlattenExtensions.UnflattenFeatureBinding(roleType,role,featureType, featureId, association, Primitives.surface);
 

@@ -205,19 +205,19 @@ namespace S100Framework.Applications
                     using var surface = database.OpenDataset<FeatureClass>(definitionFeatures.Single(e => syntax.ParseTableName(e.GetName()).Item3.Equals("surface")).GetName());
 
                     if (!string.IsNullOrEmpty(wildcard)) {
-                        using var cursor = surface.Search(new QueryFilter {
-                            WhereClause = $"upper(ps) = 'S-128' and attributeBindings LIKE '%\"datasetName\":%\"{wildcard}\"%'",
-                        }, true);
+                        using (var cursor = surface.Search(new QueryFilter {
+                            WhereClause = $"upper(ps) = 'S-128' and attributeBindings LIKE '%\"S128.datasetName\":%\"{wildcard}\"%'",
+                        }, true)) {
+                            while (cursor.MoveNext()) {
+                                var current = (ArcGIS.Core.Data.Feature)cursor.Current;
 
-                        while (cursor.MoveNext()) {
-                            var current = (ArcGIS.Core.Data.Feature)cursor.Current;
-
-                            try {
-                                var electricProduct = S100FC.AttributeFlattenExtensions.UnflattenFeatureType<S100FC.S128.FeatureTypes.ElectronicProduct>(Convert.ToString(current["attributebindings"])!);
-                                datasetNames = [.. datasetNames, electricProduct.datasetName!];
-                            }
-                            catch (System.Exception ex) {
-                                logger.LogError(ex, "Can't deserialize {UID}!", current.UID());
+                                try {
+                                    var electricProduct = S100FC.AttributeFlattenExtensions.UnflattenFeatureType<S100FC.S128.FeatureTypes.ElectronicProduct>(Convert.ToString(current["attributebindings"])!);
+                                    datasetNames = [.. datasetNames, electricProduct.datasetName!];
+                                }
+                                catch (System.Exception ex) {
+                                    logger.LogError(ex, "Can't deserialize {UID}!", current.UID());
+                                }
                             }
                         }
                     }
@@ -260,7 +260,7 @@ namespace S100Framework.Applications
 
                     foreach (var ds in datasetNames) {
                         using var cursor = surface.Search(new QueryFilter {
-                            WhereClause = string.IsNullOrEmpty(ds) ? "upper(ps) = 'S-128'" : $"upper(ps) = 'S-128' and attributeBindings LIKE '%\"datasetName\":%\"{ds.ToUpperInvariant()}\"%'",
+                            WhereClause = string.IsNullOrEmpty(ds) ? "upper(ps) = 'S-128'" : $"upper(ps) = 'S-128' and attributeBindings LIKE '%\"S128.datasetName\":%\"{ds.ToUpperInvariant()}\"%'",
                         }, true);
 
                         while (cursor.MoveNext()) {
@@ -969,7 +969,7 @@ namespace S100Framework.Applications
                                                     }
 
                                                     // Skip !association roleType for now
-                                                    if (!roleType.Equals("association"))
+                                                    if (!roleType.Equals("association", StringComparison.InvariantCultureIgnoreCase))
                                                         continue;
 
                                                     var asso = new S100FC.YAML.Association {

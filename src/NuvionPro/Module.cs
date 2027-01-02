@@ -261,33 +261,56 @@ namespace NuvionPro
                 if (!RegisteredFeatureLayers.Contains(fcName)) {
                     RegisteredFeatureLayers.Add(fcName);
 
-                    if (fcName.EndsWith("featurebinding", StringComparison.InvariantCultureIgnoreCase)) {
-                        var rowCreatedToken = RowCreatedEvent.Subscribe(OnRowCreated_featureBindings, table);
-                        _createdEventTokens.Add(rowCreatedToken);
 
-                        var rowChangedToken = RowChangedEvent.Subscribe(OnRowChanged_featureBindings, table);
-                        _changedEventTokens.Add(rowChangedToken);
-                    }
+                    var name = fcName.Split('.')[^1].ToLowerInvariant();
+
+                    Action subscripe = name switch {
+                        "point" or "pointset" or "curve" or "surface" or "featuretype" or "informationtype" => () => {
+                            var rowChangedToken = RowChangedEvent.Subscribe(OnRowChanged, table);
+                            _changedEventTokens.Add(rowChangedToken);
+                        },
+                        "code" => () => { },
+                        "featurebinding" or "informationbinding" => () => { },
+                        _ => () => { },
+                    };
+
+                    subscripe();
+
+                    //{
+                    //    var rowCreatedToken = RowCreatedEvent.Subscribe(OnRowChanged, table);
+                    //    _createdEventTokens.Add(rowCreatedToken);
+
+                    //    var rowChangedToken = RowChangedEvent.Subscribe(OnRowChanged, table);
+                    //    _changedEventTokens.Add(rowChangedToken);
+                    //}
 
                     EventLog.IncrementCounter("NuvionPro::StandaloneTable");
                 }
             });
         }
 
-        private static void OnRowCreated_featureBindings(RowChangedEventArgs args) {
-            if (args.Row["refID"] is null or DBNull)
-                return;
+        private static void OnRowChanged(RowChangedEventArgs args) {
+            if (args.Row.HasValueChanged(args.Row.FindField("ps"))) {
+                args.Operation.Modify(
+                    args.Row,
+                    "code",
+                    string.Empty);
+                args.Operation.Modify(
+                    args.Row,
+                    "sourceIdentifier",
+                    0);                
+            }        
 
-            var refID = Guid.Parse(Convert.ToString(args.Row["refID"]));            
+            if (args.Row.HasValueChanged(args.Row.FindField("code"))) {
+
+            }
+
+            //if (args.Row["refID"] is null or DBNull)
+            //    return;
+
+            //var refID = Guid.Parse(Convert.ToString(args.Row["refID"]));            
+
         }
-
-        private static void OnRowChanged_featureBindings(RowChangedEventArgs args) {
-            if (args.Row["refID"] is null or DBNull)
-                return;
-
-            var refID = Guid.Parse(Convert.ToString(args.Row["refID"]));
-        }
-
 
         #endregion
     }
