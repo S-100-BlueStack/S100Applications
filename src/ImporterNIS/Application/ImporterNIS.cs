@@ -1003,6 +1003,8 @@ namespace S100Framework.Applications
                                 while (search.MoveNext()) {
                                     var current = search.Current;
 
+                                    var code = Convert.ToString(current["code"])!;
+
                                     var roleType = Convert.ToString(current["roletype"])!;
                                     var role = Convert.ToString(current["role"])!;
                                     var featuretype = Convert.ToString(current["featuretype"]);
@@ -1010,7 +1012,7 @@ namespace S100Framework.Applications
                                     var attributebindings = Convert.ToString(current["attributebindings"]);
                                     var primitive = (Primitives)Convert.ToInt32(current["primitive"]);
 
-                                    var featureBinding = AttributeFlattenExtensions.UnflattenFeatureBinding(roleType, role, featuretype, featureid, attributebindings, primitive);
+                                    var featureBinding = AttributeFlattenExtensions.UnflattenFeatureBinding(roleType, role, featuretype, featureid, attributebindings, primitive, associationCode: code);
                                     src_featureBindings = [.. src_featureBindings, featureBinding];
                                 }
                             }
@@ -1059,6 +1061,8 @@ namespace S100Framework.Applications
                                         while (search.MoveNext()) {
                                             var current = search.Current;
 
+                                            var code = Convert.ToString(current["code"])!;
+
                                             var roleType = Convert.ToString(current["roletype"])!;
                                             var role = Convert.ToString(current["role"])!;
                                             var featuretype = Convert.ToString(current["featuretype"]);
@@ -1066,7 +1070,7 @@ namespace S100Framework.Applications
                                             var attributebindings = Convert.ToString(current["attributebindings"]);
                                             var primitive = (Primitives)Convert.ToInt32(current["primitive"]);
 
-                                            var featureBinding = AttributeFlattenExtensions.UnflattenFeatureBinding(roleType, role, featuretype, featureid, attributebindings, primitive);
+                                            var featureBinding = AttributeFlattenExtensions.UnflattenFeatureBinding(roleType, role, featuretype, featureid, attributebindings, primitive, associationCode: code);
                                             dest_featureBindings = [.. dest_featureBindings, featureBinding];
                                         }
                                     }
@@ -1149,7 +1153,7 @@ namespace S100Framework.Applications
                                     foreach (var binding in dest_featureBindings.Distinct()) {
                                         AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
 
-                                        if (binding.association is null) System.Diagnostics.Debugger.Break();
+                                        if (string.IsNullOrEmpty(binding.association?.S100FC_code)) System.Diagnostics.Debugger.Break();
 
                                         featurebindingsBuffer["ps"] = ps101;
                                         featurebindingsBuffer["code"] = binding.association?.S100FC_code;
@@ -1179,7 +1183,7 @@ namespace S100Framework.Applications
                             foreach (var binding in src_featureBindings.Distinct()) {
                                 AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
 
-                                if (binding.association is null) System.Diagnostics.Debugger.Break();
+                                if (string.IsNullOrEmpty(binding.association?.S100FC_code)) System.Diagnostics.Debugger.Break();
 
                                 featurebindingsBuffer["ps"] = ps101;
                                 featurebindingsBuffer["code"] = binding.association?.S100FC_code;
@@ -1780,7 +1784,7 @@ namespace S100Framework.Applications
                                         foreach (var featurebinding in e.featureBindings) {
                                             AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string _featureId, out string? association, out Primitives primitive, "s101.");
 
-                                            if (featurebinding.association is null) System.Diagnostics.Debugger.Break();
+                                            if (string.IsNullOrEmpty(featurebinding.association?.S100FC_code)) System.Diagnostics.Debugger.Break();
 
                                             featurebindingsBuffer["ps"] = ps101;
                                             featurebindingsBuffer["code"] = featurebinding.association?.S100FC_code;
@@ -1847,7 +1851,7 @@ namespace S100Framework.Applications
                                     foreach (var featurebinding in featureBindings) {
                                         AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
 
-                                        if (featurebinding.association is null) System.Diagnostics.Debugger.Break();
+                                        if (string.IsNullOrEmpty(featurebinding.association?.S100FC_code)) System.Diagnostics.Debugger.Break();
 
                                         featurebindingsBuffer["ps"] = ps101;
                                         featurebindingsBuffer["code"] = featurebinding.association?.S100FC_code;
@@ -1917,7 +1921,7 @@ namespace S100Framework.Applications
                                         foreach (var featurebinding in featureBindings) {
                                             AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
 
-                                            if (featurebinding.association is null) System.Diagnostics.Debugger.Break();
+                                            if (string.IsNullOrEmpty(featurebinding.association?.S100FC_code)) System.Diagnostics.Debugger.Break();
 
                                             featurebindingsBuffer["ps"] = ps101;
                                             featurebindingsBuffer["code"] = featurebinding.association?.S100FC_code;
@@ -2316,16 +2320,16 @@ namespace S100Framework.Applications
                                 }];
 
                                 foreach (var e in featureBindings) {
-                                    AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
+                                    AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? attributebindings, out Primitives primitive, "s101.");
 
-                                    if (e.association is null) System.Diagnostics.Debugger.Break();
+                                    if (string.IsNullOrEmpty(e.association?.S100FC_code)) System.Diagnostics.Debugger.Break();
 
                                     featurebindingsBuffer["ps"] = ps101;
                                     featurebindingsBuffer["code"] = e.association?.S100FC_code;
                                     featurebindingsBuffer["roletype"] = roleType;
                                     featurebindingsBuffer["attributebindings"] = "{}";
                                     if (e.association is not null)
-                                        featurebindingsBuffer["attributebindings"] = association;
+                                        featurebindingsBuffer["attributebindings"] = attributebindings;
                                     featurebindingsBuffer["role"] = role;
                                     featurebindingsBuffer["featuretype"] = featureType;
                                     featurebindingsBuffer["featureid"] = name;
@@ -2340,16 +2344,16 @@ namespace S100Framework.Applications
                             var length = bridgeFeatureBindings.Flatten().Length;
 
                             foreach (var e in bridgeFeatureBindings) {
-                                AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
+                                AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? attributebindings, out Primitives primitive, "s101.");
 
-                                if (e.association is null) System.Diagnostics.Debugger.Break();
+                                if (string.IsNullOrEmpty(e.association?.S100FC_code)) System.Diagnostics.Debugger.Break();
 
                                 featurebindingsBuffer["ps"] = ps101;
                                 featurebindingsBuffer["code"] = e.association?.S100FC_code;
                                 featurebindingsBuffer["roletype"] = roleType;
                                 featurebindingsBuffer["attributebindings"] = "{}";
                                 if (e.association is not null)
-                                    featurebindingsBuffer["attributebindings"] = association;
+                                    featurebindingsBuffer["attributebindings"] = attributebindings;
                                 featurebindingsBuffer["role"] = role;
                                 featurebindingsBuffer["featuretype"] = featureType;
                                 featurebindingsBuffer["featureid"] = featureId;
@@ -2628,16 +2632,16 @@ namespace S100Framework.Applications
                                 }];
 
                                 foreach (var e in featureBindings) {
-                                    AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
+                                    AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? attributebindings, out Primitives primitive, "s101.");
 
-                                    if (e.association is null) System.Diagnostics.Debugger.Break();
+                                    if (string.IsNullOrEmpty(e.association?.S100FC_code)) System.Diagnostics.Debugger.Break();
 
                                     featurebindingsBuffer["ps"] = ps101;
                                     featurebindingsBuffer["code"] = e.association?.S100FC_code;
                                     featurebindingsBuffer["roletype"] = roleType;
                                     featurebindingsBuffer["attributebindings"] = "{}";
                                     if (e.association is not null)
-                                        featurebindingsBuffer["attributebindings"] = association;
+                                        featurebindingsBuffer["attributebindings"] = attributebindings;
                                     featurebindingsBuffer["role"] = role;
                                     featurebindingsBuffer["featuretype"] = featureType;
                                     featurebindingsBuffer["featureid"] = name;
@@ -2652,16 +2656,16 @@ namespace S100Framework.Applications
                             var length = bridgeFeatureBindings.Flatten().Length;
 
                             foreach (var e in bridgeFeatureBindings) {
-                                AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
+                                AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? attributebindings, out Primitives primitive, "s101.");
 
-                                if (e.association is null) System.Diagnostics.Debugger.Break();
+                                if (string.IsNullOrEmpty(e.association?.S100FC_code)) System.Diagnostics.Debugger.Break();
 
                                 featurebindingsBuffer["ps"] = ps101;
                                 featurebindingsBuffer["code"] = e.association?.S100FC_code;
                                 featurebindingsBuffer["roletype"] = roleType;
                                 featurebindingsBuffer["attributebindings"] = "{}";
                                 if (e.association is not null)
-                                    featurebindingsBuffer["attributebindings"] = association;
+                                    featurebindingsBuffer["attributebindings"] = attributebindings;
                                 featurebindingsBuffer["role"] = role;
                                 featurebindingsBuffer["featuretype"] = featureType;
                                 featurebindingsBuffer["featureid"] = featureId;
