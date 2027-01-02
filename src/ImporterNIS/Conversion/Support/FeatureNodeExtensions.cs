@@ -26,7 +26,7 @@ namespace S100Framework.Applications
                 return;
 
             foreach (var binding in informationBindings) {
-                AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? informationType, out string informationId, out string? association);
+                AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? informationType, out string informationId, out string? association, "s101.");
 
                 _informationBindings = [.. _informationBindings, (roleType, role, informationType, informationId, association, UID, binding.association?.S100FC_code)];
             }

@@ -40,7 +40,7 @@ namespace S100Framework.Applications.Singletons
 
                 bufferInformationType["ps"] = ImporterNIS.ps101;
                 bufferInformationType["code"] = spatialQuality.S100FC_code;
-                bufferInformationType["attributebindings"] = spatialQuality.Flatten();
+                bufferInformationType["attributebindings"] = spatialQuality.Flatten("s101.");
 
                 var informationTypeRow = informationTypeTable.CreateRow(bufferInformationType);
                 informationName = informationTypeRow.UID();
@@ -127,7 +127,7 @@ namespace S100Framework.Applications.Singletons
         internal static informationBinding<AdditionalInformation> CreateInformationType(Geodatabase target, NauticalInformation nauticalInformation) {
             using var informationTypeTable = target.OpenDataset<Table>(target.GetName("informationtype"));
 
-            var flatten = nauticalInformation.Flatten();
+            var flatten = nauticalInformation.Flatten("s101.");
 
             //"information[0].fileReference": "101DK00N08001.TXT"
             using (var search = informationTypeTable.Search(new QueryFilter {

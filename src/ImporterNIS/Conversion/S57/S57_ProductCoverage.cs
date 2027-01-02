@@ -278,14 +278,14 @@ namespace S100Framework.Applications
                     SetShape(buffer, product.fullCoverage);
 
                     buffer["code"] = product.s57.S100FC_code;
-                    buffer["attributebindings"] = product.s57.Flatten();
+                    buffer["attributebindings"] = product.s57.Flatten("s128.");
                     buffer["sourceIdentifier"] = product.s57.sourceIdentifier;
                     buffer["compilationscale"] = product.s57.optimumDisplayScale;
                     var s57 = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
                     var s57UID = s57.UID();
 
                     buffer["code"] = product.s101.S100FC_code;
-                    buffer["attributebindings"] = product.s101.Flatten();
+                    buffer["attributebindings"] = product.s101.Flatten("s128.");
                     buffer["sourceIdentifier"] = product.s101.sourceIdentifier;
                     buffer["compilationscale"] = product.s101.optimumDisplayScale;
                     var s101 = featureClass.CreateRow(buffer); if (buffer["ps"] is null) System.Diagnostics.Debugger.Break();
@@ -311,7 +311,7 @@ namespace S100Framework.Applications
 
                     using var featurebinding = featurebindings.CreateRowBuffer();
                     foreach (var e in featureBindingsS101) {
-                        AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+                        AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s128.");
 
                         featurebinding["ps"] = ps128;
                         featurebinding["code"] = e.association?.S100FC_code;

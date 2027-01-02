@@ -107,7 +107,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
+                            buffer["attributebindings"] = instance.Flatten("s101.");
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -200,7 +200,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
+                            buffer["attributebindings"] = instance.Flatten("s101.");
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -316,7 +316,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
+                            buffer["attributebindings"] = instance.Flatten("s101.");
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -337,7 +337,7 @@ namespace S100Framework.Applications
 
                                 buffer["ps"] = ps101;
                                 buffer["code"] = instance.GetType().Name;
-                                buffer["attributebindings"] = instance.Flatten();
+                                buffer["attributebindings"] = instance.Flatten("s101.");
                                 buffer["sourceIdentifier"] = instance.sourceIdentifier;
 
                                 SetShape(buffer, feature.SHAPE());
@@ -438,7 +438,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
+                            buffer["attributebindings"] = instance.Flatten("s101.");
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -486,7 +486,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
+                            buffer["attributebindings"] = instance.Flatten("s101.");
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -508,7 +508,7 @@ namespace S100Framework.Applications
                                 buffer["ps"] = ps101;
                                 buffer["code"] = windturbine.GetType().Name;
                                 buffer["sourceIdentifier"] = windturbine.sourceIdentifier;
-                                buffer["attributebindings"] = windturbine.Flatten();
+                                buffer["attributebindings"] = windturbine.Flatten("s101.");
 
                                 SetShape(buffer, current.SHAPE); buffer["sourceIdentifier"] = windturbine.sourceIdentifier;
                                 SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -527,7 +527,7 @@ namespace S100Framework.Applications
                                 buffer["ps"] = ps101;
                                 buffer["code"] = landmark.GetType().Name;
                                 buffer["sourceIdentifier"] = landmark.sourceIdentifier;
-                                buffer["attributebindings"] = landmark.Flatten();
+                                buffer["attributebindings"] = landmark.Flatten("s101.");
 
                                 SetShape(buffer, current.SHAPE);
                                 SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -630,7 +630,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
+                            buffer["attributebindings"] = instance.Flatten("s101.");
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -742,7 +742,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
+                            buffer["attributebindings"] = instance.Flatten("s101.");
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -812,7 +812,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
+                            buffer["attributebindings"] = instance.Flatten("s101.");
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -932,7 +932,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
+                            buffer["attributebindings"] = instance.Flatten("s101.");
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);
@@ -1021,7 +1021,7 @@ namespace S100Framework.Applications
                             buffer["ps"] = ps101;
                             buffer["code"] = instance.GetType().Name;
                             buffer["sourceIdentifier"] = instance.sourceIdentifier;
-                            buffer["attributebindings"] = instance.Flatten();
+                            buffer["attributebindings"] = instance.Flatten("s101.");
 
                             SetShape(buffer, current.SHAPE);
                             SetCompilationScale(buffer, current.PLTS_COMP_SCALE!.Value);

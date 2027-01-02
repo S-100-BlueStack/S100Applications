@@ -199,7 +199,7 @@ namespace S100Framework.Applications
 
                                 foreach (var c in products) {
                                     buffer["code"] = c.DataCoverage.GetType().Name;
-                                    buffer["attributebindings"] = c.DataCoverage.Flatten();
+                                    buffer["attributebindings"] = c.DataCoverage.Flatten("s101.");
                                     buffer["compilationscale"] = optimumDisplayScaleConverter(c.PLTS_COMP_SCALE);
                                     buffer["sourceIdentifier"] = c.DataCoverage.sourceIdentifier;
 
@@ -255,7 +255,7 @@ namespace S100Framework.Applications
 
                                     foreach (var s in verticalDatums) {
                                         buffer["code"] = s.VerticalDatum.GetType().Name;
-                                        buffer["attributebindings"] = s.VerticalDatum.Flatten();
+                                        buffer["attributebindings"] = s.VerticalDatum.Flatten("s101.");
                                         buffer["compilationscale"] = optimumDisplayScaleConverter(c.PLTS_COMP_SCALE);
                                         buffer["sourceIdentifier"] = s.VerticalDatum.sourceIdentifier;
 
@@ -313,7 +313,7 @@ namespace S100Framework.Applications
 
                                     foreach (var s in soundingDatums) {
                                         buffer["code"] = s.SoundingDatum.GetType().Name;
-                                        buffer["attributebindings"] = s.SoundingDatum.Flatten();
+                                        buffer["attributebindings"] = s.SoundingDatum.Flatten("s101.");
                                         buffer["compilationscale"] = optimumDisplayScaleConverter(c.PLTS_COMP_SCALE);
                                         buffer["sourceIdentifier"] = s.SoundingDatum.sourceIdentifier;
 
@@ -1136,7 +1136,7 @@ namespace S100Framework.Applications
                                                         var attributeBinding = src_featureType.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code));
                                                         dest_featureType.SetAttribute(attributeBinding);
                                                     }
-                                                    dest_update.Current["attributebindings"] = dest_featureType.Flatten();
+                                                    dest_update.Current["attributebindings"] = dest_featureType.Flatten("s101.");
                                                 }
                                             }
                                         }
@@ -1147,7 +1147,7 @@ namespace S100Framework.Applications
                                     dest_update.Current.Store();
 
                                     foreach (var binding in dest_featureBindings.Distinct()) {
-                                        AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+                                        AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
 
                                         featurebindingsBuffer["ps"] = ps101;
                                         featurebindingsBuffer["code"] = binding.association?.S100FC_code;
@@ -1175,7 +1175,7 @@ namespace S100Framework.Applications
                             src_update.Current.Store();
 
                             foreach (var binding in src_featureBindings.Distinct()) {
-                                AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+                                AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
 
                                 featurebindingsBuffer["ps"] = ps101;
                                 featurebindingsBuffer["code"] = binding.association?.S100FC_code;
@@ -1494,7 +1494,7 @@ namespace S100Framework.Applications
                                             var attributeBinding = _.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code));
                                             _.SetAttribute(attributeBinding);
                                         }
-                                        current["attributebindings"] = _.Flatten();
+                                        current["attributebindings"] = _.Flatten("s101.");
                                     }
                                 }
 
@@ -1570,7 +1570,7 @@ namespace S100Framework.Applications
                                         var attributeBinding = _.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code));
                                         _.SetAttribute(attributeBinding);
                                     }
-                                    current["attributebindings"] = _.Flatten();
+                                    current["attributebindings"] = _.Flatten("s101.");
                                 }
                             }
 
@@ -1631,7 +1631,7 @@ namespace S100Framework.Applications
                                         var attributeBinding = _.attributeBindings.Single(e => nameof(scaleMinimum).Equals(e.S100FC_code));
                                         _.SetAttribute(attributeBinding);
                                     }
-                                    current["attributebindings"] = _.Flatten();
+                                    current["attributebindings"] = _.Flatten("s101.");
                                 }
                             }
 
@@ -1774,7 +1774,7 @@ namespace S100Framework.Applications
                                 using (var featurebindingsBuffer = featurebindings.CreateRowBuffer()) {
                                     foreach (var e in _) {
                                         foreach (var featurebinding in e.featureBindings) {
-                                            AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string _featureId, out string? association, out Primitives primitive);
+                                            AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string _featureId, out string? association, out Primitives primitive, "s101.");
 
                                             featurebindingsBuffer["ps"] = ps101;
                                             featurebindingsBuffer["code"] = featurebinding.association?.S100FC_code;
@@ -1820,7 +1820,7 @@ namespace S100Framework.Applications
                                 buffer["ps"] = ps101;
 
                                 buffer["code"] = instance.GetType().Name;
-                                buffer["attributebindings"] = instance.Flatten();
+                                buffer["attributebindings"] = instance.Flatten("s101.");
                                 buffer["compilationscale"] = optimumDisplayScaleConverter(layer.First().compilationScale) ?? 10000000;
                                 buffer["sourceIdentifier"] = instance.sourceIdentifier;
                                 SetShape(buffer, union.Polygon);
@@ -1839,7 +1839,7 @@ namespace S100Framework.Applications
 
                                 using (var featurebindingsBuffer = featurebindings.CreateRowBuffer()) {
                                     foreach (var featurebinding in featureBindings) {
-                                        AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+                                        AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
 
                                         featurebindingsBuffer["ps"] = ps101;
                                         featurebindingsBuffer["code"] = featurebinding.association?.S100FC_code;
@@ -1885,7 +1885,7 @@ namespace S100Framework.Applications
                                     buffer["ps"] = ps101;
 
                                     buffer["code"] = instance.GetType().Name;
-                                    buffer["attributebindings"] = instance.Flatten();
+                                    buffer["attributebindings"] = instance.Flatten("s101.");
                                     buffer["compilationscale"] = optimumDisplayScaleConverter(layer.First().compilationScale) ?? 10000000;
                                     buffer["sourceIdentifier"] = instance.sourceIdentifier;
                                     SetShape(buffer, union.Polyline);
@@ -1907,7 +1907,7 @@ namespace S100Framework.Applications
 
                                     using (var featurebindingsBuffer = featurebindings.CreateRowBuffer()) {
                                         foreach (var featurebinding in featureBindings) {
-                                            AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+                                            AttributeFlattenExtensions.FlattenFields(featurebinding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
 
                                             featurebindingsBuffer["ps"] = ps101;
                                             featurebindingsBuffer["code"] = featurebinding.association?.S100FC_code;
@@ -2218,7 +2218,7 @@ namespace S100Framework.Applications
                             }
 
                             bufferBridgeSurface["code"] = instance.GetType().Name;
-                            bufferBridgeSurface["attributebindings"] = instance.Flatten();
+                            bufferBridgeSurface["attributebindings"] = instance.Flatten("s101.");
                             bufferBridgeSurface["compilationscale"] = optimumDisplayScaleConverter(scale.First()) ?? 10000000;
                             bufferBridgeSurface["sourceIdentifier"] = instance.sourceIdentifier;
                             SetShape(bufferBridgeSurface, polygon);
@@ -2306,7 +2306,7 @@ namespace S100Framework.Applications
                                 }];
 
                                 foreach (var e in featureBindings) {
-                                    AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+                                    AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
 
                                     featurebindingsBuffer["ps"] = ps101;
                                     featurebindingsBuffer["code"] = e.association?.S100FC_code;
@@ -2328,7 +2328,7 @@ namespace S100Framework.Applications
                             var length = bridgeFeatureBindings.Flatten().Length;
 
                             foreach (var e in bridgeFeatureBindings) {
-                                AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+                                AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
 
                                 featurebindingsBuffer["ps"] = ps101;
                                 featurebindingsBuffer["code"] = e.association?.S100FC_code;
@@ -2525,7 +2525,7 @@ namespace S100Framework.Applications
                             }
 
                             bufferBridgeCurve["code"] = instance.GetType().Name;
-                            bufferBridgeCurve["attributebindings"] = instance.Flatten();
+                            bufferBridgeCurve["attributebindings"] = instance.Flatten("s101.");
                             bufferBridgeCurve["compilationscale"] = optimumDisplayScaleConverter(scale.First()) ?? 10000000;
                             bufferBridgeCurve["sourceIdentifier"] = instance.sourceIdentifier;
                             SetShape(bufferBridgeCurve, polyline);
@@ -2612,7 +2612,7 @@ namespace S100Framework.Applications
                                 }];
 
                                 foreach (var e in featureBindings) {
-                                    AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+                                    AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
 
                                     featurebindingsBuffer["ps"] = ps101;
                                     featurebindingsBuffer["code"] = e.association?.S100FC_code;
@@ -2634,7 +2634,7 @@ namespace S100Framework.Applications
                             var length = bridgeFeatureBindings.Flatten().Length;
 
                             foreach (var e in bridgeFeatureBindings) {
-                                AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive);
+                                AttributeFlattenExtensions.FlattenFields(e, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
 
                                 featurebindingsBuffer["ps"] = ps101;
                                 featurebindingsBuffer["code"] = e.association?.S100FC_code;
@@ -2720,7 +2720,7 @@ namespace S100Framework.Applications
                                             if (e.marksNavigationalSystemOf != localDirectionOfBuoyage.marksNavigationalSystemOf) {
                                                 localDirectionOfBuoyage.marksNavigationalSystemOf = e.marksNavigationalSystemOf;
 
-                                                current["attributeBindings"] = localDirectionOfBuoyage.Flatten();
+                                                current["attributeBindings"] = localDirectionOfBuoyage.Flatten("s101.");
                                                 current.Store();
                                             }
                                         }
