@@ -956,13 +956,12 @@ namespace S100Framework.Applications
                     }
                 }
 
-                //System.Diagnostics.Debugger.Break();
                 Store((d) => {
                     foreach (var e in dictionary) {
                         var src_uid = e.Key.SRC_UID;
                         var src_fc = e.Key.SRC_FC;
 
-                        //if (src_uid.Equals(Guid.Parse("{1761f630-039c-40f4-9acd-f1fd9d6613cd}"))) System.Diagnostics.Debugger.Break();
+                        //if (src_uid.Equals(Guid.Parse("{802C49AE-BECA-4A60-BD75-F9EDA3442102}"))) System.Diagnostics.Debugger.Break();
 
                         var src_type = src_fc[^1] switch {
                             'P' => "point",
@@ -1151,6 +1150,7 @@ namespace S100Framework.Applications
                                     dest_update.Current.Store();
 
                                     foreach (var binding in dest_featureBindings.Distinct()) {
+                                        
                                         AttributeFlattenExtensions.FlattenFields(binding, out string roleType, out string role, out string? featureType, out string featureId, out string? association, out Primitives primitive, "s101.");
 
                                         if (string.IsNullOrEmpty(binding.association?.S100FC_code)) System.Diagnostics.Debugger.Break();
@@ -2295,7 +2295,7 @@ namespace S100Framework.Applications
                                 }
 
 
-                                var featureBindings = current.FeatureBindings().ToArray();
+                                featureBinding[] featureBindings = [];  // current.FeatureBindings().ToArray();
 
                                 featureBindings = [.. featureBindings, new featureBinding {                                    
                                      roleType = "aggregation",
@@ -2332,7 +2332,7 @@ namespace S100Framework.Applications
                                         featurebindingsBuffer["attributebindings"] = attributebindings;
                                     featurebindingsBuffer["role"] = role;
                                     featurebindingsBuffer["featuretype"] = featureType;
-                                    featurebindingsBuffer["featureid"] = name;
+                                    featurebindingsBuffer["featureid"] = featureId;
                                     featurebindingsBuffer["primitive"] = primitive;
                                     featurebindingsBuffer["refID"] = current.UID();
                                     //featurebinding["sourceidentifier"]
@@ -2607,7 +2607,7 @@ namespace S100Framework.Applications
                                     }
                                 }
 
-                                var featureBindings = current.FeatureBindings().ToArray();
+                                featureBinding[] featureBindings = [];// current.FeatureBindings().ToArray();
 
                                 featureBindings = [.. featureBindings, new featureBinding {
                                      roleType = "aggregation",
@@ -2644,7 +2644,7 @@ namespace S100Framework.Applications
                                         featurebindingsBuffer["attributebindings"] = attributebindings;
                                     featurebindingsBuffer["role"] = role;
                                     featurebindingsBuffer["featuretype"] = featureType;
-                                    featurebindingsBuffer["featureid"] = name;
+                                    featurebindingsBuffer["featureid"] = featureId;
                                     featurebindingsBuffer["primitive"] = primitive;
                                     featurebindingsBuffer["refID"] = current.UID();
                                     //featurebinding["sourceidentifier"]
@@ -2762,7 +2762,7 @@ namespace S100Framework.Applications
                     d.StoreInformationBindings();
                 }, destination);
             }
-
+        codes:
             //  Codes
             using (var destination = createTargetGeodatabase()) {
                 var definitions = destination.GetDefinitions<TableDefinition>();
