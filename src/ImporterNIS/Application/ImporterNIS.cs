@@ -1070,7 +1070,7 @@ namespace S100Framework.Applications
                                             dest_featureBindings = [.. dest_featureBindings, featureBinding];
                                         }
                                     }
-                                    if (dest_featureBindings.Any()) System.Diagnostics.Debugger.Break();
+                                    //if (dest_featureBindings.Any()) System.Diagnostics.Debugger.Break();
 
                                     var dest_definitions = dest_featureType.GetFeatureBindingsDefinitions();
 
@@ -2734,7 +2734,9 @@ namespace S100Framework.Applications
 
             //  Build information bindings
             using (var destination = createTargetGeodatabase()) {
-                destination.StoreInformationBindings();
+                Store((d) => {
+                    d.StoreInformationBindings();
+                }, destination);
             }
 
             //  Codes
